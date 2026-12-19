@@ -1,17 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { CompactHeader } from "@/components/compact-header";
-import { SiteFooter } from "@/components/site-footer";
+import { ChevronDown } from "lucide-react";
 import { SITE_NAME } from "@/lib/seo";
+import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/faq")({
 	component: FaqPage,
 	head: () => ({
 		meta: [
-			{ title: "FAQ – Groupify" },
+			{ title: "FAQ – NestFeed" },
 			{
 				name: "description",
 				content:
-					"Answers to common questions about Groupify: what it is, pricing, how channel groups and share links work, supported languages and data privacy.",
+					"Answers to common questions about NestFeed: what it is, pricing, how channel groups and share links work, supported languages and data privacy.",
 			},
 		],
 		links: [{ rel: "canonical", href: "https://groupify.dev/faq" }],
@@ -20,16 +20,16 @@ export const Route = createFileRoute("/_app/faq")({
 
 const FAQS: Array<{ q: string; a: string }> = [
 	{
-		q: "What is Groupify?",
+		q: "What is NestFeed?",
 		a: `${SITE_NAME} is a web app that helps you organize YouTube channels into groups — for example animes, news, fitness or cooking — so your subscriptions stop being an endless feed. You can sync each group's latest videos and share curated collections with a single link.`,
 	},
 	{
-		q: "Is Groupify free?",
+		q: "Is NestFeed free?",
 		a: `You can create an account and organize your channels for free. Paid plans add higher limits and extra management features for creators who run many groups. Current limits are listed on the billing page inside the dashboard.`,
 	},
 	{
 		q: "Do I need a YouTube account to use it?",
-		a: "You can browse shared links without any account. To build your own groups you create a Groupify account; connecting Google lets us read your subscription list so organizing takes one click instead of manual entry.",
+		a: "You can browse shared links without any account. To build your own groups you create a NestFeed account; connecting Google lets us read your subscription list so organizing takes one click instead of manual entry.",
 	},
 	{
 		q: "How do share links work?",
@@ -44,8 +44,8 @@ const FAQS: Array<{ q: string; a: string }> = [
 		a: "English, Portuguese and Spanish today. Switch anytime from the sidebar language selector; your choice is remembered between visits.",
 	},
 	{
-		q: "Is Groupify affiliated with YouTube or Google?",
-		a: "No. Groupify is an independent tool that uses YouTube's public data via its API to display channel information. All trademarks belong to their respective owners.",
+		q: "Is NestFeed affiliated with YouTube or Google?",
+		a: "No. NestFeed is an independent tool that uses YouTube's public data via its API to display channel information. All trademarks belong to their respective owners.",
 	},
 	{
 		q: "How do I delete my data?",
@@ -64,54 +64,59 @@ function FaqPage() {
 		})),
 	};
 
-	return (
-		<div className="min-h-screen bg-background">
-			<script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
-			<CompactHeader />
+	const link =
+		"text-foreground underline underline-offset-4 hover:text-primary";
 
-			<section className="relative overflow-hidden py-16 md:py-24">
-				<div className="container mx-auto px-4 relative text-center">
-					<h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-						Frequently asked questions
-					</h1>
-					<p className="text-lg text-muted-foreground max-w-xl mx-auto">
+	return (
+		<MarketingLayout>
+			<script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
+			<PageHero
+				eyebrow="FAQ"
+				title="Frequently asked questions"
+				lead={
+					<>
 						Short answers about how {SITE_NAME} works. Something missing?{" "}
-						<Link to="/contact" className="underline hover:text-primary">
+						<Link to="/contact" className={link}>
 							Tell us
 						</Link>
 						.
+					</>
+				}
+			/>
+
+			<div className="container mx-auto px-4 py-16 sm:py-20">
+				<div className="max-w-3xl">
+					{/* Native <details> keeps every answer in the server HTML. */}
+					<div className="divide-y overflow-hidden rounded-xl border bg-card shadow-xs">
+						{FAQS.map((f, i) => (
+							<details key={f.q} className="group" open={i === 0}>
+								<summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-sm font-medium transition-colors hover:bg-accent/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+									<h2>{f.q}</h2>
+									<ChevronDown
+										aria-hidden="true"
+										className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180 motion-reduce:transition-none"
+									/>
+								</summary>
+								<p className="px-5 pb-5 text-sm leading-relaxed text-muted-foreground">
+									{f.a}
+								</p>
+							</details>
+						))}
+					</div>
+
+					<p className="mt-8 text-sm text-muted-foreground">
+						For privacy-specific questions see our{" "}
+						<Link to="/privacy" className={link}>
+							Privacy Policy
+						</Link>{" "}
+						or check the{" "}
+						<Link to="/changelog" className={link}>
+							changelog
+						</Link>{" "}
+						to see what we ship.
 					</p>
 				</div>
-			</section>
-
-			<main className="container mx-auto px-4 pb-16 max-w-3xl space-y-4">
-				{FAQS.map((f) => (
-					<section
-						key={f.q}
-						className="rounded-xl border bg-card/50 p-6"
-						aria-label={f.q}
-					>
-						<h2 className="font-semibold mb-2">{f.q}</h2>
-						<p className="text-sm text-muted-foreground leading-relaxed">
-							{f.a}
-						</p>
-					</section>
-				))}
-
-				<p className="text-center text-sm text-muted-foreground pt-6">
-					For privacy-specific questions see our{" "}
-					<Link to="/privacy" className="underline hover:text-primary">
-						Privacy Policy
-					</Link>{" "}
-					or check the{" "}
-					<Link to="/changelog" className="underline hover:text-primary">
-						changelog
-					</Link>{" "}
-					to see what we ship.
-				</p>
-			</main>
-
-			<SiteFooter />
-		</div>
+			</div>
+		</MarketingLayout>
 	);
 }

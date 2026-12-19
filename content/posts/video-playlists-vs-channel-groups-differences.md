@@ -6,7 +6,7 @@ description: "Playlists sort videos; groups sort channels. Where each tool is th
 date: "2026-10-17"
 readTime: "6 minutes"
 category: "Engineering"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
@@ -27,7 +27,7 @@ What they don't do well is the management of a *steady, long-term set of sources
 
 ## What a group of channels is for
 
-A **group of channels** answers the question "*which sources belong together?*" — the organizing problem of subscriptions, communities and workspaces. Groupify is, in essence, this: groups holding channels with identities (avatars, subscriber counts), nested categories if your domain demands it, share links with roles, and supporting habits like bulk operations. When your problem is "my subscriptions page is unusable" or "my team which channels to use", the unit is the channel, and channel things are what should be organized.
+A **group of channels** answers the question "*which sources belong together?*" — the organizing problem of subscriptions, communities and workspaces. NestFeed is, in essence, this: groups holding channels with identities (avatars, subscriber counts), nested categories if your domain demands it, share links with roles, and supporting habits like bulk operations. When your problem is "my subscriptions page is unusable" or "my team which channels to use", the unit is the channel, and channel things are what should be organized.
 
 ## The two compose — typical setups
 

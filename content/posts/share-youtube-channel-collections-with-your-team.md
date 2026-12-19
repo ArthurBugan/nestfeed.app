@@ -6,7 +6,7 @@ description: "A practical workflow for teams that need to publish curated YouTub
 date: "2026-09-29"
 readTime: "8 minutes"
 category: "Community"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---
@@ -15,11 +15,11 @@ featured: false
 
 Somewhere in your team's workflow, someone maintains a list of channels. A research team keeps its sources. An agency keeps its client-relevant channels. A mod team for a Discord community keeps its vetted creators. The list lives in a Google Sheet with URL columns, or a doc, or a message thread with "I'll add you tomorrow" promises — and it is always out of date.
 
-Sharing curated lists properly is a solved problem, but only if you accept two conditions: the list must have **one source of truth**, and members must be able to **use** the list rather than copy-paste chunks of it into spreadsheets. Here is how that workflow looks in Groupify, and how to adapt it to your team.
+Sharing curated lists properly is a solved problem, but only if you accept two conditions: the list must have **one source of truth**, and members must be able to **use** the list rather than copy-paste chunks of it into spreadsheets. Here is how that workflow looks in NestFeed, and how to adapt it to your team.
 
 ## The basic mechanism: share links
 
-Every group in Groupify can produce one or more **share links**. A share link is a URL that opens a read-structured view of the group: the channels, organized as they are organized in the owner's workspace. People who open the link see the collection — the channels, avatars, and subscriber counts — and can interact based on the permissions you assigned to that link or role.
+Every group in NestFeed can produce one or more **share links**. A share link is a URL that opens a read-structured view of the group: the channels, organized as they are organized in the owner's workspace. People who open the link see the collection — the channels, avatars, and subscriber counts — and can interact based on the permissions you assigned to that link or role.
 
 The important design distinction is **viewing vs copying**:
 
@@ -30,7 +30,7 @@ Because links reflect live state, there is exactly one source of truth. When som
 
 ## Roles: how much control to hand out
 
-When the collection is more than a handout — when teammates are *maintaining* it — permissions matter. Groupify groups support roles:
+When the collection is more than a handout — when teammates are *maintaining* it — permissions matter. NestFeed groups support roles:
 
 - **View-only** — can see the collection. Right for audiences and stakeholders.
 - **Editor** — can add/remove/rearrange channels. Right for working members of the curation team.
@@ -54,6 +54,6 @@ This is one of the quietest productivity wins. A new team member's first-week re
 
 ## Keep your data yours
 
-Export always matters for teams: if your agency reorganizes, or your community restarts its curation, you can get data out. Groupify supports exporting your groups, and because share links are just URLs into your own workspace, you are never locked behind a closed API to publish the data you curated.
+Export always matters for teams: if your agency reorganizes, or your community restarts its curation, you can get data out. NestFeed supports exporting your groups, and because share links are just URLs into your own workspace, you are never locked behind a closed API to publish the data you curated.
 
 **The summary:** make a group, choose the roles, give the link to viewers, and use it as the one non-negotiable source of truth for your channels. Adoption is usually instant once your team sees the difference between a stale spreadsheet and a live list.

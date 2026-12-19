@@ -1,15 +1,11 @@
 "use client";
 
 import { DodoPayments as DodoPaymentsCheckout } from "dodopayments-checkout";
-import {
-	AlertTriangle,
-	Check,
-	ExternalLink,
-	FileText,
-	Loader2,
-} from "lucide-react";
+import { AlertTriangle, Check, ExternalLink, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
+import { SettingsSection } from "@/components/settings/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -21,6 +17,7 @@ import {
 	DialogTitle,
 } from "@/components/ui/dialog";
 import { Progress } from "@/components/ui/progress";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -36,6 +33,7 @@ import {
 import { useDashboardTotal } from "@/hooks/useQuery/useDashboard";
 import { useInvoices } from "@/hooks/useQuery/useInvoices";
 import { useUser } from "@/hooks/useQuery/useUser";
+import { cn } from "@/lib/utils";
 
 export function BillingSettings() {
 	const { t } = useLanguage();
@@ -52,19 +50,33 @@ export function BillingSettings() {
 
 	const currentPlan = user?.planName || "Free";
 	const isFreePlan = currentPlan.toLowerCase() === "free";
-	const nextBillingDate = new Date(
-		Date.now() + 30 * 24 * 60 * 60 * 1000,
-	).toLocaleDateString("en-US", { month: "long", day: "numeric" });
 
-	const subscriptionEndDate =
-		user?.subscriptionEndDate &&
-		user.subscriptionEndDate !== "1970-01-01T00:00:00Z"
-			? new Date(user.subscriptionEndDate).toLocaleDateString("en-US", {
-					month: "long",
-					day: "numeric",
-					year: "numeric",
-				})
+	const validDate = (v?: string) =>
+		v && v !== "1970-01-01T00:00:00Z" && !Number.isNaN(Date.parse(v))
+			? new Date(v)
 			: null;
+	const fmt = (d: Date) =>
+		d.toLocaleDateString(undefined, {
+			month: "long",
+			day: "numeric",
+			year: "numeric",
+		});
+
+	const endDate = validDate(user?.subscriptionEndDate);
+	const subscriptionEndDate = endDate ? fmt(endDate) : null;
+
+	// Next renewal = next monthly anniversary of the subscription start.
+	// Only shown when we actually know the start date (no invented dates).
+	const startDate = validDate(user?.subscriptionStartDate);
+	let nextBillingDate: string | null = null;
+	if (!isFreePlan && startDate) {
+		const next = new Date(startDate);
+		const now = Date.now();
+		for (let i = 0; i < 600 && next.getTime() <= now; i++) {
+			next.setMonth(next.getMonth() + 1);
+		}
+		nextBillingDate = fmt(next);
+	}
 
 	const usage = {
 		groups: { used: dashboardTotal?.groups || 0, limit: user?.maxGroups || 3 },
@@ -77,35 +89,45 @@ export function BillingSettings() {
 	const plans = [
 		{
 			name: "Free",
+			label: t("billing.free.name"),
 			price: "$0",
-			current: currentPlan === "free",
-			features: ["Up to 3 groups", "Up to 20 channels"],
+			rank: 0,
+			current: isFreePlan,
+			features: [
+				t("lp.pricing.free.f1"),
+				t("lp.pricing.free.f2"),
+				t("lp.pricing.free.f3"),
+			],
 		},
 		{
 			name: "Basic",
+			label: t("billing.basic.name"),
 			price: "$3.99",
+			rank: 1,
 			current: currentPlan.includes("Basic"),
 			features: [
-				"Up to 10 groups",
-				"Up to 1,000 channels",
-				"Subgroups",
-				"Share groups",
+				t("lp.pricing.pro.f1"),
+				t("lp.pricing.pro.f2"),
+				t("lp.pricing.pro.f3"),
+				t("lp.pricing.pro.f4"),
 			],
 		},
 		{
 			name: "Pro",
+			label: t("billing.pro.name"),
 			price: "$9.99",
+			rank: 2,
 			current: currentPlan.includes("Pro"),
 			features: [
-				"Unlimited groups",
-				"Unlimited channels",
-				"Team collaboration",
-				"Priority support",
+				t("lp.pricing.biz.f1"),
+				t("lp.pricing.biz.f2"),
+				t("lp.pricing.biz.f3"),
 			],
 		},
 	];
 
 	const currentPlanDetails = plans.find((p) => p.current);
+	const currentRank = currentPlanDetails?.rank ?? 0;
 
 	const handleCancelSubscription = async () => {
 		try {
@@ -117,180 +139,188 @@ export function BillingSettings() {
 		}
 	};
 
+	const handleCheckout = async (planName: string) => {
+		try {
+			const checkoutSession = await createCheckoutSessionMutation.mutateAsync({
+				plan_name: planName,
+				user_id: user?.id || "",
+			});
+			await DodoPaymentsCheckout.Checkout.open({
+				checkoutUrl: checkoutSession.checkout_url,
+			});
+		} catch (error) {
+			console.error("Failed to create checkout session:", error);
+		}
+	};
+
+	const usageRows = [
+		{ label: t("billing.groups.label"), ...usage.groups },
+		{ label: t("billing.channels.label"), ...usage.channels },
+	];
+
 	return (
-		<div className="space-y-4">
-			{/* Current Plan */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 space-y-3">
-				<h2 className="font-semibold text-sm">{t("billing.current")}</h2>
-				<div className="flex items-center justify-between">
-					<div>
-						<p className="text-lg font-bold">
-							{user?.priceMonthly ? `$${user.priceMonthly}` : "$0"}
-						</p>
-						<p className="text-xs text-muted-foreground">
-							{subscriptionEndDate
-								? t("billing.ends", { date: subscriptionEndDate })
-								: t("billing.billed", { date: nextBillingDate })}
-						</p>
+		<>
+			{/* Current plan + usage */}
+			<SettingsSection
+				title={t("billing.current")}
+				footer={
+					!isFreePlan ? (
+						<Button
+							size="sm"
+							variant="outline"
+							className="border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive"
+							onClick={() => setShowCancelDialog(true)}
+							disabled={cancelSubscriptionMutation.isPending}
+						>
+							{cancelSubscriptionMutation.isPending
+								? t("billing.canceling")
+								: t("billing.cancel")}
+						</Button>
+					) : undefined
+				}
+			>
+				<div className="flex flex-wrap items-end justify-between gap-4 px-4 py-4">
+					<div className="space-y-1">
+						<div className="flex items-center gap-2">
+							<span className="text-lg font-semibold tracking-tight">
+								{currentPlanDetails?.label ?? currentPlan}
+							</span>
+							<Badge variant={isFreePlan ? "secondary" : "success"}>
+								{t("billing.current.badge")}
+							</Badge>
+						</div>
+						{(subscriptionEndDate || nextBillingDate) && (
+							<p className="text-xs text-muted-foreground">
+								{subscriptionEndDate
+									? t("billing.ends", { date: subscriptionEndDate })
+									: t("billing.billed", { date: nextBillingDate ?? "" })}
+							</p>
+						)}
 					</div>
-					<Badge variant="outline">{currentPlan}</Badge>
+					<p className="tabular text-2xl font-semibold tracking-tight">
+						{user?.priceMonthly ? `$${user.priceMonthly}` : "$0"}
+						<span className="ml-0.5 text-sm font-normal text-muted-foreground">
+							{t("billing.month")}
+						</span>
+					</p>
 				</div>
-			</div>
-
-			{/* Usage */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 space-y-3">
-				<h2 className="font-semibold text-sm mb-1">{t("billing.usage")}</h2>
-
-				{isLoading ? (
-					<div className="space-y-2">
-						<div className="h-4 w-full rounded bg-muted animate-pulse" />
-						<div className="h-4 w-3/4 rounded bg-muted animate-pulse" />
-					</div>
-				) : (
-					<>
-						<div className="space-y-1.5">
-							<div className="flex justify-between text-xs">
-								<span>{t("billing.groups.label")}</span>
-								<span>
-									{usage.groups.used} / {usage.groups.limit}
-								</span>
-							</div>
-							<Progress
-								value={(usage.groups.used / usage.groups.limit) * 100}
-							/>
+				<div className="space-y-4 px-4 py-4">
+					<h3 className="text-xs font-medium text-muted-foreground">
+						{t("billing.usage")}
+					</h3>
+					{isLoading ? (
+						<div className="space-y-4">
+							<Skeleton className="h-6 w-full" />
+							<Skeleton className="h-6 w-full" />
 						</div>
-
-						<div className="space-y-1.5">
-							<div className="flex justify-between text-xs">
-								<span>{t("billing.channels.label")}</span>
-								<span>
-									{usage.channels.used} / {usage.channels.limit}
-								</span>
-							</div>
-							<Progress
-								value={(usage.channels.used / usage.channels.limit) * 100}
-							/>
-						</div>
-					</>
-				)}
-			</div>
+					) : (
+						usageRows.map((r) => {
+							const pct = r.limit > 0 ? Math.min(100, (r.used / r.limit) * 100) : 0;
+							return (
+								<div key={r.label} className="space-y-1.5">
+									<div className="flex justify-between text-sm">
+										<span>{r.label}</span>
+										<span
+											className={cn(
+												"tabular text-muted-foreground",
+												pct >= 90 && "text-warning",
+											)}
+										>
+											{r.used} / {r.limit}
+										</span>
+									</div>
+									<Progress value={pct} />
+								</div>
+							);
+						})
+					)}
+				</div>
+			</SettingsSection>
 
 			{/* Plans */}
-			<div className="space-y-3">
-				<h2 className="font-semibold text-sm">{t("billing.plans")}</h2>
-				<div className="grid md:grid-cols-3 gap-3">
+			<section className="space-y-3">
+				<h2 className="text-sm font-semibold">{t("billing.plans")}</h2>
+				<div className="grid gap-3 sm:grid-cols-3">
 					{plans.map((plan) => (
 						<div
 							key={plan.name}
-							className={`rounded-xl border p-4 ${plan.current ? "border-primary/30 bg-primary/5" : ""}`}
+							className={cn(
+								"flex flex-col rounded-xl border bg-card p-4 shadow-xs",
+								plan.current && "border-primary/50 ring-1 ring-primary/20",
+							)}
 						>
-							<div className="flex items-center justify-between mb-2">
-								<h3 className="font-semibold text-sm">
-									{plan.name === "Free"
-										? t("billing.free.name")
-										: plan.name === "Basic"
-											? t("billing.basic.name")
-											: t("billing.pro.name")}
-								</h3>
+							<div className="flex items-center justify-between gap-2">
+								<h3 className="text-sm font-semibold">{plan.label}</h3>
 								{plan.current && (
-									<Badge variant="secondary">
-										{t("billing.current.badge")}
-									</Badge>
+									<Badge variant="success">{t("billing.current.badge")}</Badge>
 								)}
 							</div>
-							<p className="text-lg font-bold mb-3">
+							<p className="mt-2 tabular text-2xl font-semibold tracking-tight">
 								{plan.price}
-								<span className="text-xs text-muted-foreground">
+								<span className="ml-0.5 text-xs font-normal text-muted-foreground">
 									{t("billing.month")}
 								</span>
 							</p>
-							<ul className="space-y-1.5 mb-4">
-								<li>
-									<Check className="h-3 w-3 mr-1 inline" /> Up to{" "}
-									{plan.name === "Free"
-										? "3"
-										: plan.name === "Basic"
-											? "10"
-											: "Unlimited"}{" "}
-									groups
-								</li>
+							<ul className="mt-4 mb-5 flex-1 space-y-2 text-sm">
+								{plan.features.map((f) => (
+									<li key={f} className="flex items-start gap-2">
+										<Check className="mt-0.5 size-3.5 shrink-0 text-primary" />
+										<span className="text-muted-foreground">{f}</span>
+									</li>
+								))}
 							</ul>
-							{plan.current && !isFreePlan ? (
-								<Button
-									size="sm"
-									variant="outline"
-									className="w-full text-red-600 hover:text-red-600 hover:bg-red-50"
-									onClick={() => setShowCancelDialog(true)}
-									disabled={cancelSubscriptionMutation.isPending}
-								>
-									{cancelSubscriptionMutation.isPending
-										? t("billing.canceling")
-										: t("billing.cancel")}
-								</Button>
-							) : (
-								<Button
-									size="sm"
-									variant={plan.current ? "outline" : "secondary"}
-									disabled={plan.current}
-									onClick={async () => {
-										try {
-											const checkoutSession =
-												await createCheckoutSessionMutation.mutateAsync({
-													plan_name: plan.name,
-													user_id: user?.id || "",
-												});
-											await DodoPaymentsCheckout.Checkout.open({
-												checkoutUrl: checkoutSession.checkout_url,
-											});
-										} catch (error) {
-											console.error(
-												"Failed to create checkout session:",
-												error,
-											);
-										}
-									}}
-								>
-									{plan.current
-										? t("billing.current.badge")
-										: t("billing.change")}
-								</Button>
-							)}
+							<Button
+								size="sm"
+								className="w-full"
+								variant={
+									plan.current || plan.rank < currentRank ? "outline" : "default"
+								}
+								disabled={plan.current || createCheckoutSessionMutation.isPending}
+								onClick={() => handleCheckout(plan.name)}
+							>
+								{plan.current ? t("billing.current.badge") : t("billing.change")}
+							</Button>
 						</div>
 					))}
 				</div>
-			</div>
+			</section>
 
 			{/* History */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4">
-				<h2 className="font-semibold text-sm mb-3">{t("billing.history")}</h2>
+			<SettingsSection title={t("billing.history")}>
 				{invoicesLoading ? (
-					<div className="flex justify-center py-6">
-						<Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+					<div className="space-y-2 p-4">
+						<Skeleton className="h-8 w-full" />
+						<Skeleton className="h-8 w-full" />
+						<Skeleton className="h-8 w-full" />
 					</div>
 				) : invoices.length === 0 ? (
-					<div className="text-center py-6 text-sm text-muted-foreground">
-						<FileText className="h-8 w-8 mx-auto mb-2 opacity-50" />
-						<p>No invoices yet</p>
-					</div>
+					<EmptyState
+						icon={FileText}
+						title={t("pages2.billing.noinvoices")}
+						description={t("pages2.billing.noinvoices.desc")}
+						className="border-0 shadow-none"
+					/>
 				) : (
-					<div className="rounded-md border">
+					<div className="overflow-x-auto">
 						<Table>
 							<TableHeader>
 								<TableRow>
-									<TableHead>Date</TableHead>
-									<TableHead>Customer</TableHead>
-									<TableHead>Amount</TableHead>
-									<TableHead>Status</TableHead>
-									<TableHead className="text-right">Invoice</TableHead>
+									<TableHead className="pl-4">{t("pages2.billing.date")}</TableHead>
+									<TableHead>{t("pages2.billing.customer")}</TableHead>
+									<TableHead>{t("pages2.billing.amount")}</TableHead>
+									<TableHead>{t("pages2.billing.status")}</TableHead>
+									<TableHead className="pr-4 text-right">
+										<span className="sr-only">{t("pages2.billing.invoice")}</span>
+									</TableHead>
 								</TableRow>
 							</TableHeader>
 							<TableBody>
 								{invoices.map((inv) => (
 									<TableRow key={inv.paymentId}>
-										<TableCell className="text-sm whitespace-nowrap">
+										<TableCell className="whitespace-nowrap pl-4 font-mono text-xs">
 											{new Date(inv.createdAt).toLocaleDateString()}
 										</TableCell>
-										<TableCell className="text-sm">
+										<TableCell>
 											<div className="flex flex-col">
 												<span className="font-medium">{inv.customerName}</span>
 												<span className="text-xs text-muted-foreground">
@@ -298,7 +328,7 @@ export function BillingSettings() {
 												</span>
 											</div>
 										</TableCell>
-										<TableCell className="text-sm font-medium whitespace-nowrap">
+										<TableCell className="tabular whitespace-nowrap font-medium">
 											{inv.currency}{" "}
 											{(inv.totalAmount / 100).toLocaleString(undefined, {
 												minimumFractionDigits: 2,
@@ -308,22 +338,27 @@ export function BillingSettings() {
 										<TableCell>
 											<Badge
 												variant={
-													inv.status === "succeeded" ? "secondary" : "outline"
+													inv.refundStatus
+														? "outline"
+														: inv.status === "succeeded"
+															? "success"
+															: inv.status === "failed"
+																? "destructive"
+																: "outline"
 												}
-												className="text-xs capitalize"
+												className="capitalize"
 											>
 												{inv.refundStatus
-													? `Refunded`
+													? t("pages2.billing.refunded")
 													: inv.status.replace(/_/g, " ")}
 											</Badge>
 										</TableCell>
-										<TableCell className="text-right">
+										<TableCell className="pr-4 text-right">
 											{inv.invoiceUrl && (
 												<Button
 													variant="ghost"
-													size="icon"
-													className="h-7 w-7"
-													aria-label="Open invoice"
+													size="icon-sm"
+													aria-label={t("pages2.billing.openinvoice")}
 													asChild
 												>
 													<a
@@ -331,7 +366,7 @@ export function BillingSettings() {
 														target="_blank"
 														rel="noopener noreferrer"
 													>
-														<ExternalLink className="h-3.5 w-3.5" />
+														<ExternalLink />
 													</a>
 												</Button>
 											)}
@@ -342,23 +377,20 @@ export function BillingSettings() {
 						</Table>
 					</div>
 				)}
-			</div>
+			</SettingsSection>
 
 			{/* Cancel Subscription Dialog */}
 			<Dialog open={showCancelDialog} onOpenChange={setShowCancelDialog}>
-				<DialogContent>
+				<DialogContent className="sm:max-w-md">
 					<DialogHeader>
 						<DialogTitle className="flex items-center gap-2">
-							<AlertTriangle className="h-5 w-5 text-amber-500" />
+							<AlertTriangle className="size-4 text-warning" />
 							{t("billing.cancel.title")}
 						</DialogTitle>
 						<DialogDescription>{t("billing.cancel.desc")}</DialogDescription>
 					</DialogHeader>
-					<DialogFooter>
-						<Button
-							variant="outline"
-							onClick={() => setShowCancelDialog(false)}
-						>
+					<DialogFooter className="gap-2">
+						<Button variant="outline" onClick={() => setShowCancelDialog(false)}>
 							{t("billing.keep")}
 						</Button>
 						<Button
@@ -373,6 +405,6 @@ export function BillingSettings() {
 					</DialogFooter>
 				</DialogContent>
 			</Dialog>
-		</div>
+		</>
 	);
 }

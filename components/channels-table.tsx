@@ -7,22 +7,28 @@ import {
 	List,
 	Loader2,
 	MoreHorizontal,
+	SearchX,
 	Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { YoutubeIcon } from "@/components/brand-icons";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
+import {
+	formatCompactNumber,
+	TableMessageRow,
+	TableSearch,
+	TableSkeletonRows,
+} from "@/components/library-table-kit";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
 import {
 	Select,
 	SelectContent,
@@ -30,6 +36,7 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -40,15 +47,17 @@ import {
 } from "@/components/ui/table";
 import { useDeleteChannelMutation } from "@/hooks/useQuery/useChannels";
 import { type Channel, useGroup } from "@/hooks/useQuery/useGroups";
-import { getChannelUrl } from "@/lib/utils";
+import { cn, getChannelUrl } from "@/lib/utils";
 
 interface ChannelsTableProps {
 	groupId: string;
 }
 
+const LIST_COLUMNS = ["", "hidden md:table-cell", "w-12"];
+
 export function ChannelsTable({ groupId }: ChannelsTableProps) {
-	const { t } = useLanguage();
-	const { data: groupData } = useGroup(groupId);
+	const { t, language } = useLanguage();
+	const { data: groupData, isLoading } = useGroup(groupId);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [channels, setChannels] = useState<Channel[]>(
 		groupData?.channels || [],
@@ -107,222 +116,264 @@ export function ChannelsTable({ groupId }: ChannelsTableProps) {
 		deleteChannel({ channelId });
 	};
 
+	const isEmpty = filteredAndSortedChannels.length === 0;
+	const showSkeleton = isLoading && channels.length === 0;
+
+	const emptyState = searchTerm ? (
+		<EmptyState
+			icon={SearchX}
+			title={t("common.empty.search", { query: searchTerm })}
+			description={t("common.empty.search.desc")}
+		/>
+	) : (
+		<EmptyState
+			icon={YoutubeIcon}
+			title={t("channels.table.empty")}
+			description={t("lib2.group.channels.empty.desc")}
+		/>
+	);
+
+	const subscribers = (channel: Channel) =>
+		channel.subscriberCount != null
+			? t("lib2.subscribers", {
+					count: formatCompactNumber(channel.subscriberCount, language),
+				})
+			: channel.url;
+
+	const renderAvatar = (channel: Channel, className?: string) => (
+		<Avatar className={cn("size-8 shrink-0 rounded-full border", className)}>
+			<AvatarImage src={channel.thumbnail || "/placeholder.svg"} alt="" />
+			<AvatarFallback className="bg-muted">
+				<YoutubeIcon className="size-4 text-muted-foreground" />
+			</AvatarFallback>
+		</Avatar>
+	);
+
+	const renderMenu = (channel: Channel) => (
+		<DropdownMenu>
+			<DropdownMenuTrigger asChild>
+				<Button
+					variant="ghost"
+					size="icon-sm"
+					aria-label={t("channels.table.openmenu")}
+				>
+					<MoreHorizontal className="text-muted-foreground" />
+				</Button>
+			</DropdownMenuTrigger>
+			<DropdownMenuContent align="end" className="w-48">
+				<DropdownMenuItem asChild>
+					<a
+						href={getChannelUrl(channel.contentType, channel.url)}
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+						<ExternalLink />
+						{t("channels.table.visit")}
+					</a>
+				</DropdownMenuItem>
+				<DropdownMenuSeparator />
+				<DropdownMenuItem
+					variant="destructive"
+					onClick={() => handleRemoveChannel(channel.id)}
+					disabled={isDeletingChannel}
+				>
+					{isDeletingChannel ? (
+						<Loader2 className="animate-spin" />
+					) : (
+						<Trash2 />
+					)}
+					{t("channels.table.remove")}
+				</DropdownMenuItem>
+			</DropdownMenuContent>
+		</DropdownMenu>
+	);
+
 	const renderTableView = () => (
-		<div className="rounded-md border bg-card">
+		<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
 			<Table>
 				<TableHeader>
 					<TableRow>
-						<TableHead>{t("channels.table.channel")}</TableHead>
-						<TableHead className="text-right">
-							{t("channels.table.actions")}
+						<TableHead className="pl-4">
+							{t("channels.table.channel")}
+						</TableHead>
+						<TableHead className={`${LIST_COLUMNS[1]} text-right`}>
+							{t("lib2.col.subscribers")}
+						</TableHead>
+						<TableHead className="w-12 pr-4">
+							<span className="sr-only">{t("channels.table.actions")}</span>
 						</TableHead>
 					</TableRow>
 				</TableHeader>
 				<TableBody>
-					{filteredAndSortedChannels.length === 0 ? (
-						<TableRow>
-							<TableCell colSpan={4} className="h-24 text-center">
-								{t("channels.table.empty")}
-							</TableCell>
-						</TableRow>
+					{showSkeleton ? (
+						<TableSkeletonRows columns={LIST_COLUMNS} />
+					) : isEmpty ? (
+						<TableMessageRow colSpan={3}>{emptyState}</TableMessageRow>
 					) : (
 						filteredAndSortedChannels.map((channel) => (
 							<TableRow key={channel.id}>
-								<TableCell>
-									<div className="flex items-center gap-3">
-										<Avatar className="h-8 w-8">
-											<AvatarImage
-												src={channel.thumbnail || "/placeholder.svg"}
-												alt={channel.name}
-											/>
-											<AvatarFallback>
-												<YoutubeIcon className="h-4 w-4" />
-											</AvatarFallback>
-										</Avatar>
-										<div>
-											<p className="font-medium">{channel.name}</p>
-											<p className="text-xs text-muted-foreground truncate max-w-[200px]">
+								<TableCell className="pl-4">
+									<div className="flex min-w-0 items-center gap-3">
+										{renderAvatar(channel)}
+										<div className="min-w-0">
+											<p className="max-w-[14rem] truncate font-medium sm:max-w-md">
+												{channel.name}
+											</p>
+											<p className="max-w-[14rem] truncate text-xs text-muted-foreground sm:max-w-md">
 												{channel.url}
 											</p>
 										</div>
 									</div>
 								</TableCell>
-								<TableCell className="text-right">
-									<DropdownMenu>
-										<DropdownMenuTrigger asChild>
-											<Button variant="ghost" size="icon">
-												<MoreHorizontal className="h-4 w-4" />
-												<span className="sr-only">
-													{t("channels.table.openmenu")}
-												</span>
-											</Button>
-										</DropdownMenuTrigger>
-										<DropdownMenuContent align="end">
-											<DropdownMenuItem asChild>
-												<a
-													href={getChannelUrl(channel.contentType, channel.url)}
-													target="_blank"
-													rel="noopener noreferrer"
-												>
-													<ExternalLink className="mr-2 h-4 w-4" />
-													{t("channels.table.visit")}
-												</a>
-											</DropdownMenuItem>
-											<DropdownMenuItem
-												className="text-destructive"
-												onClick={() => handleRemoveChannel(channel.id)}
-												disabled={isDeletingChannel}
-											>
-												{isDeletingChannel ? (
-													<Loader2 className="animate-spin h-4 w-4" />
-												) : (
-													<Trash2 className="mr-2 h-4 w-4" />
-												)}
-												{t("channels.table.remove")}
-											</DropdownMenuItem>
-										</DropdownMenuContent>
-									</DropdownMenu>
+								<TableCell
+									className={`${LIST_COLUMNS[1]} text-right text-muted-foreground`}
+								>
+									{channel.subscriberCount != null
+										? formatCompactNumber(channel.subscriberCount, language)
+										: "—"}
+								</TableCell>
+								<TableCell className="pr-4 text-right">
+									{renderMenu(channel)}
 								</TableCell>
 							</TableRow>
 						))
 					)}
 				</TableBody>
 			</Table>
-		</div>
+		</section>
 	);
 
-	const renderGridView = () => (
-		<div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-			{filteredAndSortedChannels.length === 0 ? (
-				<div className="col-span-full h-24 flex items-center justify-center text-center border rounded-md">
-					{t("channels.table.empty")}
-				</div>
-			) : (
-				filteredAndSortedChannels.map((channel) => (
-					<Card key={channel.id}>
-						<CardContent className="p-4">
-							<div className="flex flex-col items-center text-center">
-								<Avatar className="h-24 w-24 mb-2">
-									<AvatarImage
-										className="object-cover h-full w-full transition-transform duration-300 hover:scale-105"
-										src={channel.thumbnail || "/placeholder.svg"}
-										alt={channel.name}
-									/>
-									<AvatarFallback>
-										<YoutubeIcon className="h-24 w-24" />
-									</AvatarFallback>
-								</Avatar>
-								<h3 className="font-medium mb-2">{channel.name}</h3>
-								<div className="flex gap-2 mt-auto">
-									<Button
-										size="sm"
-										variant="outline"
-										asChild
-										className="flex-1"
-									>
-										<a
-											href={getChannelUrl(channel.contentType, channel.url)}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											<ExternalLink className="mr-2 h-4 w-4" />
-											{t("channels.table.visit.short")}
-										</a>
-									</Button>
-									<Button
-										size="sm"
-										variant="outline"
-										className="flex-1 text-destructive"
-										onClick={() => handleRemoveChannel(channel.id)}
-										disabled={isDeletingChannel}
-									>
-										{isDeletingChannel ? (
-											<Loader2 className="animate-spin h-4 w-4" />
-										) : (
-											<Trash2 className="mr-2 h-4 w-4" />
-										)}
-										{t("channels.table.remove.short")}
-									</Button>
-								</div>
-							</div>
-						</CardContent>
-					</Card>
-				))
-			)}
-		</div>
-	);
-
-	const renderCompactView = () => (
-		<div className="space-y-2">
-			{filteredAndSortedChannels.length === 0 ? (
-				<div className="h-24 flex items-center justify-center text-center border rounded-md">
-					{t("channels.table.empty")}
-				</div>
-			) : (
-				filteredAndSortedChannels.map((channel) => (
+	const renderGridView = () =>
+		showSkeleton ? (
+			<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{Array.from({ length: 6 }).map((_, i) => (
+					// biome-ignore lint/suspicious/noArrayIndexKey: static skeletons
 					<div
-						key={channel.id}
-						className="flex items-center justify-between p-2 border rounded-md hover:bg-accent/50 transition-colors"
+						key={i}
+						className="flex items-center gap-3 rounded-xl border bg-card p-3"
 					>
-						<div className="flex items-center gap-2">
-							<Avatar className="h-6 w-6">
-								<AvatarImage
-									src={channel.thumbnail || "/placeholder.svg"}
-									alt={channel.name}
-								/>
-								<AvatarFallback>
-									<YoutubeIcon className="h-4 w-4" />
-								</AvatarFallback>
-							</Avatar>
-							<div className="overflow-hidden">
-								<p className="font-medium text-sm">{channel.name}</p>
-							</div>
-						</div>
-						<div className="flex items-center gap-2">
-							<Button variant="ghost" size="icon" className="h-7 w-7" asChild>
-								<a
-									href={getChannelUrl(channel.contentType, channel.url)}
-									target="_blank"
-									rel="noopener noreferrer"
-								>
-									<ExternalLink className="h-4 w-4" />
-								</a>
-							</Button>
-							<Button
-								variant="ghost"
-								size="icon"
-								className="h-7 w-7 text-destructive"
-								onClick={() => handleRemoveChannel(channel.id)}
-								disabled={isDeletingChannel}
-							>
-								{isDeletingChannel ? (
-									<Loader2 className="animate-spin h-4 w-4" />
-								) : (
-									<Trash2 className="h-4 w-4" />
-								)}
-							</Button>
+						<Skeleton className="size-10 rounded-full" />
+						<div className="flex-1 space-y-1.5">
+							<Skeleton className="h-3.5 w-32" />
+							<Skeleton className="h-3 w-20" />
 						</div>
 					</div>
-				))
+				))}
+			</div>
+		) : isEmpty ? (
+			<div className="rounded-xl border bg-card shadow-xs">{emptyState}</div>
+		) : (
+			<ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+				{filteredAndSortedChannels.map((channel) => (
+					<li
+						key={channel.id}
+						className="group flex items-center gap-3 rounded-xl border bg-card p-3 shadow-xs transition-colors hover:border-foreground/15"
+					>
+						{renderAvatar(channel, "size-10")}
+						<a
+							href={getChannelUrl(channel.contentType, channel.url)}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="min-w-0 flex-1 rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						>
+							<p className="truncate text-sm font-medium">{channel.name}</p>
+							<p className="truncate text-xs text-muted-foreground tabular">
+								{subscribers(channel)}
+							</p>
+						</a>
+						{renderMenu(channel)}
+					</li>
+				))}
+			</ul>
+		);
+
+	const renderCompactView = () => (
+		<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+			{showSkeleton ? (
+				<ul className="divide-y">
+					{Array.from({ length: 6 }).map((_, i) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: static skeletons
+						<li key={i} className="flex items-center gap-2.5 px-3 py-2">
+							<Skeleton className="size-6 rounded-full" />
+							<Skeleton className="h-3.5 w-40" />
+						</li>
+					))}
+				</ul>
+			) : isEmpty ? (
+				emptyState
+			) : (
+				<ul className="divide-y">
+					{filteredAndSortedChannels.map((channel) => (
+						<li
+							key={channel.id}
+							className="flex items-center justify-between gap-2 px-3 py-1.5 transition-colors hover:bg-muted/40"
+						>
+							<div className="flex min-w-0 items-center gap-2.5">
+								{renderAvatar(channel, "size-6")}
+								<p className="truncate text-sm">{channel.name}</p>
+							</div>
+							<div className="flex shrink-0 items-center gap-0.5">
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									className="size-7 text-muted-foreground"
+									asChild
+								>
+									<a
+										href={getChannelUrl(channel.contentType, channel.url)}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label={t("channels.table.visit")}
+									>
+										<ExternalLink className="size-3.5" />
+									</a>
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									className="size-7 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+									onClick={() => handleRemoveChannel(channel.id)}
+									disabled={isDeletingChannel}
+									aria-label={t("channels.table.remove")}
+								>
+									{isDeletingChannel ? (
+										<Loader2 className="size-3.5 animate-spin" />
+									) : (
+										<Trash2 className="size-3.5" />
+									)}
+								</Button>
+							</div>
+						</li>
+					))}
+				</ul>
 			)}
-		</div>
+		</section>
 	);
 
+	const views = [
+		{ key: "grid", icon: LayoutGrid, label: t("channels.table.view.grid") },
+		{ key: "list", icon: List, label: t("channels.table.view.list") },
+		{
+			key: "compact",
+			icon: AlignJustify,
+			label: t("channels.table.view.compact"),
+		},
+	];
+
 	return (
-		<div className="space-y-4">
-			<div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between">
-				<Input
-					placeholder={t("channels.table.search")}
+		<div className="space-y-3">
+			<div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+				<TableSearch
 					value={searchTerm}
-					onChange={(e) => setSearchTerm(e.target.value)}
-					className="max-w-sm"
+					onChange={setSearchTerm}
+					placeholder={t("channels.table.search")}
 				/>
 				<div className="flex items-center gap-2">
 					<Select value={sortOrder} onValueChange={setSortOrder}>
-						<SelectTrigger className="w-[180px]">
+						<SelectTrigger className="h-8 w-full text-xs sm:w-[160px]">
 							<SelectValue />
 						</SelectTrigger>
-						<SelectContent>
+						<SelectContent align="end">
 							<SelectItem value="recent">
 								{t("channels.table.sort.recent")}
 							</SelectItem>
@@ -334,36 +385,27 @@ export function ChannelsTable({ groupId }: ChannelsTableProps) {
 							</SelectItem>
 						</SelectContent>
 					</Select>
-					<div className="flex border rounded-md overflow-hidden">
-						<Button
-							variant={viewMode === "grid" ? "secondary" : "ghost"}
-							size="icon"
-							className="rounded-none"
-							onClick={() => setViewMode("grid")}
-						>
-							<LayoutGrid className="h-4 w-4" />
-							<span className="sr-only">{t("channels.table.view.grid")}</span>
-						</Button>
-						<Button
-							variant={viewMode === "list" ? "secondary" : "ghost"}
-							size="icon"
-							className="rounded-none"
-							onClick={() => setViewMode("list")}
-						>
-							<List className="h-4 w-4" />
-							<span className="sr-only">{t("channels.table.view.list")}</span>
-						</Button>
-						<Button
-							variant={viewMode === "compact" ? "secondary" : "ghost"}
-							size="icon"
-							className="rounded-none"
-							onClick={() => setViewMode("compact")}
-						>
-							<AlignJustify className="h-4 w-4" />
-							<span className="sr-only">
-								{t("channels.table.view.compact")}
-							</span>
-						</Button>
+					<div
+						role="group"
+						aria-label={t("lib2.view")}
+						className="flex shrink-0 items-center gap-0.5 rounded-md border bg-card p-0.5 shadow-xs"
+					>
+						{views.map((v) => (
+							<button
+								key={v.key}
+								type="button"
+								aria-pressed={viewMode === v.key}
+								aria-label={v.label}
+								title={v.label}
+								onClick={() => setViewMode(v.key)}
+								className={cn(
+									"grid size-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+									viewMode === v.key && "bg-accent text-foreground",
+								)}
+							>
+								<v.icon className="size-4" />
+							</button>
+						))}
 					</div>
 				</div>
 			</div>

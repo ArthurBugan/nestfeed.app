@@ -6,11 +6,21 @@ import {
 	FolderKanban,
 	Loader2,
 	MoreHorizontal,
+	SearchX,
 	Trash2,
+	Tv,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import { YoutubeIcon } from "@/components/brand-icons";
+import { Fragment, useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
+import {
+	TableAdRow,
+	TableMessageRow,
+	TablePaginationFooter,
+	TableSearch,
+	TableSection,
+	TableSkeletonRows,
+} from "@/components/library-table-kit";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { GenericCombobox } from "@/components/ui/combobox";
@@ -18,18 +28,9 @@ import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-	Pagination,
-	PaginationContent,
-	PaginationEllipsis,
-	PaginationItem,
-	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
-} from "@/components/ui/pagination";
 import {
 	Table,
 	TableBody,
@@ -46,39 +47,7 @@ import {
 import { useGroups } from "@/hooks/useQuery/useGroups";
 import { IconViewer } from "./icon-picker";
 
-const AdRow: React.FC<{ colSpan: number }> = ({ colSpan }) => {
-	const adRef = useRef<any>(null);
-	useEffect(() => {
-		const w: any = typeof window !== "undefined" ? (window as any) : null;
-		if (
-			w &&
-			w.adsbygoogle &&
-			adRef.current &&
-			!adRef.current.getAttribute("data-adsbygoogle-status")
-		) {
-			try {
-				w.adsbygoogle.push({});
-			} catch (_) {}
-		}
-	}, []);
-	return (
-		<TableRow>
-			<TableCell colSpan={colSpan}>
-				<div className="flex justify-center">
-					<div>
-						<ins
-							className="adsbygoogle"
-							style={{ display: "inline-block", width: 1200, height: 69 }}
-							data-ad-client="ca-pub-4077364511521347"
-							data-ad-slot="2439256813"
-							ref={adRef}
-						></ins>
-					</div>
-				</div>
-			</TableCell>
-		</TableRow>
-	);
-};
+const COLUMNS = ["", "hidden sm:table-cell", "w-12"];
 
 export function AllAnimesTable() {
 	const { t } = useLanguage();
@@ -104,7 +73,8 @@ export function AllAnimesTable() {
 		search: debouncedSearchTerm || undefined,
 	});
 
-	const data = animesData?.data || [];
+	const data = animesData?.data;
+	const animes = data ?? [];
 	const pagination = animesData?.pagination;
 
 	// Handle delete anime
@@ -134,10 +104,6 @@ export function AllAnimesTable() {
 		}
 	}, [data]);
 
-	const handleSearchChange = (newSearchTerm: string) => {
-		setSearchTerm(newSearchTerm);
-	};
-
 	const handleAssignGroup = (
 		animeId: string,
 		groupId: string,
@@ -158,139 +124,127 @@ export function AllAnimesTable() {
 		});
 	};
 
-	const getPaginationPages = (): (number | string)[] => {
-		const totalPages = Math.ceil((pagination?.total || 0) / itemsPerPage);
-		const pages: (number | string)[] = [];
-		const maxVisiblePages = 5;
-
-		if (!totalPages) return [];
-		if (totalPages <= maxVisiblePages) {
-			// Show all pages if there are few pages
-			for (let i = 1; i <= totalPages; i++) {
-				pages.push(i);
-			}
-		} else {
-			// Show first page
-			pages.push(1);
-
-			if (currentPage > 3) {
-				pages.push("...");
-			}
-
-			// Show pages around current page
-			const startPage = Math.max(2, currentPage - 1);
-			const endPage = Math.min(totalPages - 1, currentPage + 1);
-
-			for (let i = startPage; i <= endPage; i++) {
-				pages.push(i);
-			}
-
-			if (currentPage < totalPages - 2) {
-				pages.push("...");
-			}
-
-			// Show last page
-			pages.push(totalPages);
-		}
-
-		return pages;
-	};
+	const groupOptions =
+		groupsData?.data.map((group) => ({
+			value: group.id,
+			label: group.name,
+			icon: group.icon,
+		})) || [];
 
 	return (
-		<div className="space-y-4">
-			<div className="flex items-center gap-2">
-				<Input
-					placeholder={t("all.animes.search")}
-					value={searchTerm}
-					onChange={(e) => handleSearchChange(e.target.value)}
-					className="max-w-sm"
-				/>
-			</div>
-
+		<div className="space-y-3">
 			{error && (
-				<div className="text-destructive text-sm">
+				<div
+					role="alert"
+					className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+				>
 					{t("all.animes.error", { message: error.message })}
 				</div>
 			)}
 
-			<div className="rounded-md border bg-card">
+			<TableSection
+				toolbar={
+					<TableSearch
+						value={searchTerm}
+						onChange={setSearchTerm}
+						placeholder={t("all.animes.search")}
+					/>
+				}
+				footer={
+					animes.length > 0 ? (
+						<TablePaginationFooter
+							page={currentPage}
+							pageSize={itemsPerPage}
+							total={pagination?.total || 0}
+							onPageChange={setCurrentPage}
+							onPageSizeChange={(size) => {
+								setItemsPerPage(size);
+								setCurrentPage(1); // Reset to first page when changing items per page
+							}}
+						/>
+					) : null
+				}
+			>
 				<Table>
 					<TableHeader>
 						<TableRow>
-							<TableHead>{t("all.animes.channel")}</TableHead>
-							<TableHead>{t("all.animes.group")}</TableHead>
-							<TableHead className="text-right">
-								{t("all.animes.actions")}
+							<TableHead className="pl-4">{t("all.animes.channel")}</TableHead>
+							<TableHead className={COLUMNS[1]}>
+								{t("all.animes.group")}
+							</TableHead>
+							<TableHead className="w-12 pr-4">
+								<span className="sr-only">{t("all.animes.actions")}</span>
 							</TableHead>
 						</TableRow>
 					</TableHeader>
 					<TableBody>
 						{isLoading ? (
-							<TableRow>
-								<TableCell colSpan={5} className="h-24 text-center">
-									{t("all.animes.loading")}
-								</TableCell>
-							</TableRow>
-						) : !animesData?.data || animesData.data.length === 0 ? (
-							<TableRow>
-								<TableCell colSpan={5} className="h-24 text-center">
-									{t("all.animes.empty")}
-								</TableCell>
-							</TableRow>
+							<TableSkeletonRows columns={COLUMNS} avatar="rounded-md" />
+						) : animes.length === 0 ? (
+							<TableMessageRow colSpan={3}>
+								{debouncedSearchTerm ? (
+									<EmptyState
+										icon={SearchX}
+										title={t("common.empty.search", {
+											query: debouncedSearchTerm,
+										})}
+										description={t("common.empty.search.desc")}
+									/>
+								) : (
+									<EmptyState
+										icon={Tv}
+										title={t("all.animes.empty")}
+										description={t("lib2.animes.empty.desc")}
+									/>
+								)}
+							</TableMessageRow>
 						) : (
-							animesData.data.map((anime, idx) => (
-								<>
-									{adIndices.includes(idx) && (
-										<AdRow colSpan={3} key={`ad-${anime.id}-${idx}`} />
-									)}
-									<TableRow key={anime.id}>
-										<TableCell>
-											<div className="flex items-center gap-3">
-												<Avatar className="h-10 w-10">
+							animes.map((anime, idx) => (
+								<Fragment key={anime.id}>
+									{adIndices.includes(idx) && <TableAdRow colSpan={3} />}
+									<TableRow>
+										<TableCell className="pl-4">
+											<div className="flex min-w-0 items-center gap-3">
+												<Avatar className="size-8 shrink-0 rounded-md border">
 													<AvatarImage
 														src={anime.thumbnail || "/placeholder.svg"}
-														alt={anime.name}
+														alt=""
+														className="object-cover"
 													/>
-													<AvatarFallback>
-														<YoutubeIcon className="h-10 w-10" />
+													<AvatarFallback className="rounded-md bg-muted">
+														<Tv className="size-4 text-muted-foreground" />
 													</AvatarFallback>
 												</Avatar>
-												<div>
-													<p className="font-medium">{anime.name}</p>
-													<p className="text-xs text-muted-foreground truncate max-w-[200px]">
-														{`https://crunchyroll.com/series/${anime.id}`}
+												<div className="min-w-0">
+													<p className="max-w-[14rem] truncate font-medium sm:max-w-sm">
+														{anime.name}
+													</p>
+													<p className="max-w-[14rem] truncate text-xs text-muted-foreground sm:max-w-sm">
+														<span className="sm:hidden">
+															{anime.groupName ? `${anime.groupName} · ` : ""}
+														</span>
+														crunchyroll.com
 													</p>
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell className={COLUMNS[1]}>
 											{anime.groupId ? (
-												<div className="flex items-center gap-2">
-													<Avatar className="h-6 w-6">
-														<IconViewer
-															icon={anime.groupIcon || "/placeholder.svg"}
-														/>
-														<AvatarFallback>
-															<FolderKanban className="h-3 w-3" />
-														</AvatarFallback>
-													</Avatar>
-													<Link
-														to={`/dashboard/groups/$id`}
-														params={{ id: anime.groupId }}
-														className="hover:underline"
-													>
-														{anime.groupName}
-													</Link>
-												</div>
+												<Link
+													to="/dashboard/groups/$id"
+													params={{ id: anime.groupId }}
+													className="inline-flex max-w-[12rem] items-center gap-2 text-sm hover:underline hover:underline-offset-4"
+												>
+													{anime.groupIcon ? (
+														<IconViewer icon={anime.groupIcon} size={16} />
+													) : (
+														<FolderKanban className="size-4 text-muted-foreground" />
+													)}
+													<span className="truncate">{anime.groupName}</span>
+												</Link>
 											) : (
 												<GenericCombobox
-													data={
-														groupsData?.data.map((group) => ({
-															value: group.id,
-															label: group.name,
-															icon: group.icon,
-														})) || []
-													}
+													data={groupOptions}
 													value={anime.groupId || ""}
 													onValueChange={(value) =>
 														handleAssignGroup(
@@ -303,58 +257,57 @@ export function AllAnimesTable() {
 													}
 													placeholder={t("all.animes.assign")}
 													renderItem={(item) => (
-														<div className="flex items-center gap-8">
+														<div className="flex items-center gap-2">
 															{item.icon && (
-																<IconViewer
-																	icon={item.icon}
-																	className="h-6 w-6"
-																/>
+																<IconViewer icon={item.icon} size={16} />
 															)}
-															<span>{item.label}</span>
+															<span className="truncate">{item.label}</span>
 														</div>
 													)}
 												/>
 											)}
 										</TableCell>
-										<TableCell className="text-right">
+										<TableCell className="pr-4 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
-													<Button variant="ghost" size="icon">
-														<MoreHorizontal className="h-4 w-4" />
-														<span className="sr-only">
-															{t("all.animes.openmenu")}
-														</span>
+													<Button
+														variant="ghost"
+														size="icon-sm"
+														aria-label={t("all.animes.openmenu")}
+													>
+														<MoreHorizontal className="text-muted-foreground" />
 													</Button>
 												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
+												<DropdownMenuContent align="end" className="w-48">
 													<DropdownMenuItem asChild>
 														<a
 															href={`https://crunchyroll.com/series/${anime.id}`}
 															target="_blank"
 															rel="noopener noreferrer"
 														>
-															<ExternalLink className="mr-2 h-4 w-4" />
+															<ExternalLink />
 															{t("all.animes.visit")}
 														</a>
 													</DropdownMenuItem>
 													<DropdownMenuItem asChild>
 														<Link
-															to={`/dashboard/animes/change-group/$id`}
+															to="/dashboard/animes/change-group/$id"
 															params={{ id: anime.id }}
 														>
-															<FolderKanban className="mr-2 h-4 w-4" />
+															<FolderKanban />
 															{t("all.animes.changegroup")}
 														</Link>
 													</DropdownMenuItem>
+													<DropdownMenuSeparator />
 													<DropdownMenuItem
 														onClick={() => handleDeleteAnime(anime.id)}
-														className="text-destructive"
+														variant="destructive"
 														disabled={isDeletingAnime}
 													>
 														{isDeletingAnime ? (
-															<Loader2 className="animate-spin mr-2 h-4 w-4" />
+															<Loader2 className="animate-spin" />
 														) : (
-															<Trash2 className="mr-2 h-4 w-4" />
+															<Trash2 />
 														)}
 														{t("all.animes.delete")}
 													</DropdownMenuItem>
@@ -362,82 +315,12 @@ export function AllAnimesTable() {
 											</DropdownMenu>
 										</TableCell>
 									</TableRow>
-								</>
+								</Fragment>
 							))
 						)}
 					</TableBody>
 				</Table>
-			</div>
-
-			{data && data.length > 0 && (
-				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-2 text-sm text-muted-foreground">
-						<span className="whitespace-nowrap">
-							{t("all.animes.itemsperpage")}
-						</span>
-						<GenericCombobox
-							data={[
-								{ value: "10", label: "10" },
-								{ value: "25", label: "25" },
-								{ value: "50", label: "50" },
-								{ value: "100", label: "100" },
-							]}
-							value={itemsPerPage.toString()}
-							onValueChange={(value) => {
-								setItemsPerPage(Number(value));
-								setCurrentPage(1); // Reset to first page when changing items per page
-							}}
-							placeholder={t("all.animes.itemsPerPagePlaceholder")}
-						/>
-					</div>
-					<Pagination>
-						<PaginationContent>
-							<PaginationItem>
-								<PaginationPrevious
-									size={"sm"}
-									onClick={() =>
-										setCurrentPage((prev) => Math.max(prev - 1, 1))
-									}
-									isActive={currentPage === 1}
-								/>
-							</PaginationItem>
-							{getPaginationPages().map((page) => (
-								<PaginationItem key={`page-${page}`}>
-									{page === "..." ? (
-										<PaginationEllipsis />
-									) : (
-										<PaginationLink
-											size={"sm"}
-											onClick={() => setCurrentPage(page as number)}
-											isActive={currentPage === page}
-										>
-											{page}
-										</PaginationLink>
-									)}
-								</PaginationItem>
-							))}
-
-							<PaginationItem>
-								<PaginationNext
-									size={"sm"}
-									onClick={() =>
-										setCurrentPage((prev) =>
-											Math.min(
-												prev + 1,
-												Math.ceil((pagination?.total || 1) / itemsPerPage),
-											),
-										)
-									}
-									isActive={
-										currentPage >=
-										Math.ceil((pagination?.total || 1) / itemsPerPage)
-									}
-								/>
-							</PaginationItem>
-						</PaginationContent>
-					</Pagination>
-				</div>
-			)}
+			</TableSection>
 		</div>
 	);
 }

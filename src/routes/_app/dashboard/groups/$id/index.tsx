@@ -1,15 +1,14 @@
 "use client";
 
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ChevronRight, Home, Play, Users } from "lucide-react";
-import { useEffect, useMemo, useRef } from "react";
+import { ChevronRight, FolderKanban, Play, Users } from "lucide-react";
+import { Fragment, useEffect, useMemo, useRef } from "react";
 import { toast } from "sonner";
 import { ChannelsTable } from "@/components/channels-table";
 import { GroupDetails } from "@/components/group-details";
 import { GroupVideosList } from "@/components/group-videos-list";
 import { IconViewer } from "@/components/icon-picker";
 import { useLanguage } from "@/components/language-provider";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -87,15 +86,30 @@ function GroupDetailPage() {
 
 	if (isLoading) {
 		return (
-			<div className="space-y-4">
-				<Skeleton className="h-6 w-48" />
-				<Skeleton className="h-48 w-full" />
-				<Skeleton className="h-12 w-full" />
-				<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-					<Skeleton className="h-16 w-full" />
-					<Skeleton className="h-16 w-full" />
-					<Skeleton className="h-16 w-full" />
-					<Skeleton className="h-16 w-full" />
+			<div className="space-y-6" aria-busy="true">
+				<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+					<div className="flex items-center gap-3">
+						<Skeleton className="size-9 rounded-lg" />
+						<div className="space-y-2">
+							<Skeleton className="h-6 w-48" />
+							<Skeleton className="h-4 w-64 max-w-full" />
+						</div>
+					</div>
+					<div className="flex gap-2">
+						<Skeleton className="h-8 w-24" />
+						<Skeleton className="h-8 w-20" />
+						<Skeleton className="h-8 w-28" />
+					</div>
+				</div>
+				<Skeleton className="h-9 w-56" />
+				<div className="overflow-hidden rounded-xl border bg-card shadow-xs">
+					{Array.from({ length: 5 }).map((_, i) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows
+						<div key={i} className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
+							<Skeleton className="size-8 rounded-full" />
+							<Skeleton className="h-3.5 w-48 max-w-[50%]" />
+						</div>
+					))}
 				</div>
 			</div>
 		);
@@ -103,89 +117,98 @@ function GroupDetailPage() {
 
 	if (!group) return null;
 
+	// Only show the trail when the group is nested; the layout breadcrumb covers the rest.
+	const parentTrail = breadcrumbs.slice(0, -1);
+
 	return (
-		<div className="space-y-4">
-			{/* Breadcrumb */}
-			{breadcrumbs.length > 0 && (
-				<div className="flex items-center gap-1 text-sm">
+		<div className="space-y-6">
+			{parentTrail.length > 0 && (
+				<nav
+					aria-label={t("groups2.parents")}
+					className="-mb-3 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
+				>
 					<Link
 						to="/dashboard/groups"
-						className="hover:text-destructive transition-colors"
+						className="rounded-sm transition-colors hover:text-foreground"
 					>
-						{t("group.detail.breadcrumb")}
+						{t("groups.title")}
 					</Link>
-					{breadcrumbs.map((crumb, index) => (
-						<>
-							<ChevronRight className="h-3.5 w-3.5 text-muted-foreground" />
-							{index === breadcrumbs.length - 1 ? (
-								<span className="font-medium">{crumb.name}</span>
-							) : (
-								<Link
-									to="/dashboard/groups/$id"
-									params={{ id: crumb.id }}
-									className="hover:text-destructive transition-colors"
-								>
-									{crumb.name}
-								</Link>
-							)}
-						</>
+					{parentTrail.map((crumb) => (
+						<Fragment key={crumb.id}>
+							<ChevronRight className="size-3 shrink-0" />
+							<Link
+								to="/dashboard/groups/$id"
+								params={{ id: crumb.id }}
+								className="max-w-[12rem] truncate rounded-sm transition-colors hover:text-foreground"
+							>
+								{crumb.name}
+							</Link>
+						</Fragment>
 					))}
-				</div>
+				</nav>
 			)}
 
-			{/* Child Groups */}
-			{childGroups.length > 0 && (
-				<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-					{childGroups.map((child) => (
-						<Link
-							key={child.id}
-							to="/dashboard/groups/$id"
-							params={{ id: child.id }}
-							className="flex items-center gap-2 p-2.5 border rounded-lg hover:bg-accent/50 transition-colors"
-						>
-							<Avatar className="h-6 w-6">
-								<IconViewer icon={child.icon || "folder"} />
-								<AvatarFallback>
-									<Users className="h-3 w-3 text-muted-foreground" />
-								</AvatarFallback>
-							</Avatar>
-							<div className="flex-1 min-w-0">
-								<p className="font-medium text-sm truncate">{child.name}</p>
-								<p className="text-xs text-muted-foreground">
-									{t("group.detail.channels.count", {
-										count: String(child.channelCount),
-									})}
-								</p>
-							</div>
-						</Link>
-					))}
-				</div>
-			)}
-
-			{/* Group Details */}
 			<GroupDetails id={id} />
 
-			{/* Tabs */}
+			{childGroups.length > 0 && (
+				<section className="rounded-xl border bg-card shadow-xs">
+					<header className="flex items-center justify-between border-b px-4 py-3">
+						<h2 className="text-sm font-semibold">{t("groups2.subgroups")}</h2>
+						<span className="text-xs text-muted-foreground tabular">
+							{childGroups.length}
+						</span>
+					</header>
+					<ul className="divide-y">
+						{childGroups.map((child) => (
+							<li key={child.id}>
+								<Link
+									to="/dashboard/groups/$id"
+									params={{ id: child.id }}
+									className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none"
+								>
+									<span className="grid size-8 shrink-0 place-items-center rounded-md border bg-background text-muted-foreground">
+										{child.icon ? (
+											<IconViewer icon={child.icon} size={16} />
+										) : (
+											<FolderKanban className="size-4" />
+										)}
+									</span>
+									<span className="min-w-0 flex-1">
+										<span className="block truncate text-sm font-medium">
+											{child.name}
+										</span>
+										<span className="block text-xs text-muted-foreground tabular">
+											{t("group.detail.channels.count", {
+												count: String(child.channelCount ?? 0),
+											})}
+										</span>
+									</span>
+									<ChevronRight className="size-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+								</Link>
+							</li>
+						))}
+					</ul>
+				</section>
+			)}
+
 			<Tabs defaultValue="channels" className="space-y-4">
-				<TabsList className="grid grid-cols-2 w-auto bg-muted/30">
-					<TabsTrigger value="channels" className="flex items-center gap-2">
-						<Users className="h-3.5 w-3.5" /> {t("group.detail.tab.channels")}
-						<Badge variant="secondary" className="ml-1">
+				<TabsList>
+					<TabsTrigger value="channels">
+						<Users /> {t("group.detail.tab.channels")}
+						<Badge variant="outline" className="ml-0.5 px-1 py-0 tabular">
 							{group.channels?.length || 0}
 						</Badge>
 					</TabsTrigger>
-					<TabsTrigger value="videos" className="flex items-center gap-2">
-						<Play className="h-3.5 w-3.5" /> {t("group.detail.tab.videos")}
-						<Badge variant="secondary" className="ml-1">
+					<TabsTrigger value="videos">
+						<Play /> {t("group.detail.tab.videos")}
+						<Badge variant="outline" className="ml-0.5 px-1 py-0 tabular">
 							{videoCount}
 						</Badge>
 					</TabsTrigger>
 				</TabsList>
 
 				<TabsContent value="channels" className="mt-0">
-					<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4">
-						<ChannelsTable groupId={id} />
-					</div>
+					<ChannelsTable groupId={id} />
 				</TabsContent>
 
 				<TabsContent value="videos" className="mt-0">

@@ -1,151 +1,339 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Play, Sparkles, Star } from "lucide-react";
-import { GithubIcon, YoutubeIcon } from "@/components/brand-icons";
+import {
+	ArrowRight,
+	ArrowUpRight,
+	Check,
+	ChevronDown,
+	ChevronRight,
+	Folder,
+	FolderOpen,
+	Globe,
+	Languages,
+	Library,
+	Link2,
+	Play,
+	Plus,
+	RefreshCw,
+	Search,
+	Star,
+	Tv,
+} from "lucide-react";
+import { GithubIcon } from "@/components/brand-icons";
+import { SiteFooter } from "@/components/site-footer";
 import {
 	AppStoreIcon,
 	ChromeIcon,
 	FirefoxIcon,
 	GooglePlayIcon,
 } from "@/components/store-icons";
-import { SiteFooter } from "@/components/site-footer";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { CompactHeader } from "./compact-header";
 import { useLanguage } from "./language-provider";
 
-// Reusable section wrapper: reveals on scroll via scroll-driven CSS animation
-// (progressive enhancement — falls back to static content).
-function RevealSection({
-	children,
+const STORES = [
+	{
+		href: "https://chromewebstore.google.com/detail/groupify-youtube-organize/dmdgaegnpjnnkcbdngfgkhlehlccbija",
+		Icon: ChromeIcon,
+		name: "Chrome",
+	},
+	{
+		href: "https://addons.mozilla.org/en-US/firefox/addon/groupify-yt-organize",
+		Icon: FirefoxIcon,
+		name: "Firefox",
+	},
+	{
+		href: "https://play.google.com/store/apps/details?id=com.groupifyapp",
+		Icon: GooglePlayIcon,
+		name: "Android",
+	},
+	{
+		href: "https://apps.apple.com/br/app/groupify-yt-subscriptions/id6714452813",
+		Icon: AppStoreIcon,
+		name: "iOS",
+	},
+];
+
+function SectionHeading({
+	eyebrow,
+	title,
+	subtitle,
 	className,
 }: {
-	children: React.ReactNode;
-	className?: string;
-}) {
-	return <div className={cn("reveal-view", className)}>{children}</div>;
-}
-
-function AnimatedBackground() {
-	return (
-		<div className="absolute inset-0 -z-10 overflow-hidden">
-			<div className="anim-orb absolute -top-[20%] -left-[10%] w-[50%] h-[50%] rounded-full bg-primary/5 blur-3xl" />
-			<div className="anim-orb anim-orb-b absolute top-[40%] -right-[10%] w-[40%] h-[40%] rounded-full bg-secondary/5 blur-3xl" />
-			<div className="anim-orb anim-orb-c absolute bottom-[10%] left-[20%] w-[30%] h-[30%] rounded-full bg-primary/5 blur-3xl" />
-		</div>
-	);
-}
-
-function CompactCard({
-	children,
-	className,
-}: {
-	children: React.ReactNode;
+	eyebrow: string;
+	title: string;
+	subtitle?: string;
 	className?: string;
 }) {
 	return (
-		<div
-			className={cn(
-				"rounded-xl border bg-card text-card-foreground shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-[box-shadow,transform] duration-200",
-				className,
+		<div className={cn("max-w-2xl space-y-3", className)}>
+			<p className="font-mono text-xs uppercase tracking-[0.14em] text-primary">
+				{eyebrow}
+			</p>
+			<h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+				{title}
+			</h2>
+			{subtitle && (
+				<p className="text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg">
+					{subtitle}
+				</p>
 			)}
-		>
-			{children}
 		</div>
 	);
 }
 
-// Shared CTA hover/tap behaviour (replaces framer-motion pointers)
-const ctaMotion =
-	"transition-transform duration-200 hover:scale-[1.03] active:scale-[0.97]";
+/* ------------------------------------------------------------------------- */
+/* Product preview: a static, honest rendering of the real dashboard layout. */
+/* ------------------------------------------------------------------------- */
+
+const PREVIEW_TREE = [
+	{ name: "Learning", count: 14, open: true, depth: 0 },
+	{ name: "Math & Physics", count: 6, depth: 1, active: true },
+	{ name: "Programming", count: 8, depth: 1 },
+	{ name: "Cooking", count: 9, depth: 0 },
+	{ name: "Late-night anime", count: 11, depth: 0 },
+	{ name: "News", count: 5, depth: 0 },
+];
+
+const PREVIEW_VIDEOS = [
+	{ title: "Why the sky is blue (it's not scattering alone)", channel: "Small Numbers", age: "2h", len: "14:08", tone: "bg-chart-1/25" },
+	{ title: "Building a tiny ray tracer in one weekend", channel: "Field Notes", age: "5h", len: "22:41", tone: "bg-chart-3/25" },
+	{ title: "The geometry of a perfect bounce", channel: "Small Numbers", age: "1d", len: "9:57", tone: "bg-chart-2/25" },
+	{ title: "Entropy, explained with a deck of cards", channel: "Lab Hours", age: "2d", len: "18:20", tone: "bg-chart-4/30" },
+];
+
+function ProductPreview() {
+	const { t } = useLanguage();
+	return (
+		<div className="relative">
+			<div className="overflow-hidden rounded-xl border bg-card shadow-xl ring-1 ring-black/[0.02]">
+				{/* window chrome */}
+				<div className="flex items-center gap-3 border-b bg-muted/40 px-3 py-2">
+					<div className="flex gap-1.5" aria-hidden="true">
+						<span className="size-2.5 rounded-full bg-foreground/15" />
+						<span className="size-2.5 rounded-full bg-foreground/15" />
+						<span className="size-2.5 rounded-full bg-foreground/15" />
+					</div>
+					<div className="mx-auto flex h-6 w-full max-w-xs items-center justify-center rounded-md border bg-card px-2 font-mono text-[11px] text-muted-foreground">
+						nestfeed.app/dashboard/groups
+					</div>
+					<div className="w-10" />
+				</div>
+
+				<div className="grid grid-cols-1 sm:grid-cols-[200px_1fr]">
+					{/* group tree */}
+					<aside className="hidden border-r bg-sidebar p-3 sm:block">
+						<div className="mb-2 flex items-center justify-between px-1.5">
+							<span className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+								{t("lp.preview.groups")}
+							</span>
+							<Plus className="size-3.5 text-muted-foreground" />
+						</div>
+						<ul className="space-y-0.5 text-[13px]">
+							{PREVIEW_TREE.map((g) => (
+								<li
+									key={g.name}
+									className={cn(
+										"flex items-center gap-1.5 rounded-md px-1.5 py-1",
+										g.active
+											? "bg-sidebar-accent font-medium text-foreground"
+											: "text-sidebar-foreground",
+									)}
+									style={{ paddingLeft: `${6 + g.depth * 14}px` }}
+								>
+									{g.depth === 0 ? (
+										g.open ? (
+											<ChevronDown className="size-3 text-muted-foreground" />
+										) : (
+											<ChevronRight className="size-3 text-muted-foreground" />
+										)
+									) : (
+										<span className="w-3" />
+									)}
+									{g.open || g.active ? (
+										<FolderOpen
+											className={cn(
+												"size-3.5",
+												g.active ? "text-primary" : "text-muted-foreground",
+											)}
+										/>
+									) : (
+										<Folder className="size-3.5 text-muted-foreground" />
+									)}
+									<span className="truncate">{g.name}</span>
+									<span className="ml-auto font-mono text-[10px] text-muted-foreground">
+										{g.count}
+									</span>
+								</li>
+							))}
+						</ul>
+					</aside>
+
+					{/* video list */}
+					<div className="min-w-0 p-4">
+						<div className="mb-3 flex items-center justify-between gap-3">
+							<div className="min-w-0">
+								<div className="flex items-center gap-1 text-[11px] text-muted-foreground">
+									Learning <ChevronRight className="size-3" /> Math & Physics
+								</div>
+								<div className="text-sm font-semibold">
+									{t("lp.preview.latest")}
+								</div>
+							</div>
+							<div className="hidden h-7 w-40 items-center gap-1.5 rounded-md border bg-background px-2 text-[11px] text-muted-foreground md:flex">
+								<Search className="size-3" /> {t("lp.preview.search")}
+							</div>
+						</div>
+						<ul className="divide-y">
+							{PREVIEW_VIDEOS.map((v) => (
+								<li key={v.title} className="flex items-center gap-3 py-2.5">
+									<div
+										className={cn(
+											"relative aspect-video w-24 shrink-0 overflow-hidden rounded-md sm:w-28",
+											v.tone,
+										)}
+									>
+										<Play className="absolute left-1/2 top-1/2 size-4 -translate-x-1/2 -translate-y-1/2 fill-foreground/50 text-transparent" />
+										<span className="absolute bottom-1 right-1 rounded bg-foreground/80 px-1 font-mono text-[9px] text-background">
+											{v.len}
+										</span>
+									</div>
+									<div className="min-w-0">
+										<p className="truncate text-[13px] font-medium">{v.title}</p>
+										<p className="text-[11px] text-muted-foreground">
+											{v.channel} · {v.age}
+										</p>
+									</div>
+								</li>
+							))}
+						</ul>
+					</div>
+				</div>
+			</div>
+		</div>
+	);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Feature tiles with small illustrative mocks instead of emoji/icon blobs.   */
+/* ------------------------------------------------------------------------- */
+
+function NestedMock() {
+	const rows = [
+		{ d: 0, n: "Tech" },
+		{ d: 1, n: "Reviews" },
+		{ d: 2, n: "Phones", a: true },
+		{ d: 2, n: "Laptops" },
+		{ d: 1, n: "Tutorials" },
+	];
+	return (
+		<ul className="space-y-1 font-mono text-xs">
+			{rows.map((r) => (
+				<li
+					key={r.n}
+					className={cn(
+						"flex items-center gap-2 rounded-md border bg-background px-2 py-1.5",
+						r.a && "border-primary/40 bg-primary/5 text-foreground",
+					)}
+					style={{ marginLeft: r.d * 18 }}
+				>
+					<Folder className={cn("size-3.5", r.a ? "text-primary" : "text-muted-foreground")} />
+					{r.n}
+				</li>
+			))}
+		</ul>
+	);
+}
+
+function ShareMock() {
+	return (
+		<div className="space-y-2">
+			<div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 font-mono text-xs">
+				<Link2 className="size-3.5 text-primary" />
+				<span className="truncate text-muted-foreground">nestfeed.app/share/g/</span>
+				<span className="truncate">cooking-weeknights</span>
+				<span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
+					Copied
+				</span>
+			</div>
+			<div className="flex -space-x-1.5 pl-1">
+				{["A", "M", "J", "+4"].map((c) => (
+					<span
+						key={c}
+						className="grid size-6 place-items-center rounded-full border-2 border-card bg-muted text-[10px] font-medium text-muted-foreground"
+					>
+						{c}
+					</span>
+				))}
+			</div>
+		</div>
+	);
+}
+
+function ExtensionMock() {
+	return (
+		<div className="rounded-md border bg-background p-2.5 text-xs">
+			<div className="flex items-center gap-2">
+				<span className="grid size-7 place-items-center rounded-full bg-muted font-medium">LH</span>
+				<div className="min-w-0">
+					<div className="font-medium">Low Heat Kitchen</div>
+					<div className="text-[11px] text-muted-foreground">412K subscribers</div>
+				</div>
+				<span className="ml-auto inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground">
+					<Plus className="size-3" /> Add to group
+				</span>
+			</div>
+			<div className="mt-2 flex items-center gap-1.5 rounded border border-primary/30 bg-primary/5 px-2 py-1 text-[11px]">
+				<Check className="size-3 text-primary" /> Added to <b className="font-medium">Cooking</b>
+			</div>
+		</div>
+	);
+}
 
 export function LandingPage() {
 	const { t } = useLanguage();
 
-	const features = [
-		{
-			icon: "📁",
-			title: t("landing.features.smart.title"),
-			desc: t("landing.features.smart.desc"),
-			tag: "Core",
-		},
-		{
-			icon: "↗️",
-			title: t("landing.features.share.title"),
-			desc: t("landing.features.share.desc"),
-			tag: "Popular",
-		},
-		{
-			icon: "👥",
-			title: t("landing.features.permissions.title"),
-			desc: t("landing.features.permissions.desc"),
-			tag: "Pro",
-		},
-		{
-			icon: "📦",
-			title: t("landing.features.bulk.title"),
-			desc: t("landing.features.bulk.desc"),
-		},
-		{
-			icon: "⚡",
-			title: t("landing.features.extension.title"),
-			desc: t("landing.features.extension.desc"),
-			tag: "New",
-		},
-		{
-			icon: "🌐",
-			title: t("landing.features.everywhere.title"),
-			desc: t("landing.features.everywhere.desc"),
-		},
+	const smallFeatures = [
+		{ icon: Library, title: t("lp.f.library.title"), desc: t("lp.f.library.desc") },
+		{ icon: RefreshCw, title: t("lp.f.sync.title"), desc: t("lp.f.sync.desc") },
+		{ icon: Tv, title: t("lp.f.shelf.title"), desc: t("lp.f.shelf.desc") },
+		{ icon: Languages, title: t("lp.f.i18n.title"), desc: t("lp.f.i18n.desc") },
 	];
 
-	const testimonials = [
-		{
-			name: "Alex Johnson",
-			role: "Content Creator",
-			content: t("landing.testimonials.alex.content"),
-		},
-		{
-			name: "Sarah Chen",
-			role: "Marketing Manager",
-			content: t("landing.testimonials.sarah.content"),
-		},
-		{
-			name: "Mike Rodriguez",
-			role: "YouTube Strategist",
-			content: t("landing.testimonials.mike.content"),
-		},
+	const steps = [
+		{ title: t("lp.how.1.title"), desc: t("lp.how.1.desc") },
+		{ title: t("lp.how.2.title"), desc: t("lp.how.2.desc") },
+		{ title: t("lp.how.3.title"), desc: t("lp.how.3.desc") },
 	];
 
-	const stats = [
-		{ value: "10K+", label: "Users" },
-		{ value: "500K+", label: "Channels" },
-		{ value: "50K+", label: "Groups" },
-		{ value: "99.9%", label: "Uptime" },
+	const repos = [
+		{ name: t("lp.oss.web"), desc: t("lp.oss.web.desc"), slug: "nestfeed.app" },
+		{ name: t("lp.oss.api"), desc: t("lp.oss.api.desc"), slug: "api.nestfeed" },
+		{ name: t("lp.oss.ext"), desc: t("lp.oss.ext.desc"), slug: "nestfeed.extension" },
+		{ name: t("lp.oss.app"), desc: t("lp.oss.app.desc"), slug: "nestfeed.application" },
 	];
 
 	const pricing = [
 		{
 			name: t("landing.pricing.free.name"),
 			price: "$0",
-			period: "forever",
+			period: t("lp.pricing.forever"),
 			desc: t("pricing.free.desc"),
-			features: ["Up to 3 groups", "Up to 20 channels", "Basic organization"],
+			features: [t("lp.pricing.free.f1"), t("lp.pricing.free.f2"), t("lp.pricing.free.f3")],
 			cta: t("landing.pricing.cta.free"),
 		},
 		{
 			name: t("landing.pricing.pro.name"),
 			price: "$3.99",
-			period: "month",
+			period: t("lp.pricing.month"),
 			desc: t("pricing.pro.desc"),
 			features: [
-				"Up to 10 groups",
-				"Up to 1,000 channels",
-				"Subgroups",
-				"Share groups",
+				t("lp.pricing.pro.f1"),
+				t("lp.pricing.pro.f2"),
+				t("lp.pricing.pro.f3"),
+				t("lp.pricing.pro.f4"),
 			],
 			cta: t("landing.pricing.cta.pro"),
 			popular: true,
@@ -153,13 +341,13 @@ export function LandingPage() {
 		{
 			name: t("landing.pricing.business.name"),
 			price: "$9.99",
-			period: "month",
+			period: t("lp.pricing.month"),
 			desc: t("pricing.business.desc"),
 			features: [
-				"Unlimited groups",
-				"Unlimited channels",
-				"Team collaboration",
-				"API access",
+				t("lp.pricing.biz.f1"),
+				t("lp.pricing.biz.f2"),
+				t("lp.pricing.biz.f3"),
+				t("lp.pricing.biz.f4"),
 			],
 			cta: t("landing.pricing.cta.business"),
 		},
@@ -167,481 +355,284 @@ export function LandingPage() {
 
 	return (
 		<div className="min-h-screen bg-background">
-			<AnimatedBackground />
 			<CompactHeader />
 
-			{/* Hero */}
-			<section className="relative py-20 lg:py-28">
-				<div className="container mx-auto px-4">
-					<div className="max-w-3xl mx-auto text-center space-y-6">
-						<div className="reveal-t">
-							<Badge
-								variant="outline"
-								className="gap-1 bg-primary/10 border-primary/30 text-primary"
+			<main>
+				{/* Hero */}
+				<section className="relative overflow-hidden border-b">
+					<div className="bg-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,black_20%,transparent_70%)]" />
+					<div className="container relative mx-auto px-4 pb-16 pt-16 sm:pt-24 lg:pb-24">
+						<div className="max-w-4xl">
+							<p className="reveal-t mb-5 inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs text-muted-foreground shadow-xs">
+								<span className="size-1.5 rounded-full bg-primary" />
+								{t("lp.hero.eyebrow")}
+							</p>
+							<h1 className="text-balance text-4xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-[64px]">
+								{t("lp.hero.title")}
+							</h1>
+							<p className="mt-6 max-w-2xl text-pretty text-lg leading-relaxed text-muted-foreground">
+								{t("lp.hero.subtitle")}
+							</p>
+							<div
+								className="reveal-t mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
+								style={{ animationDelay: "100ms" }}
 							>
-								<Sparkles className="h-3 w-3" /> {t("landing.hero.badge")}
-							</Badge>
-						</div>
-						<h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight">
-							{t("landing.hero.title")}
-						</h1>
-						<p className="text-lg text-muted-foreground max-w-xl mx-auto leading-relaxed">
-							{t("landing.hero.subtitle")}
-						</p>
-						<div
-							className={cn(
-								"reveal-t flex flex-col sm:flex-row gap-3 justify-center pt-2",
-							)}
-							style={{ animationDelay: "120ms" }}
-						>
-							<div className={ctaMotion}>
-								<Button
-									size="lg"
-									className="bg-primary hover:bg-primary/90 shadow-md"
-									asChild
-								>
+								<Button size="lg" asChild>
 									<Link to="/register">
-										{t("landing.hero.cta.primary")}{" "}
-										<span className="anim-nudge inline-block">
-											<ArrowRight className="ml-2 h-4 w-4" />
-										</span>
+										{t("lp.hero.cta")} <ArrowRight />
 									</Link>
 								</Button>
-							</div>
-							<div className={ctaMotion}>
-								<Button size="lg" variant="outline" asChild>
+								<Button size="lg" variant="ghost" asChild>
 									<a
 										href="https://youtu.be/Hz-F6q0SZqU"
 										target="_blank"
-										rel="noopener"
+										rel="noopener noreferrer"
 									>
-										<Play className="mr-2 h-4 w-4" />{" "}
-										{t("landing.hero.cta.secondary")}
+										<Play /> {t("lp.hero.demo")}
 									</a>
 								</Button>
 							</div>
-						</div>
-						<RevealSection className="flex items-center justify-center gap-8 pt-6 text-sm text-muted-foreground">
-							{stats.map((s) => (
-								<div key={s.label} className="text-center">
-									<div className="font-semibold text-foreground">{s.value}</div>
-									<div>{s.label}</div>
-								</div>
-							))}
-						</RevealSection>
-					</div>
-
-					{/* Preview */}
-					<div className="mt-16 max-w-4xl mx-auto">
-						<div className="reveal-t" style={{ animationDelay: "240ms" }}>
-							<CompactCard className="border-muted/50">
-								<div className="flex items-center gap-2 px-4 py-3 border-b bg-muted/30 rounded-t-xl">
-									<div className="flex gap-1.5">
-										<div className="w-2.5 h-2.5 rounded-full bg-primary" />
-										<div className="w-2.5 h-2.5 rounded-full bg-yellow-500" />
-										<div className="w-2.5 h-2.5 rounded-full bg-green-500" />
-									</div>
-									<span className="text-xs text-muted-foreground ml-2">
-										{t("landing.hero.preview")}
-									</span>
-								</div>
-								<div className="p-4 space-y-2">
-									{[
-										{ name: "Tech Reviews", channels: 12 },
-										{ name: "Cooking", channels: 8 },
-										{ name: "Gaming", channels: 15 },
-									].map((g, idx) => (
-										<div
-											key={g.name}
-											className="reveal-t flex items-center gap-3 p-2.5 rounded-lg bg-muted/40 hover:bg-muted/60 transition-colors"
-											style={{ animationDelay: `${240 + idx * 90}ms` }}
-										>
-											<div className="w-8 h-8 rounded-md bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-												<YoutubeIcon className="h-4 w-4 text-white" />
-											</div>
-											<div className="flex-1">
-												<div className="text-sm font-medium">{g.name}</div>
-												<div className="text-xs text-muted-foreground">
-													{g.channels} channels
-												</div>
-											</div>
-										</div>
-									))}
-								</div>
-							</CompactCard>
-						</div>
-					</div>
-				</div>
-			</section>
-
-			{/* Features */}
-			<section id="features" className="py-16 lg:py-20">
-				<div className="container mx-auto px-4">
-					<RevealSection>
-						<div className="text-center mb-12 space-y-3">
-							<Badge variant="outline" className="bg-muted/50">
-								{t("features.badge")}
-							</Badge>
-							<h2 className="text-3xl lg:text-4xl font-bold tracking-tight">
-								{t("landing.features.title")}
-							</h2>
-							<p className="text-lg text-muted-foreground max-w-xl mx-auto">
-								{t("landing.features.subtitle")}
+							<p className="mt-4 text-sm text-muted-foreground">
+								{t("lp.hero.note")}
 							</p>
 						</div>
-					</RevealSection>
-					<RevealSection className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-						{features.map((f) => (
-							<div key={f.title}>
-								<CompactCard className="p-4 hover:border-primary/30 transition-colors">
-									<div className="flex items-start justify-between mb-3">
-										<span className="text-2xl inline-block transition-transform duration-200 hover:scale-125 hover:rotate-12">
-											{f.icon}
-										</span>
-										{f.tag && (
-											<Badge
-												variant="secondary"
-												className="text-xs bg-muted/60"
-											>
-												{f.tag}
-											</Badge>
-										)}
-									</div>
-									<h3 className="font-semibold text-base mb-1.5">{f.title}</h3>
-									<p className="text-sm text-muted-foreground leading-relaxed">
-										{f.desc}
-									</p>
-								</CompactCard>
-							</div>
-						))}
-					</RevealSection>
-				</div>
-			</section>
 
-			{/* Extension */}
-			<section id="integrations" className="py-16 bg-muted/20">
-				<div className="container mx-auto px-4">
-					<div className="grid md:grid-cols-2 gap-8 items-center max-w-5xl mx-auto">
-						<RevealSection>
-							<div className="space-y-4">
-								<Badge
-									variant="secondary"
-									className="gap-1 bg-primary/10 text-primary-foreground dark:text-primary-foreground"
-								>
-									<Sparkles className="h-3 w-3" />{" "}
-									{t("landing.extension.badge")}
-								</Badge>
-								<h2 className="text-2xl lg:text-3xl font-bold tracking-tight">
-									{t("landing.extension.title")}
-								</h2>
-								<p className="text-muted-foreground leading-relaxed">
-									{t("landing.extension.subtitle")}
-								</p>
-								<div className="flex items-center gap-3">
-									{[
-										{
-											href: "https://chromewebstore.google.com/detail/groupify-youtube-organize/dmdgaegnpjnnkcbdngfgkhlehlccbija",
-											Icon: ChromeIcon,
-											title: "Available on Chrome Web Store",
-										},
-										{
-											href: "https://addons.mozilla.org/en-US/firefox/addon/groupify-yt-organize",
-											Icon: FirefoxIcon,
-											title: "Available on Firefox Add-ons",
-										},
-										{
-											href: "https://play.google.com/store/apps/details?id=com.groupifyapp",
-											Icon: GooglePlayIcon,
-											title: "Get it on Google Play",
-										},
-										{
-											href: "https://apps.apple.com/br/app/groupify-yt-subscriptions/id6714452813",
-											Icon: AppStoreIcon,
-											title: "Available on the App Store",
-										},
-									].map((browser, idx) => (
-										<div
-											key={browser.title}
-											className="reveal-t"
-											style={{ animationDelay: `${idx * 90}ms` }}
-											title={browser.title}
-										>
-											<Button
-												variant="outline"
-												size="icon"
-												asChild
-												className="h-12 w-12 rounded-xl border-muted-foreground/20 hover:border-primary/50 hover:bg-primary/5 transition-all duration-300"
-											>
-												<a href={browser.href} title={browser.title}>
-													<browser.Icon className="h-6 w-6" />
-												</a>
-											</Button>
-										</div>
-									))}
-								</div>
-							</div>
-						</RevealSection>
-						<RevealSection>
-							<CompactCard className="p-4">
-								<div className="flex items-center gap-3 mb-4">
-									<div className="w-10 h-10 rounded-full bg-gradient-to-br from-primary to-secondary flex items-center justify-center">
-										<YoutubeIcon className="h-5 w-5 text-white" />
-									</div>
-									<div>
-										<div className="font-medium text-sm">Marques Brownlee</div>
-										<div className="text-xs text-muted-foreground">
-											17.5M {t("landing.extension.subscribers")}
-										</div>
-									</div>
-								</div>
-								<div className="flex items-center gap-2 p-2 rounded-lg bg-primary/10 border border-primary/20">
-									<Check className="h-4 w-4 text-green-600 flex-shrink-0" />
-									<span className="text-sm font-medium">
-										Added to Tech Reviews
-									</span>
-								</div>
-							</CompactCard>
-						</RevealSection>
-					</div>
-				</div>
-			</section>
-
-			{/* GitHub Repos */}
-			<section className="py-16 bg-muted/20">
-				<div className="container mx-auto px-4">
-					<RevealSection>
-						<div className="text-center mb-8 space-y-3">
-							<Badge variant="outline" className="bg-muted/50">
-								<GithubIcon className="h-3 w-3 mr-1" /> Open Source
-							</Badge>
-							<h2 className="text-3xl lg:text-4xl font-bold tracking-tight">
-								Star Us on GitHub
-							</h2>
-							<p className="text-lg text-muted-foreground max-w-xl mx-auto">
-								Help us grow by starring our repositories!
-							</p>
+						<div
+							className="reveal-t mt-14 lg:mt-16"
+							style={{ animationDelay: "180ms" }}
+						>
+							<ProductPreview />
 						</div>
-					</RevealSection>
-					<RevealSection className="grid md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-						{[
-							{
-								name: "Browser Extension",
-								desc: "Chrome, Firefox & Safari extension",
-								href: "https://github.com/ArthurBugan/nestfeed.extension",
-							},
-							{
-								name: "API Server",
-								desc: "Backend API built with Axum",
-								href: "https://github.com/ArthurBugan/api.nestfeed",
-							},
-							{
-								name: "Website",
-								desc: "React website with TanStack",
-								href: "https://github.com/ArthurBugan/nestfeed.app",
-							},
-							{
-								name: "App",
-								desc: "React Native Android / iOS app",
-								href: "https://github.com/ArthurBugan/nestfeed.application",
-							},
-						].map((repo) => (
-							<div key={repo.name}>
-								<CompactCard className="p-4 hover:border-primary/30 transition-colors">
-									<div className="flex items-center gap-3 mb-3">
-										<div className="w-10 h-10 rounded-lg bg-red-primary/10 flex items-center justify-center transition-transform duration-200 hover:rotate-12 hover:scale-110">
-											<GithubIcon className="h-5 w-5 text-primary" />
-										</div>
-										<div className="font-medium">{repo.name}</div>
-									</div>
-									<p className="text-sm text-muted-foreground mb-3">
-										{repo.desc}
-									</p>
-									<Button
-										variant="outline"
-										size="sm"
-										className="w-full"
-										asChild
+					</div>
+				</section>
+
+				{/* Platforms */}
+				<section aria-label={t("lp.platforms.label")} className="border-b">
+					<div className="container mx-auto flex flex-col items-start gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between">
+						<p className="text-sm text-muted-foreground">
+							{t("lp.platforms.label")}
+						</p>
+						<ul className="flex flex-wrap items-center gap-2">
+							{STORES.map(({ href, Icon, name }) => (
+								<li key={name}>
+									<a
+										href={href}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:text-foreground"
 									>
-										<a
-											href={repo.href}
-											target="_blank"
-											rel="noopener noreferrer"
-										>
-											<span className="flex items-center gap-2">
-												<Star className="h-4 w-4" /> Star Repository
-											</span>
-										</a>
-									</Button>
-								</CompactCard>
-							</div>
-						))}
-					</RevealSection>
-				</div>
-			</section>
-
-			{/* Testimonials */}
-			<section id="testimonials" className="py-16 lg:py-20">
-				<div className="container mx-auto px-4">
-					<RevealSection>
-						<div className="text-center mb-12 space-y-3">
-							<Badge variant="outline">{t("testimonials.badge")}</Badge>
-							<h2 className="text-3xl lg:text-4xl font-bold tracking-tight">
-								{t("landing.testimonials.title")}
-							</h2>
-						</div>
-					</RevealSection>
-					<RevealSection className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-						{testimonials.map((tm) => (
-							<div key={tm.name}>
-								<CompactCard className="p-4 space-y-3">
-									<div className="flex items-center gap-1 text-yellow-500">
-										{[1, 2, 3, 4, 5].map((n) => (
-											<Star key={n} className="h-3.5 w-3.5 fill-current" />
-										))}
-									</div>
-									<p className="text-sm leading-relaxed">"{tm.content}"</p>
-									<div className="flex items-center gap-2 pt-2 border-t">
-										<Avatar className="h-6 w-6">
-											<AvatarImage src="/placeholder.svg" alt="" />
-											<AvatarFallback className="text-xs bg-muted text-muted-foreground">
-												{tm.name.charAt(0)}
-											</AvatarFallback>
-										</Avatar>
-										<div>
-											<div className="text-sm font-medium">{tm.name}</div>
-											<div className="text-xs text-muted-foreground">
-												{tm.role}
-											</div>
-										</div>
-									</div>
-								</CompactCard>
-							</div>
-						))}
-					</RevealSection>
-				</div>
-			</section>
-
-			{/* Pricing */}
-			<section id="pricing" className="py-16 lg:py-20 bg-muted/20">
-				<div className="container mx-auto px-4">
-					<RevealSection>
-						<div className="text-center mb-12 space-y-3">
-							<Badge variant="outline">{t("pricing.badge")}</Badge>
-							<h2 className="text-3xl lg:text-4xl font-bold tracking-tight">
-								{t("landing.pricing.title")}
-							</h2>
-						</div>
-					</RevealSection>
-					<RevealSection className="grid md:grid-cols-3 gap-4 max-w-5xl mx-auto">
-						{pricing.map((p) => (
-							<div
-								key={p.name}
-								className={cn(
-									p.popular &&
-										"transition-transform duration-200 hover:scale-[1.02]",
-								)}
-							>
-								<CompactCard
-									className={cn(
-										"p-4 flex flex-col",
-										p.popular && "border-primary/50 shadow-md",
-									)}
+										<Icon className="size-4" /> {name}
+									</a>
+								</li>
+							))}
+							<li>
+								<Link
+									to="/register"
+									className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:text-foreground"
 								>
-									{p.popular && (
-										<div>
-											<Badge className="bg-gradient-to-r from-primary to-secondary text-white border-0">
-												<Sparkles className="h-3 w-3 mr-1" />
-												Most Popular
-											</Badge>
-										</div>
-									)}
-									<div className="text-center mb-4">
-										<h3 className="font-semibold">{p.name}</h3>
-										<div className="mt-1 flex items-baseline justify-center gap-1">
-											<span className="text-2xl font-bold">{p.price}</span>
-											<span className="text-sm text-muted-foreground">
-												/{p.period}
-											</span>
-										</div>
-										<p className="text-xs text-muted-foreground mt-1.5">
-											{p.desc}
+									<Globe className="size-4" /> Web
+								</Link>
+							</li>
+						</ul>
+					</div>
+				</section>
+
+				{/* Features */}
+				<section id="features" className="scroll-mt-16 py-20 lg:py-28">
+					<div className="container mx-auto px-4">
+						<SectionHeading
+							eyebrow={t("lp.features.eyebrow")}
+							title={t("lp.features.title")}
+							subtitle={t("lp.features.subtitle")}
+						/>
+
+						<div className="reveal-view mt-12 grid gap-4 lg:grid-cols-3">
+							{[
+								{ title: t("lp.f.nested.title"), desc: t("lp.f.nested.desc"), mock: <NestedMock /> },
+								{ title: t("lp.f.share.title"), desc: t("lp.f.share.desc"), mock: <ShareMock /> },
+								{ title: t("lp.f.extension.title"), desc: t("lp.f.extension.desc"), mock: <ExtensionMock /> },
+							].map((f) => (
+								<article
+									key={f.title}
+									className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs"
+								>
+									<div className="bg-dots border-b bg-muted/30 p-5">
+										<div className="min-h-[148px]">{f.mock}</div>
+									</div>
+									<div className="space-y-1.5 p-5">
+										<h3 className="font-semibold tracking-tight">{f.title}</h3>
+										<p className="text-sm leading-relaxed text-muted-foreground">
+											{f.desc}
 										</p>
 									</div>
-									<ul className="space-y-2 mb-4 flex-1">
+								</article>
+							))}
+						</div>
+
+						<dl className="reveal-view mt-4 grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2 lg:grid-cols-4">
+							{smallFeatures.map((f) => (
+								<div key={f.title} className="bg-card p-5">
+									<dt className="flex items-center gap-2 text-sm font-semibold">
+										<f.icon className="size-4 text-primary" /> {f.title}
+									</dt>
+									<dd className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+										{f.desc}
+									</dd>
+								</div>
+							))}
+						</dl>
+					</div>
+				</section>
+
+				{/* How it works */}
+				<section id="how-it-works" className="scroll-mt-16 border-y bg-muted/30 py-20 lg:py-28">
+					<div className="container mx-auto px-4">
+						<SectionHeading eyebrow={t("lp.how.eyebrow")} title={t("lp.how.title")} />
+						<ol className="reveal-view mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
+							{steps.map((s, i) => (
+								<li key={s.title} className="relative border-t border-foreground/15 pt-6">
+									<span className="font-mono text-xs text-primary">
+										0{i + 1}
+									</span>
+									<h3 className="mt-2 text-lg font-semibold tracking-tight">{s.title}</h3>
+									<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+										{s.desc}
+									</p>
+								</li>
+							))}
+						</ol>
+					</div>
+				</section>
+
+				{/* Pricing */}
+				<section id="pricing" className="scroll-mt-16 py-20 lg:py-28">
+					<div className="container mx-auto px-4">
+						<SectionHeading eyebrow={t("lp.pricing.eyebrow")} title={t("lp.pricing.title")} />
+						<div className="reveal-view mt-12 grid gap-4 lg:grid-cols-3">
+							{pricing.map((p) => (
+								<div
+									key={p.name}
+									className={cn(
+										"relative flex flex-col rounded-xl border bg-card p-6 shadow-xs",
+										p.popular && "border-primary/50 shadow-md ring-1 ring-primary/20",
+									)}
+								>
+									<div className="flex items-center justify-between">
+										<h3 className="font-semibold">{p.name}</h3>
+										{p.popular && (
+											<span className="rounded-md bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+												{t("lp.pricing.popular")}
+											</span>
+										)}
+									</div>
+									<div className="mt-4 flex items-baseline gap-1">
+										<span className="text-4xl font-semibold tracking-tight tabular">
+											{p.price}
+										</span>
+										<span className="text-sm text-muted-foreground">{p.period}</span>
+									</div>
+									<p className="mt-2 min-h-10 text-sm text-muted-foreground">{p.desc}</p>
+									<ul className="mt-6 flex-1 space-y-2.5 border-t pt-6">
 										{p.features.map((f) => (
-											<li key={f} className="flex items-center gap-2 text-sm">
-												<Check className="h-3.5 w-3.5 text-green-600 flex-shrink-0" />{" "}
+											<li key={f} className="flex items-center gap-2.5 text-sm">
+												<Check className="size-4 shrink-0 text-primary" />
 												{f}
 											</li>
 										))}
 									</ul>
-									<div className={ctaMotion}>
-										<Button
-											size="sm"
-											variant={p.popular ? "default" : "outline"}
-											className={cn(
-												"w-full",
-												p.popular &&
-													"bg-emerald-800! text-white! hover:bg-emerald-700!",
-											)}
-											asChild
-										>
-											<Link to="/register">{p.cta}</Link>
-										</Button>
-									</div>
-								</CompactCard>
-							</div>
-						))}
-					</RevealSection>
-				</div>
-			</section>
+									<Button
+										className="mt-8 w-full"
+										variant={p.popular ? "default" : "outline"}
+										asChild
+									>
+										<Link to="/register">{p.cta}</Link>
+									</Button>
+								</div>
+							))}
+						</div>
+					</div>
+				</section>
 
-			{/* CTA */}
-			<section className="py-16">
-				<div className="container mx-auto px-4">
-					<RevealSection>
-						<CompactCard className="p-8 lg:p-12 bg-gradient-to-r from-primary via-secondary to-primary text-white border-0">
-							<div className="text-center max-w-2xl mx-auto space-y-4">
-								<h2 className="text-2xl lg:text-3xl font-bold tracking-tight">
-									{t("landing.cta.title")}
+				{/* Open source */}
+				<section className="border-t py-20 lg:py-24">
+					<div className="container mx-auto grid gap-10 px-4 lg:grid-cols-[1fr_1.2fr] lg:items-end">
+						<SectionHeading
+							eyebrow={t("lp.oss.eyebrow")}
+							title={t("lp.oss.title")}
+							subtitle={t("lp.oss.subtitle")}
+						/>
+						<ul className="grid gap-px overflow-hidden rounded-xl border bg-border sm:grid-cols-2">
+							{repos.map((r) => (
+								<li key={r.slug}>
+									<a
+										href={`https://github.com/ArthurBugan/${r.slug}`}
+										target="_blank"
+										rel="noopener noreferrer"
+										className="group flex h-full items-start gap-3 bg-card p-4 transition-colors hover:bg-accent/60"
+									>
+										<GithubIcon className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+										<div className="min-w-0 flex-1">
+											<div className="flex items-center gap-1 text-sm font-medium">
+												{r.name}
+												<ArrowUpRight className="size-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+											</div>
+											<div className="mt-0.5 font-mono text-xs text-muted-foreground">
+												{r.desc}
+											</div>
+										</div>
+										<Star className="size-4 text-muted-foreground/60 group-hover:text-warning" />
+									</a>
+								</li>
+							))}
+						</ul>
+					</div>
+				</section>
+
+				{/* Final CTA */}
+				<section className="pb-20 lg:pb-28">
+					<div className="container mx-auto px-4">
+						<div className="relative overflow-hidden rounded-2xl bg-foreground px-6 py-14 text-background sm:px-12">
+							<div className="relative max-w-xl">
+								<h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
+									{t("lp.cta.title")}
 								</h2>
-								<p className="text-white/90">{t("landing.cta.subtitle")}</p>
-								<div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-									<div className={ctaMotion}>
-										<Button
-											size="lg"
-											variant="secondary"
-											className="bg-white! text-slate-900! hover:bg-white/90!"
-											asChild
+								<p className="mt-3 text-background/70">{t("lp.cta.subtitle")}</p>
+								<div className="mt-8 flex flex-col gap-3 sm:flex-row">
+									<Button size="lg" asChild>
+										<Link to="/register">
+											{t("lp.hero.cta")} <ArrowRight />
+										</Link>
+									</Button>
+									<Button
+										size="lg"
+										variant="ghost"
+										className="text-background hover:bg-background/10 hover:text-background"
+										asChild
+									>
+										<a
+											href="https://discord.gg/Hp4MvPanwr"
+											target="_blank"
+											rel="noopener noreferrer"
 										>
-											<Link to="/register">
-												{t("landing.cta.primary")}{" "}
-												<span className="anim-nudge inline-block">
-													<ArrowRight className="ml-2 h-4 w-4" />
-												</span>
-											</Link>
-										</Button>
-									</div>
-									<div className={ctaMotion}>
-										<Button
-											size="lg"
-											variant="outline"
-											className="bg-white! text-slate-900! hover:bg-white/90!"
-											asChild
-										>
-											<a href="https://discord.gg/Hp4MvPanwr">
-												{t("landing.cta.secondary")}
-											</a>
-										</Button>
-									</div>
+											{t("lp.cta.secondary")}
+										</a>
+									</Button>
 								</div>
 							</div>
-						</CompactCard>
-					</RevealSection>
-				</div>
-			</section>
+							<svg
+								aria-hidden="true"
+								viewBox="0 0 200 200"
+								className="pointer-events-none absolute -right-10 -top-10 hidden size-80 text-background/[0.06] md:block"
+							>
+								<rect x="20" y="40" width="160" height="22" rx="11" fill="currentColor" />
+								<rect x="60" y="90" width="120" height="22" rx="11" fill="currentColor" />
+								<rect x="100" y="140" width="80" height="22" rx="11" fill="currentColor" />
+							</svg>
+						</div>
+					</div>
+				</section>
+			</main>
 
-			{/* Footer */}
 			<SiteFooter showBadges />
 		</div>
 	);

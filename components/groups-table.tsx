@@ -19,20 +19,29 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+	AlertCircle,
 	ArrowDown,
 	ArrowUp,
+	ArrowUpRight,
 	ChevronDown,
+	ChevronLeft,
 	ChevronRight,
+	FolderKanban,
 	GripVertical,
+	Library,
 	MoreHorizontal,
 	Pencil,
 	Plus,
+	RotateCw,
+	Search,
 	Trash2,
+	X,
 } from "lucide-react";
 import type React from "react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { IconViewer } from "@/components/icon-picker";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
@@ -46,21 +55,13 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
 import {
-	Pagination,
-	PaginationContent,
-	PaginationEllipsis,
-	PaginationItem,
-	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
 	Select,
 	SelectContent,
 	SelectItem,
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
 	Table,
 	TableBody,
@@ -77,7 +78,6 @@ import {
 	useUpdateGroupsDisplayOrder,
 } from "@/hooks/useQuery/useGroups";
 import { useUser } from "@/hooks/useQuery/useUser";
-import { cn } from "@/lib/utils";
 
 interface TableGroup {
 	id: string;
@@ -99,14 +99,13 @@ interface SortableRowProps {
 	canMoveUp: boolean;
 	canMoveDown: boolean;
 	moveGroup: (group: TableGroup, direction: "up" | "down") => void;
+	dragLabel?: string;
 }
 
 function SortableRow({
 	group,
 	children,
-	canMoveUp,
-	canMoveDown,
-	moveGroup,
+	dragLabel,
 }: SortableRowProps) {
 	const {
 		attributes,
@@ -124,16 +123,23 @@ function SortableRow({
 	};
 
 	return (
-		<TableRow ref={setNodeRef} style={style} className="group">
-			<TableCell>
+		<TableRow
+			ref={setNodeRef}
+			style={style}
+			className="group"
+			data-dragging={isDragging || undefined}
+		>
+			<TableCell className="w-10 pr-0">
 				{!group.parentId && (
-					<div
+					<button
+						type="button"
 						{...attributes}
 						{...listeners}
-						className="flex items-center gap-1 cursor-grab"
+						aria-label={dragLabel}
+						className="grid size-6 cursor-grab touch-none place-items-center rounded-sm text-muted-foreground/60 transition-colors hover:text-foreground focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none active:cursor-grabbing"
 					>
-						<GripVertical className="h-4 w-4 text-muted-foreground" />
-					</div>
+						<GripVertical className="size-4" />
+					</button>
 				)}
 			</TableCell>
 			{children}
@@ -157,18 +163,16 @@ const AdRow: React.FC<{ colSpan: number }> = ({ colSpan }) => {
 		}
 	}, []);
 	return (
-		<TableRow>
-			<TableCell colSpan={colSpan}>
-				<div className="flex justify-center">
-					<div>
-						<ins
-							className="adsbygoogle"
-							style={{ display: "inline-block", width: 1200, height: 69 }}
-							data-ad-client="ca-pub-4077364511521347"
-							data-ad-slot="2439256813"
-							ref={adRef}
-						></ins>
-					</div>
+		<TableRow className="hover:bg-transparent ad-slot">
+			<TableCell colSpan={colSpan} className="max-w-0 p-0">
+				<div className="flex max-w-full justify-center overflow-hidden py-2">
+					<ins
+						className="adsbygoogle max-w-full"
+						style={{ display: "inline-block", width: 1200, height: 69 }}
+						data-ad-client="ca-pub-4077364511521347"
+						data-ad-slot="2439256813"
+						ref={adRef}
+					/>
 				</div>
 			</TableCell>
 		</TableRow>
@@ -188,7 +192,13 @@ export function GroupsTable() {
 		groupName: string;
 	} | null>(null);
 
-	const { data: apiGroups, isLoading } = useGroups({
+	const {
+		data: apiGroups,
+		isLoading,
+		error,
+		refetch,
+		isFetching,
+	} = useGroups({
 		page: currentPage,
 		limit: itemsPerPage,
 		search: debouncedSearchTerm || undefined,
@@ -199,7 +209,6 @@ export function GroupsTable() {
 	const updateGroupsDisplayOrder = useUpdateGroupsDisplayOrder();
 	const deleteGroup = useDeleteGroup();
 
-	const [sortOrder, setSortOrder] = useState<"default" | "manual">("default");
 
 	const sensors = useSensors(
 		useSensor(PointerSensor, {
@@ -211,6 +220,14 @@ export function GroupsTable() {
 			coordinateGetter: sortableKeyboardCoordinates,
 		}),
 	);
+
+	const handleNewGroup = () => {
+		if (user?.canAddGroup === false) {
+			setUpgradeModalOpen(true);
+		} else {
+			navigate({ to: "/dashboard/groups/new", search: { parentId: undefined } });
+		}
+	};
 
 	const handleAddSubgroup = (parentId: string) => {
 		if (user?.canAddGroup === false) {
@@ -244,7 +261,6 @@ export function GroupsTable() {
 	const [groups, setGroups] = useState(initialGroups);
 	const [adIndices, setAdIndices] = useState<number[]>([]);
 	useEffect(() => {
-		console.log(searchTerm);
 		const timer = setTimeout(() => {
 			setDebouncedSearchTerm(searchTerm);
 			setCurrentPage(1);
@@ -554,75 +570,132 @@ export function GroupsTable() {
 		}
 	}, [sortedGroups.length]);
 
+	const total = apiGroups?.pagination.total ?? 0;
+	const totalPages = Math.max(1, Math.ceil(total / itemsPerPage));
+	const rangeFrom = total === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+	const rangeTo = Math.min(currentPage * itemsPerPage, total);
+	const visibleGroups = sortedGroups.filter(isVisible);
+
 	return (
-		<div className="space-y-4">
-			<div className="flex items-center gap-2">
-				<Input
-					placeholder={t("groups.table.search")}
-					value={searchTerm}
-					onChange={(e) => setSearchTerm(e.target.value)}
-					className="max-w-sm"
-				/>
-			</div>
-			<div className="rounded-md border bg-card">
-				<DndContext
-					sensors={sensors}
-					collisionDetection={closestCenter}
-					onDragEnd={handleDndDragEnd}
-				>
-					<Table>
-						<TableHeader>
-							<TableRow>
-								<TableHead className="w-[50px]"></TableHead>
-								<TableHead>{t("groups.table.name")}</TableHead>
-								<TableHead>{t("groups.table.category")}</TableHead>
-								<TableHead>{t("groups.table.channels")}</TableHead>
-								<TableHead>{t("groups.table.created")}</TableHead>
-								<TableHead className="text-right">
-									{t("groups.table.actions")}
-								</TableHead>
-							</TableRow>
-						</TableHeader>
-						<TableBody>
-							{isLoading ? (
+		<>
+			<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+				<header className="flex items-center gap-2 border-b px-4 py-3">
+					<div className="relative w-full sm:max-w-xs">
+						<Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+						<Input
+							type="search"
+							placeholder={t("groups.table.search")}
+							aria-label={t("groups.table.search")}
+							value={searchTerm}
+							onChange={(e) => setSearchTerm(e.target.value)}
+							className="h-8 pl-8"
+						/>
+					</div>
+				</header>
+
+				{error ? (
+					<div className="p-4">
+						<div
+							role="alert"
+							className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+						>
+							<div className="flex items-start gap-3">
+								<AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+								<div>
+									<p className="text-sm font-medium text-destructive">
+										{t("groups.error.title")}
+									</p>
+									<p className="text-sm text-muted-foreground">
+										{error.message || t("groups.error.description")}
+									</p>
+								</div>
+							</div>
+							<Button
+								variant="outline"
+								size="sm"
+								onClick={() => refetch()}
+								disabled={isFetching}
+							>
+								<RotateCw /> {t("common.retry")}
+							</Button>
+						</div>
+					</div>
+				) : isLoading ? (
+					<ul className="divide-y" aria-busy="true" aria-label={t("groups.table.loading")}>
+						{Array.from({ length: 6 }).map((_, i) => (
+							// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows
+							<li key={i} className="flex items-center gap-3 px-4 py-3">
+								<Skeleton className="size-4 rounded-sm" />
+								<Skeleton className="size-5 rounded-md" />
+								<Skeleton className="h-3.5 w-40 max-w-[40%]" />
+								<Skeleton className="ml-auto hidden h-5 w-20 md:block" />
+								<Skeleton className="hidden h-3.5 w-8 sm:block" />
+								<Skeleton className="hidden h-3.5 w-20 lg:block" />
+								<Skeleton className="size-6 rounded-md" />
+							</li>
+						))}
+					</ul>
+				) : visibleGroups.length === 0 ? (
+					debouncedSearchTerm ? (
+						<EmptyState
+							icon={Search}
+							title={t("common.empty.search", { query: debouncedSearchTerm })}
+							description={t("groups.table.noresults.hint")}
+							action={
+								<Button
+									variant="outline"
+									size="sm"
+									onClick={() => setSearchTerm("")}
+								>
+									<X /> {t("groups2.search.clear")}
+								</Button>
+							}
+						/>
+					) : (
+						<EmptyState
+							icon={FolderKanban}
+							title={t("group.list.empty.title")}
+							description={t("group.list.empty.desc")}
+							action={
+								<Button size="sm" onClick={handleNewGroup}>
+									<Plus /> {t("group.list.create")}
+								</Button>
+							}
+						/>
+					)
+				) : (
+					<DndContext
+						sensors={sensors}
+						collisionDetection={closestCenter}
+						onDragEnd={handleDndDragEnd}
+					>
+						<Table>
+							<TableHeader>
 								<TableRow>
-									<TableCell colSpan={6} className="h-24 text-center">
-										<div className="flex flex-col items-center justify-center space-y-2">
-											<p className="text-sm text-muted-foreground">
-												{t("groups.table.loading")}
-											</p>
-										</div>
-									</TableCell>
+									<TableHead className="w-10">
+										<span className="sr-only">{t("groups2.reorder")}</span>
+									</TableHead>
+									<TableHead>{t("groups.table.name")}</TableHead>
+									<TableHead className="hidden md:table-cell">
+										{t("groups.table.category")}
+									</TableHead>
+									<TableHead className="hidden text-right sm:table-cell">
+										{t("groups.table.channels")}
+									</TableHead>
+									<TableHead className="hidden lg:table-cell">
+										{t("groups.table.created")}
+									</TableHead>
+									<TableHead className="w-12">
+										<span className="sr-only">{t("groups.table.actions")}</span>
+									</TableHead>
 								</TableRow>
-							) : sortedGroups.length === 0 ? (
-								<TableRow>
-									<TableCell colSpan={6} className="h-24 text-center">
-										<div className="flex flex-col items-center justify-center space-y-2">
-											{debouncedSearchTerm ? (
-												<>
-													<p className="text-sm text-muted-foreground">
-														{t("groups.table.noresults", {
-															term: debouncedSearchTerm,
-														})}
-													</p>
-													<p className="text-xs text-muted-foreground">
-														{t("groups.table.noresults.hint")}
-													</p>
-												</>
-											) : (
-												<p className="text-sm text-muted-foreground">
-													{t("groups.table.empty")}
-												</p>
-											)}
-										</div>
-									</TableCell>
-								</TableRow>
-							) : (
+							</TableHeader>
+							<TableBody>
 								<SortableContext
 									items={sortedGroups.map((g) => g.id)}
 									strategy={verticalListSortingStrategy}
 								>
-									{sortedGroups.filter(isVisible).map((group, idx) => {
+									{visibleGroups.map((group, idx) => {
 										const siblingGroups = groups
 											.filter((g) => g.parentId === group.parentId)
 											.sort((a, b) => a.order - b.order);
@@ -631,103 +704,118 @@ export function GroupsTable() {
 										);
 										const canMoveUp = currentIndex > 0;
 										const canMoveDown = currentIndex < siblingGroups.length - 1;
+										const hasChildren = groups.some(
+											(g) => g.parentId === group.id,
+										);
+										const isOrphan =
+											!!group.parentId &&
+											!groups.some((g) => g.id === group.parentId);
 
 										return (
-											<>
-												{adIndices.includes(idx) && (
-													<AdRow colSpan={5} key={`ad-${group.id}-${idx}`} />
-												)}
+											<Fragment key={group.id}>
+												{adIndices.includes(idx) && <AdRow colSpan={6} />}
 												<SortableRow
-													key={group.id}
 													group={group}
 													canMoveUp={canMoveUp}
 													canMoveDown={canMoveDown}
 													moveGroup={moveGroup}
+													dragLabel={t("groups2.reorder")}
 												>
-													<TableCell>
+													<TableCell className="max-w-0 w-full">
 														<div
-															className="flex items-center gap-2"
+															className="flex min-w-0 items-center gap-1.5"
 															style={{
-																paddingLeft: `${group.parentId && !groups.some((g) => g.id === group.parentId) ? 0 : group.level * 1.5}rem`,
+																paddingLeft: `${isOrphan ? 0 : group.level * 1.25}rem`,
 															}}
 														>
-															{groups.some((g) => g.parentId === group.id) ? (
+															{hasChildren ? (
 																<Button
 																	variant="ghost"
-																	size="icon"
-																	className="h-6 w-6 p-0"
+																	size="icon-sm"
+																	className="size-6 shrink-0 text-muted-foreground"
 																	onClick={() => toggleExpand(group.id)}
+																	aria-expanded={group.expanded}
+																	aria-label={
+																		group.expanded
+																			? t("groups2.collapse")
+																			: t("groups2.expand")
+																	}
 																>
 																	{group.expanded ? (
-																		<ChevronDown className="h-4 w-4" />
+																		<ChevronDown />
 																	) : (
-																		<ChevronRight className="h-4 w-4" />
+																		<ChevronRight />
 																	)}
 																</Button>
 															) : (
-																<div className="w-6"></div>
+																<span className="w-6 shrink-0" />
 															)}
 
-															<IconViewer
-																icon={group.icon}
-																className="h-4 w-4 mr-4 text-muted-foreground"
-															/>
+															<span className="grid size-6 shrink-0 place-items-center text-muted-foreground">
+																<IconViewer icon={group.icon} size={16} />
+															</span>
 															<Link
 																to={`/dashboard/groups/$id`}
 																data-tour={
 																	idx === 0 ? "first-group-link" : undefined
 																}
 																params={{ id: group.id }}
-																className="font-medium hover:underline"
+																className="min-w-0 truncate font-medium underline-offset-4 hover:underline focus-visible:underline focus-visible:outline-none"
 															>
 																{group.name}
-																{group.parentId &&
-																	!groups.some(
-																		(g) => g.id === group.parentId,
-																	) && (
-																		<span className="ml-2 text-xs text-muted-foreground">
-																			{t("groups.table.subgroup")}
-																		</span>
-																	)}
 															</Link>
+															{isOrphan && (
+																<span className="hidden shrink-0 text-xs text-muted-foreground sm:inline">
+																	{t("groups.table.subgroup")}
+																</span>
+															)}
+															{group.enableGroupshelf && (
+																<Library
+																	className="size-3.5 shrink-0 text-muted-foreground"
+																	aria-label={t("group.details.shelf")}
+																/>
+															)}
 
 															<Button
 																variant="ghost"
-																size="icon"
-																className="h-5 w-5 p-0 opacity-0 group-hover:opacity-100 transition-opacity"
+																size="icon-sm"
+																className="ml-auto size-7 shrink-0 text-muted-foreground opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100 max-sm:hidden"
 																onClick={() => handleAddSubgroup(group.id)}
+																aria-label={t("groups.table.addsubgroup.sr")}
+																title={t("groups.table.addsubgroup.sr")}
 															>
-																<Plus className="h-3 w-3" />
-																<span className="sr-only">
-																	{t("groups.table.addsubgroup.sr")}
-																</span>
+																<Plus />
 															</Button>
 														</div>
 													</TableCell>
-													<TableCell>
+													<TableCell className="hidden md:table-cell">
 														<Badge variant="outline">{group.category}</Badge>
 													</TableCell>
-													<TableCell>{group.channelCount}</TableCell>
-													<TableCell>{group.createdAt}</TableCell>
+													<TableCell className="hidden text-right sm:table-cell">
+														{group.channelCount}
+													</TableCell>
+													<TableCell className="hidden whitespace-nowrap text-muted-foreground lg:table-cell">
+														{group.createdAt}
+													</TableCell>
 													<TableCell className="text-right">
 														<DropdownMenu>
 															<DropdownMenuTrigger asChild>
-																<Button variant="ghost" size="icon">
-																	<MoreHorizontal className="h-4 w-4" />
-																	<span className="sr-only">
-																		{t("groups.table.openmenu")}
-																	</span>
+																<Button
+																	variant="ghost"
+																	size="icon-sm"
+																	className="text-muted-foreground"
+																	aria-label={`${t("groups.table.openmenu")}: ${group.name}`}
+																>
+																	<MoreHorizontal />
 																</Button>
 															</DropdownMenuTrigger>
-															<DropdownMenuContent align="end">
+															<DropdownMenuContent align="end" className="w-48">
 																<DropdownMenuItem asChild>
 																	<Link
 																		to={`/dashboard/groups/$id`}
-																		data-tour={
-																			idx === 0 ? "first-group-link" : undefined
-																		}
 																		params={{ id: group.id }}
 																	>
+																		<ArrowUpRight />
 																		{t("groups.table.viewdetails")}
 																	</Link>
 																</DropdownMenuItem>
@@ -736,14 +824,14 @@ export function GroupsTable() {
 																		to={`/dashboard/groups/$id/edit`}
 																		params={{ id: group.id }}
 																	>
-																		<Pencil className="mr-2 h-4 w-4" />
+																		<Pencil />
 																		{t("groups.table.edit")}
 																	</Link>
 																</DropdownMenuItem>
 																<DropdownMenuItem
 																	onClick={() => handleAddSubgroup(group.id)}
 																>
-																	<Plus className="mr-2 h-4 w-4" />
+																	<Plus />
 																	{t("groups.table.addsubgroup.menu")}
 																</DropdownMenuItem>
 																<DropdownMenuSeparator />
@@ -753,7 +841,7 @@ export function GroupsTable() {
 																		!canMoveUp || debouncedSearchTerm !== ""
 																	}
 																>
-																	<ArrowUp className="mr-2 h-4 w-4" />
+																	<ArrowUp />
 																	{t("groups.table.moveup")}
 																</DropdownMenuItem>
 																<DropdownMenuItem
@@ -762,105 +850,118 @@ export function GroupsTable() {
 																		!canMoveDown || debouncedSearchTerm !== ""
 																	}
 																>
-																	<ArrowDown className="mr-2 h-4 w-4" />
+																	<ArrowDown />
 																	{t("groups.table.movedown")}
 																</DropdownMenuItem>
 																<DropdownMenuSeparator />
 																<DropdownMenuItem
-																	className="text-destructive"
+																	variant="destructive"
 																	onClick={() =>
 																		handleDeleteGroup(group.id, group.name)
 																	}
 																	disabled={deleteGroup.isPending}
 																>
-																	<Trash2 className="mr-2 h-4 w-4" />
+																	<Trash2 />
 																	{t("groups.table.delete")}
 																</DropdownMenuItem>
 															</DropdownMenuContent>
 														</DropdownMenu>
 													</TableCell>
 												</SortableRow>
-											</>
+											</Fragment>
 										);
 									})}
 								</SortableContext>
-							)}
-						</TableBody>
-					</Table>
-				</DndContext>
-			</div>
+							</TableBody>
+						</Table>
+					</DndContext>
+				)}
 
-			{apiGroups?.data && apiGroups.pagination.total > 0 && (
-				<div className="flex items-center justify-between">
-					<div className="flex items-center gap-2 text-sm text-muted-foreground">
-						<span>{t("groups.table.itemsperpage")}</span>
-						<Select
-							value={itemsPerPage.toString()}
-							onValueChange={(value) => {
-								setItemsPerPage(Number(value));
-								setCurrentPage(1); // Reset to first page when changing items per page
-							}}
-						>
-							<SelectTrigger className="w-[70px] h-8">
-								<SelectValue />
-							</SelectTrigger>
-							<SelectContent>
-								<SelectItem value="10">10</SelectItem>
-								<SelectItem value="25">25</SelectItem>
-								<SelectItem value="50">50</SelectItem>
-								<SelectItem value="100">100</SelectItem>
-							</SelectContent>
-						</Select>
-					</div>
-					<Pagination>
-						<PaginationContent>
-							<PaginationItem>
-								<PaginationPrevious
-									size={"sm"}
-									onClick={() =>
-										setCurrentPage((prev) => Math.max(prev - 1, 1))
-									}
-									isActive={currentPage === 1}
-								/>
-							</PaginationItem>
-
-							{getPaginationPages().map((page) => (
-								<PaginationItem key={`page-${page}`}>
-									{page === "..." ? (
-										<PaginationEllipsis />
+				{!error && total > 0 && (
+					<footer className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+						<p className="text-xs text-muted-foreground tabular">
+							{t("groups2.range", {
+								from: String(rangeFrom),
+								to: String(rangeTo),
+								total: String(total),
+							})}
+						</p>
+						<div className="flex items-center gap-3">
+							<div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+								<span>{t("groups2.rowsperpage")}</span>
+								<Select
+									value={itemsPerPage.toString()}
+									onValueChange={(value) => {
+										setItemsPerPage(Number(value));
+										setCurrentPage(1);
+									}}
+								>
+									<SelectTrigger
+										className="h-8 w-[70px] text-xs"
+										aria-label={t("groups2.rowsperpage")}
+									>
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="10">10</SelectItem>
+										<SelectItem value="25">25</SelectItem>
+										<SelectItem value="50">50</SelectItem>
+										<SelectItem value="100">100</SelectItem>
+									</SelectContent>
+								</Select>
+							</div>
+							<div className="flex items-center gap-1">
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+									disabled={currentPage <= 1}
+									aria-label={t("groups2.page.prev")}
+								>
+									<ChevronLeft />
+								</Button>
+								{getPaginationPages().map((page, i) =>
+									page === "..." ? (
+										<span
+											// biome-ignore lint/suspicious/noArrayIndexKey: ellipses have no identity
+											key={`ellipsis-${i}`}
+											className="hidden w-6 text-center text-xs text-muted-foreground sm:inline"
+										>
+											…
+										</span>
 									) : (
-										<PaginationLink
-											size={"sm"}
+										<Button
+											key={`page-${page}`}
+											variant={currentPage === page ? "outline" : "ghost"}
+											size="icon-sm"
+											className="hidden text-xs tabular sm:inline-flex"
 											onClick={() => setCurrentPage(page as number)}
-											isActive={currentPage === page}
+											aria-current={currentPage === page ? "page" : undefined}
 										>
 											{page}
-										</PaginationLink>
-									)}
-								</PaginationItem>
-							))}
-
-							<PaginationItem>
-								<PaginationNext
-									size={"sm"}
+										</Button>
+									),
+								)}
+								<span className="px-1 text-xs text-muted-foreground tabular sm:hidden">
+									{currentPage} / {totalPages}
+								</span>
+								<Button
+									variant="ghost"
+									size="icon-sm"
 									onClick={() =>
-										setCurrentPage((prev) =>
-											Math.min(
-												prev + 1,
-												Math.ceil(apiGroups.pagination.total / itemsPerPage),
-											),
-										)
+										setCurrentPage((prev) => Math.min(prev + 1, totalPages))
 									}
-									isActive={
-										currentPage >=
-										Math.ceil(apiGroups.pagination.total / itemsPerPage)
-									}
-								/>
-							</PaginationItem>
-						</PaginationContent>
-					</Pagination>
-				</div>
-			)}
+									disabled={currentPage >= totalPages}
+									aria-label={t("groups2.page.next")}
+								>
+									<ChevronRight />
+								</Button>
+							</div>
+						</div>
+					</footer>
+				)}
+			</section>
+
 			{user?.canAddGroup === false && (
 				<UpgradePlanModal
 					open={upgradeModalOpen}
@@ -872,12 +973,15 @@ export function GroupsTable() {
 			<ConfirmDialog
 				open={!!deleteConfirm}
 				onOpenChange={(open) => !open && setDeleteConfirm(null)}
-				title="Delete Group"
-				description={`Are you sure you want to delete "${deleteConfirm?.groupName}"? This action cannot be undone.`}
+				title={t("groups2.delete.title")}
+				description={t("groups.table.delete.confirm", {
+					name: deleteConfirm?.groupName ?? "",
+				})}
 				onConfirm={handleConfirmDelete}
-				confirmText="Delete"
+				cancelText={t("group.form.cancel")}
+				confirmText={t("groups.table.delete")}
 				variant="destructive"
 			/>
-		</div>
+		</>
 	);
 }

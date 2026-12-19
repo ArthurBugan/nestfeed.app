@@ -202,7 +202,7 @@ function StepsBuilder({ children }: { children: React.ReactNode }) {
 		// Welcome
 		s.push({
 			id: "welcome",
-			title: "Welcome to Groupify! 👋",
+			title: "Welcome to NestFeed! 👋",
 			description:
 				"Let's get you set up in a few quick steps. We'll help you connect your YouTube account, create your first group, and add channels.",
 			target: "[data-tour='welcome-section']",
@@ -214,7 +214,7 @@ function StepsBuilder({ children }: { children: React.ReactNode }) {
 				id: "connect-youtube",
 				title: "Step 1: Connect Your YouTube Account",
 				description:
-					"First, let's connect your Google account so Groupify can access your YouTube subscriptions.",
+					"First, let's connect your Google account so NestFeed can access your YouTube subscriptions.",
 				target: "[data-tour='settings-nav-link']",
 				action: {
 					label: "Go to Account Settings",

@@ -59,21 +59,24 @@ export function CookieConsent() {
 			aria-live="polite"
 			aria-label={t("consent.title")}
 			className={
-				"fixed bottom-4 left-4 right-4 z-[100] mx-auto max-w-2xl rounded-xl border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/85 p-4 shadow-lg " +
+				"fixed inset-x-3 bottom-3 z-[100] mx-auto max-w-2xl rounded-xl border bg-popover p-4 text-popover-foreground shadow-xl sm:inset-x-4 sm:bottom-4 " +
 				(state === "shown" ? "banner-enter" : "banner-leave")
 			}
 		>
-			<div className="flex flex-col sm:flex-row items-start sm:items-center gap-3">
+			<div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-6">
 				<div className="flex-1">
-					<p className="text-sm font-medium mb-0.5">{t("consent.title")}</p>
-					<p className="text-xs text-muted-foreground leading-relaxed">
+					<p className="mb-0.5 text-sm font-semibold">{t("consent.title")}</p>
+					<p className="text-xs leading-relaxed text-muted-foreground">
 						{t("consent.text")}{" "}
-						<Link to="/privacy" className="underline hover:text-primary">
+						<Link
+							to="/privacy"
+							className="text-foreground underline underline-offset-4 hover:text-primary"
+						>
 							{t("consent.learnMore")}
 						</Link>
 					</p>
 				</div>
-				<div className="flex gap-2 flex-shrink-0 w-full sm:w-auto">
+				<div className="grid w-full shrink-0 grid-cols-2 gap-2 sm:flex sm:w-auto">
 					<Button variant="outline" size="sm" onClick={() => choose("npa")}>
 						{t("consent.reject")}
 					</Button>

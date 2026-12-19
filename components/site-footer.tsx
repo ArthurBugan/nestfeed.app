@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
-import { YoutubeIcon } from "@/components/brand-icons";
 import { useLanguage } from "@/components/language-provider";
+import { Logo } from "@/components/logo";
 
 const BADGES = [
 	{
@@ -18,7 +18,7 @@ const BADGES = [
 	{
 		href: "https://peerpush.net/p/groupify",
 		src: "https://peerpush.net/p/groupify/badge.png",
-		alt: "Groupify badge",
+		alt: "NestFeed on PeerPush",
 		width: 120,
 	},
 ];
@@ -27,48 +27,45 @@ export function SiteFooter({ showBadges = false }: { showBadges?: boolean }) {
 	const { t } = useLanguage();
 
 	return (
-		<footer className="border-t py-12">
+		<footer className="border-t bg-muted/20 py-14">
 			<div className="container mx-auto px-4">
-				<div className="grid md:grid-cols-4 gap-8 mb-8 max-w-5xl mx-auto">
-					<div>
-						<div className="flex items-center gap-2 mb-3">
-							<YoutubeIcon className="h-4 w-4 text-primary" />
-							<span className="font-semibold">Groupify</span>
-						</div>
+				<div className="mb-10 grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+					<div className="max-w-xs">
+						<Logo className="mb-3" />
 						<p className="text-sm text-muted-foreground leading-relaxed">
 							{t("footer.tagline")}
 						</p>
 					</div>
 					<nav aria-label={t("footer.product")}>
-						<h3 className="font-medium mb-3">{t("footer.product")}</h3>
+						<h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-foreground/70">{t("footer.product")}</h3>
 						<ul className="space-y-2 text-sm text-muted-foreground">
 							<li>
-								<Link to="/dashboard" className="hover:text-foreground">
+								<Link to="/dashboard" className="transition-colors hover:text-foreground">
 									{t("nav.dashboard")}
 								</Link>
 							</li>
 							<li>
-								<a href="/#features" className="hover:text-foreground">
+								<a href="/#features" className="transition-colors hover:text-foreground">
 									{t("nav.features")}
 								</a>
 							</li>
 							<li>
-								<a href="/#pricing" className="hover:text-foreground">
+								<a href="/#pricing" className="transition-colors hover:text-foreground">
 									{t("nav.pricing")}
 								</a>
 							</li>
 						</ul>
 					</nav>
 					<nav aria-label={t("footer.resources")}>
-						<h3 className="font-medium mb-3">{t("footer.resources")}</h3>
+						<h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-foreground/70">{t("footer.resources")}</h3>
 						<ul className="space-y-2 text-sm text-muted-foreground">
 							<li>
-								<Link to="/blog" className="hover:text-foreground">
+								<Link to="/blog" className="transition-colors hover:text-foreground">
 									{t("nav.blog")}
 								</Link>
 							</li>
 							<li>
-								<Link to="/support" className="hover:text-foreground">
+								<Link to="/support" className="transition-colors hover:text-foreground">
 									{t("footer.helpcenter")}
 								</Link>
 							</li>
@@ -76,52 +73,52 @@ export function SiteFooter({ showBadges = false }: { showBadges?: boolean }) {
 								<a
 									href="https://discord.gg/Hp4MvPanwr"
 									target="_blank"
-									className="hover:text-foreground"
+									className="transition-colors hover:text-foreground"
 									rel="noopener noreferrer"
 								>
 									{t("footer.community")}
 								</a>
 							</li>
 							<li>
-								<Link to="/contact" className="hover:text-foreground">
+								<Link to="/contact" className="transition-colors hover:text-foreground">
 									{t("footer.contact")}
 								</Link>
 							</li>
 							<li>
-								<Link to="/faq" className="hover:text-foreground">
+								<Link to="/faq" className="transition-colors hover:text-foreground">
 									{t("footer.faq")}
 								</Link>
 							</li>
 							<li>
-								<Link to="/changelog" className="hover:text-foreground">
+								<Link to="/changelog" className="transition-colors hover:text-foreground">
 									{t("footer.changelog")}
 								</Link>
 							</li>
 						</ul>
 					</nav>
 					<nav aria-label={t("footer.company")}>
-						<h3 className="font-medium mb-3">{t("footer.company")}</h3>
+						<h3 className="mb-3 text-xs font-medium uppercase tracking-wider text-foreground/70">{t("footer.company")}</h3>
 						<ul className="space-y-2 text-sm text-muted-foreground">
 							<li>
-								<Link to="/about" className="hover:text-foreground">
+								<Link to="/about" className="transition-colors hover:text-foreground">
 									{t("footer.about")}
 								</Link>
 							</li>
 							<li>
-								<Link to="/privacy" className="hover:text-foreground">
+								<Link to="/privacy" className="transition-colors hover:text-foreground">
 									{t("footer.privacy")}
 								</Link>
 							</li>
 							<li>
-								<Link to="/terms" className="hover:text-foreground">
+								<Link to="/terms" className="transition-colors hover:text-foreground">
 									{t("footer.terms")}
 								</Link>
 							</li>
 						</ul>
 					</nav>
 				</div>
-				<div className="pt-8 border-t flex flex-col md:flex-row items-center justify-between gap-4 max-w-5xl mx-auto text-sm text-muted-foreground">
-					<p>© {new Date().getFullYear()} Groupify. All rights reserved.</p>
+				<div className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-sm text-muted-foreground md:flex-row">
+					<p>© {new Date().getFullYear()} NestFeed. All rights reserved.</p>
 					{showBadges && (
 						<div className="flex items-center gap-3 flex-shrink-0">
 							{BADGES.map((badge) => (
@@ -136,7 +133,7 @@ export function SiteFooter({ showBadges = false }: { showBadges?: boolean }) {
 										alt={badge.alt}
 										width={badge.width}
 										height={48}
-										className="h-12 max-w-[120px]"
+										className="h-10 w-auto max-w-[130px] opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0"
 										loading="lazy"
 									/>
 								</a>

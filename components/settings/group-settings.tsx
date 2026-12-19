@@ -1,9 +1,10 @@
 "use client";
 
-import { Plus, Save, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { useLanguage } from "@/components/language-provider";
+import { SettingsRow, SettingsSection } from "@/components/settings/settings-section";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -38,8 +39,8 @@ export function GroupSettings() {
 			try {
 				const s = JSON.parse(saved);
 				setMaxChannels(s.maxChannels || "50");
-				setAllowDuplicates(s.allowDuplicates || false);
-				setAutoSort(s.autoSort || true);
+				setAllowDuplicates(s.allowDuplicates ?? false);
+				setAutoSort(s.autoSort ?? true);
 				setDefaultView(s.defaultView || "grid");
 				setSortOrder(s.sortOrder || "subscribers-desc");
 				if (s.categories) setCategories(s.categories);
@@ -47,26 +48,7 @@ export function GroupSettings() {
 		}
 	}, []);
 
-	const addCategory = () => {
-		if (!newCategory.trim() || categories.includes(newCategory)) return;
-		setCategories([...categories, newCategory]);
-		setNewCategory("");
-		saveToStorage();
-	};
-
-	const removeCategory = (c: string) => {
-		setCategories(categories.filter((x) => x !== c));
-		saveToStorage();
-	};
-
-	const saveSettings = async () => {
-		setIsSaving(true);
-		await new Promise((r) => setTimeout(r, 500));
-		toast.success(t("group.settings.saved"));
-		setIsSaving(false);
-	};
-
-	const saveToStorage = () => {
+	const saveToStorage = (overrides: { categories?: string[] } = {}) => {
 		localStorage.setItem(
 			"groupSettings",
 			JSON.stringify({
@@ -76,138 +58,154 @@ export function GroupSettings() {
 				defaultView,
 				sortOrder,
 				categories,
+				...overrides,
 			}),
 		);
 	};
 
-	return (
-		<div className="space-y-4">
-			{/* Configuration */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 space-y-3">
-				<h2 className="font-semibold text-sm mb-1">
-					{t("group.settings.config")}
-				</h2>
+	const addCategory = () => {
+		const value = newCategory.trim();
+		if (!value || categories.includes(value)) return;
+		const next = [...categories, value];
+		setCategories(next);
+		setNewCategory("");
+		saveToStorage({ categories: next });
+	};
 
-				<div className="flex items-center justify-between">
-					<Label htmlFor="max-channels" className="text-sm">
-						{t("group.settings.maxchannels")}
-					</Label>
+	const removeCategory = (c: string) => {
+		const next = categories.filter((x) => x !== c);
+		setCategories(next);
+		saveToStorage({ categories: next });
+	};
+
+	const saveSettings = async () => {
+		setIsSaving(true);
+		saveToStorage();
+		await new Promise((r) => setTimeout(r, 300));
+		toast.success(t("group.settings.saved"));
+		setIsSaving(false);
+	};
+
+	return (
+		<>
+			<SettingsSection title={t("group.settings.config")}>
+				<SettingsRow
+					label={t("group.settings.maxchannels")}
+					htmlFor="max-channels"
+					stackOnMobile={false}
+				>
 					<Input
 						id="max-channels"
 						type="number"
+						min={1}
+						inputMode="numeric"
 						value={maxChannels}
 						onChange={(e) => setMaxChannels(e.target.value)}
-						className="w-20 h-9"
+						className="tabular h-9 w-24"
 					/>
-				</div>
-
-				<div className="flex items-center justify-between">
-					<Label htmlFor="duplicates" className="text-sm">
-						{t("group.settings.duplicates")}
-					</Label>
+				</SettingsRow>
+				<SettingsRow
+					label={t("group.settings.duplicates")}
+					htmlFor="duplicates"
+					stackOnMobile={false}
+				>
 					<Switch
 						id="duplicates"
 						checked={allowDuplicates}
 						onCheckedChange={setAllowDuplicates}
 					/>
-				</div>
+				</SettingsRow>
+				<SettingsRow
+					label={t("group.settings.autosort")}
+					htmlFor="auto-sort"
+					stackOnMobile={false}
+				>
+					<Switch id="auto-sort" checked={autoSort} onCheckedChange={setAutoSort} />
+				</SettingsRow>
+			</SettingsSection>
 
-				<div className="flex items-center justify-between">
-					<Label htmlFor="auto-sort" className="text-sm">
-						{t("group.settings.autosort")}
-					</Label>
-					<Switch
-						id="auto-sort"
-						checked={autoSort}
-						onCheckedChange={setAutoSort}
-					/>
-				</div>
-			</div>
-
-			{/* Categories */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 space-y-3">
-				<h2 className="font-semibold text-sm mb-1">
-					{t("group.settings.categories")}
-				</h2>
-				<div className="flex gap-2">
-					<Input
-						placeholder={t("group.settings.addcategory")}
-						value={newCategory}
-						onChange={(e) => setNewCategory(e.target.value)}
-						onKeyPress={(e) => e.key === "Enter" && addCategory()}
-						className="h-9 flex-1"
-					/>
-					<Button size="icon" onClick={addCategory} aria-label="Add category">
-						<Plus className="h-4 w-4" />
-					</Button>
-				</div>
-				<div className="flex flex-wrap gap-2">
-					{categories.map((c) => (
-						<span
-							key={c}
-							className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-muted text-xs"
-						>
-							{c}
-							<button onClick={() => removeCategory(c)}>
-								<X className="h-3 w-3" />
-							</button>
-						</span>
-					))}
-				</div>
-			</div>
-
-			{/* Defaults */}
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4 space-y-3">
-				<h2 className="font-semibold text-sm mb-1">
-					{t("group.settings.defaults")}
-				</h2>
-				<div className="grid grid-cols-2 gap-3">
+			<SettingsSection title={t("group.settings.defaults")}>
+				<SettingsRow label={t("group.settings.defaultview")} htmlFor="default-view">
 					<Select value={defaultView} onValueChange={setDefaultView}>
-						<Label className="text-xs mb-1.5 block">
-							{t("group.settings.defaultview")}
-						</Label>
-						<SelectTrigger className="h-9">
+						<SelectTrigger id="default-view" className="h-9 w-full sm:w-48">
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
 							<SelectItem value="grid">{t("group.settings.grid")}</SelectItem>
 							<SelectItem value="list">{t("group.settings.list")}</SelectItem>
-							<SelectItem value="compact">
-								{t("group.settings.compact")}
-							</SelectItem>
+							<SelectItem value="compact">{t("group.settings.compact")}</SelectItem>
 						</SelectContent>
 					</Select>
-
+				</SettingsRow>
+				<SettingsRow label={t("group.settings.sortorder")} htmlFor="sort-order">
 					<Select value={sortOrder} onValueChange={setSortOrder}>
-						<Label className="text-xs mb-1.5 block">
-							{t("group.settings.sortorder")}
-						</Label>
-						<SelectTrigger className="h-9">
+						<SelectTrigger id="sort-order" className="h-9 w-full sm:w-48">
 							<SelectValue />
 						</SelectTrigger>
 						<SelectContent>
 							<SelectItem value="subscribers-desc">
 								{t("group.settings.sort.subscribers")}
 							</SelectItem>
-							<SelectItem value="name-asc">
-								{t("group.settings.sort.name")}
-							</SelectItem>
+							<SelectItem value="name-asc">{t("group.settings.sort.name")}</SelectItem>
 						</SelectContent>
 					</Select>
-				</div>
-			</div>
+				</SettingsRow>
+			</SettingsSection>
 
-			<div className="flex justify-end">
-				<Button size="sm" onClick={saveSettings} disabled={isSaving}>
-					{isSaving ? (
-						t("group.settings.saving")
-					) : (
-						<>
-							<Save className="h-3.5 w-3.5 mr-1" /> {t("group.settings.save")}
-						</>
+			<SettingsSection
+				title={t("group.settings.categories")}
+				footer={
+					<Button size="sm" onClick={saveSettings} disabled={isSaving}>
+						{isSaving ? t("group.settings.saving") : t("group.settings.save")}
+					</Button>
+				}
+			>
+				<div className="space-y-3 px-4 py-4">
+					<form
+						className="flex gap-2"
+						onSubmit={(e) => {
+							e.preventDefault();
+							addCategory();
+						}}
+					>
+						<Input
+							aria-label={t("group.settings.addcategory")}
+							placeholder={t("group.settings.addcategory")}
+							value={newCategory}
+							onChange={(e) => setNewCategory(e.target.value)}
+							className="h-9 flex-1"
+						/>
+						<Button
+							type="submit"
+							size="icon"
+							variant="outline"
+							aria-label={t("group.settings.addcategory")}
+						>
+							<Plus />
+						</Button>
+					</form>
+					{categories.length > 0 && (
+						<ul className="flex flex-wrap gap-1.5">
+							{categories.map((c) => (
+								<li
+									key={c}
+									className="inline-flex h-7 items-center gap-1 rounded-md border bg-background pl-2.5 pr-1 text-xs"
+								>
+									{c}
+									<button
+										type="button"
+										onClick={() => removeCategory(c)}
+										aria-label={`${t("pages2.common.remove")} ${c}`}
+										className="grid size-5 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+									>
+										<X className="size-3" />
+									</button>
+								</li>
+							))}
+						</ul>
 					)}
-				</Button>
-			</div>
-		</div>
+				</div>
+			</SettingsSection>
+		</>
 	);
 }

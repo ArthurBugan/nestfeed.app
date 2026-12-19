@@ -30,8 +30,8 @@ describe("articleJsonLd", () => {
 		expect(ld.publisher.url).toBe("https://nestfeed.app");
 	});
 
-	it("falls back to Groupify as author", () => {
+	it("falls back to NestFeed as author", () => {
 		const { author, image } = articleJsonLd({ ...post, author: undefined });
-		expect(author.name).toBe("Groupify");
+		expect(author.name).toBe("NestFeed");
 	});
 });

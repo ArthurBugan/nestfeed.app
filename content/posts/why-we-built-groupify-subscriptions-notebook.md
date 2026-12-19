@@ -1,19 +1,19 @@
 ---
 id: guide-why-built
 slug: why-we-built-groupify-subscriptions-notebook
-title: "Why We Built Groupify: Notes From a Messy Subscriptions Page"
-description: "The story behind Groupify: a subscriptions sidebar that became unusable, a spreadsheet that became annoying, and the realization that channel curation is a distinct kind of work. Honest notes about what it is — and what it isn't."
+title: "Why We Built NestFeed: Notes From a Messy Subscriptions Page"
+description: "The story behind NestFeed: a subscriptions sidebar that became unusable, a spreadsheet that became annoying, and the realization that channel curation is a distinct kind of work. Honest notes about what it is — and what it isn't."
 date: "2026-10-24"
 readTime: "6 minutes"
 category: "Product"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
 
-# Why We Built Groupify: Notes From a Messy Subscriptions Page
+# Why We Built NestFeed: Notes From a Messy Subscriptions Page
 
-Every product starts as a personal annoyance, so this origin story will not surprise anyone. But we think it is worth writing down — both for users who want to know who they are trusting their data to, and because the *reason* we built this explains a lot about what Groupify does and does not try to be.
+Every product starts as a personal annoyance, so this origin story will not surprise anyone. But we think it is worth writing down — both for users who want to know who they are trusting their data to, and because the *reason* we built this explains a lot about what NestFeed does and does not try to be.
 
 ## The annoyance
 
@@ -44,7 +44,7 @@ So we built the smallest tool we could for exactly that part:
 - **Share links with roles** — because curation is usually social work, from families to agencies to community lists.
 - **Bulk operations & export** — because a system you can't restructure in bulk is fragile, and data you can't leave isn't an asset, it's a hostage.
 
-That's it — that's Groupify, in one paragraph. There are no dashboards claiming to predict virality, no "AI-powered content strategy scores". Where your need is to *know the state of the channels you care about*, that is the case we manage. For watching itself — YouTube does fine.
+That's it — that's NestFeed, in one paragraph. There are no dashboards claiming to predict virality, no "AI-powered content strategy scores". Where your need is to *know the state of the channels you care about*, that is the case we manage. For watching itself — YouTube does fine.
 
 ## What it is not
 

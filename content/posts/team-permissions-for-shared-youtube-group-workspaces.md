@@ -6,18 +6,18 @@ description: "View-only, editor, and admin roles explained for real curation wor
 date: "2026-10-08"
 readTime: "7 minutes"
 category: "Product"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---
 
 # Team Permissions for Shared YouTube Group Workspaces
 
-Shared collections fail for two reasons. The first is technical (no live list — see our share-links guide). The second is social: **nobody is sure who may change what**. Role design in a channel-collection workspace is therefore less of a settings task and more of a governance task. This guide explains the role model in Groupify and how experienced teams structure it.
+Shared collections fail for two reasons. The first is technical (no live list — see our share-links guide). The second is social: **nobody is sure who may change what**. Role design in a channel-collection workspace is therefore less of a settings task and more of a governance task. This guide explains the role model in NestFeed and how experienced teams structure it.
 
 ## The three roles
 
-Groupify groups support three permission levels:
+NestFeed groups support three permission levels:
 
 - **View-only** — see the collection and read it; change nothing.
 - **Editor** — maintain the collection: add and remove channels, rearrange, and keep categories useful.

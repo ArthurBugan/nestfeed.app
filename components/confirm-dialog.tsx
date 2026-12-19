@@ -1,4 +1,4 @@
-import { Trash2 } from "lucide-react";
+import { AlertTriangle, Trash2 } from "lucide-react";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -9,6 +9,8 @@ import {
 	AlertDialogHeader,
 	AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { buttonVariants } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 
 interface ConfirmDialogProps {
 	open: boolean;
@@ -31,42 +33,44 @@ export function ConfirmDialog({
 	confirmText = "Delete",
 	variant = "destructive",
 }: ConfirmDialogProps) {
+	const destructive = variant === "destructive";
+	const Icon = destructive ? Trash2 : AlertTriangle;
 	return (
 		<AlertDialog open={open} onOpenChange={onOpenChange}>
-			<AlertDialogContent>
-				<AlertDialogHeader>
-					<div className="flex items-center gap-3">
-						<div
-							className={`flex h-10 w-10 items-center justify-center rounded-full ${
-								variant === "destructive"
-									? "bg-red-500/10"
-									: "bg-destructive/10"
-							}`}
-						>
-							<Trash2
-								className={`h-5 w-5 ${
-									variant === "destructive"
-										? "text-red-500"
-										: "text-destructive"
-								}`}
-							/>
-						</div>
-						<AlertDialogTitle className="text-base">{title}</AlertDialogTitle>
+			<AlertDialogContent className="max-w-md">
+				<div className="flex items-start gap-4">
+					<div
+						className={cn(
+							"grid size-9 shrink-0 place-items-center rounded-lg border",
+							destructive
+								? "border-destructive/30 bg-destructive/10 text-destructive"
+								: "bg-muted text-muted-foreground",
+						)}
+					>
+						<Icon className="size-4" />
 					</div>
-					<AlertDialogDescription className="pt-2">
-						{description}
-					</AlertDialogDescription>
-				</AlertDialogHeader>
+					<AlertDialogHeader className="min-w-0 pt-0.5">
+						<AlertDialogTitle>{title}</AlertDialogTitle>
+						<AlertDialogDescription className="break-words">
+							{description}
+						</AlertDialogDescription>
+					</AlertDialogHeader>
+				</div>
 				<AlertDialogFooter>
-					<AlertDialogCancel>{cancelText}</AlertDialogCancel>
+					<AlertDialogCancel
+						className={buttonVariants({ variant: "outline", size: "sm" })}
+					>
+						{cancelText}
+					</AlertDialogCancel>
 					<AlertDialogAction
 						onClick={(e) => {
 							e.preventDefault();
 							onConfirm();
 						}}
-						className={
-							variant === "destructive" ? "bg-red-500 hover:bg-red-600" : ""
-						}
+						className={buttonVariants({
+							variant: destructive ? "destructive" : "default",
+							size: "sm",
+						})}
 					>
 						{confirmText}
 					</AlertDialogAction>

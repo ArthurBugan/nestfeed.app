@@ -6,7 +6,7 @@ description: "Three ways to manage YouTube channels — browser bookmarks, sprea
 date: "2026-10-21"
 readTime: "7 minutes"
 category: "Product"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
@@ -31,7 +31,7 @@ This guide is written with one purpose: to help you pick a channel-management ap
 
 **Choose it when:** you need audit columns strongly personalized (dates, notes, flags) and you like that level of weekly maintenance; you're prepared to be, effectively, the spreadsheet's operator.
 
-## Option 3: Dedicated channel organizers (what Groupify is)
+## Option 3: Dedicated channel organizers (what NestFeed is)
 
 **What it's good at.** A channel organizer treats curation as an ongoing state: channels are **first-class objects** (names, avatars, subscriber counts, activity) in a structure (groups, nested categories) that stays current as you use it. Capture is cheap — the browser extension saves a channel with a single click while you are on its YouTube page. Share links show a **live view** of the current state, not an old export file. Team roles match how curation teams actually work (view-only, editor, admin).
 
@@ -45,7 +45,7 @@ Whatever tool you pick, ask one question before investing weekend hours: **can I
 
 - Bookmarks export: HTML links — poor but possible.
 - Spreadsheets: trivially portable (it IS the file); the strongest point in their column.
-- Organizers: varies wildly. In Groupify's case, **export of your groups is a supported feature** and our share-and-copy workflow means migration between workspaces is a copy operation, not a migration project.
+- Organizers: varies wildly. In NestFeed's case, **export of your groups is a supported feature** and our share-and-copy workflow means migration between workspaces is a copy operation, not a migration project.
 
 This question is the real dividing line in serious use. A curated collection is a growing asset; a tool that cannot hand it back treats your effort as its own.
 
@@ -59,4 +59,4 @@ This question is the real dividing line in serious use. A curated collection is 
 
 Read this as a decision aid — not as a ranking. If your channel life is compact and audit-shaped with small numbers, do not feel pushed into adopting dedicated tools. The honest answer is: match the tool's *shape* to your *purpose*.
 
-And if your use case sits in the last row — with channels that matter for teams or communities, or shares that are worth keeping accurate — [Groupify's free plan](https://nestfeed.app) is the natural next step, and this blog's tutorials have you covered from there.
+And if your use case sits in the last row — with channels that matter for teams or communities, or shares that are worth keeping accurate — [NestFeed's free plan](https://nestfeed.app) is the natural next step, and this blog's tutorials have you covered from there.

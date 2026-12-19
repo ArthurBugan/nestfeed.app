@@ -6,7 +6,7 @@ description: "Information architecture for people who watch things: how to desig
 date: "2026-10-12"
 readTime: "8 minutes"
 category: "Design"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
@@ -15,7 +15,7 @@ featured: false
 
 There is a discipline that designers talk about constantly for *products* — information architecture — which almost nobody applies to their *watchlists*. They should. A group structure is a navigational system you will use at low attention, on your phone, half-asleep. Every design failure multiplies: the nested group you opened accidentally for the fifth time, the shelf called "misc" that swallows everything, the parent category that means nothing by February.
 
-This guide applies basic information-architecture principles to channel organization. It is tool-agnostic; it just happens to be easiest to implement in Groupify, where groups can nest and rename freely.
+This guide applies basic information-architecture principles to channel organization. It is tool-agnostic; it just happens to be easiest to implement in NestFeed, where groups can nest and rename freely.
 
 ## Principle 1: Categories should answer the question "what am I doing now?"
 
@@ -52,7 +52,7 @@ Read your group names aloud. Test: could a stranger infer what belongs inside?
 - "Stuff" ✗ (the junk drawer announces itself too late)
 - "To review — weekly" ✓ (a state, a rule, and a reset cadence)
 
-Emoji icons (Groupify supports them) are the visual layer of naming: one glance at the dashboard, and the semantics come through *before* reading. Use them consistently — a color or glyph per "mode" (study / relax / family) beats random decorative icons.
+Emoji icons (NestFeed supports them) are the visual layer of naming: one glance at the dashboard, and the semantics come through *before* reading. Use them consistently — a color or glyph per "mode" (study / relax / family) beats random decorative icons.
 
 ## Principle 5: Design for the failure case — the empty drawer
 
@@ -76,4 +76,4 @@ A good watchlist structure does not prevent neglect; it *reveals* it. Two mechan
 - **To review** *(flat, reset weekly — catches over-collection from the browser extension)*.
 - **Someday** *(flat — aspirational, guilt-free shelf)*.
 
-Five items, two levels, understandable in one screen — and it flexes. If your watchlist today doesn't pass the design bar this article implies — if opening it gives you decision fatigue instead of direction — rebuild it. An afternoon is enough, and Groupify's free plan is enough to hold it.
+Five items, two levels, understandable in one screen — and it flexes. If your watchlist today doesn't pass the design bar this article implies — if opening it gives you decision fatigue instead of direction — rebuild it. An afternoon is enough, and NestFeed's free plan is enough to hold it.

@@ -6,7 +6,7 @@ description: "How to build a vetted, link-based channel collection for your hous
 date: "2026-10-15"
 readTime: "7 minutes"
 category: "Community"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---
@@ -15,7 +15,7 @@ featured: false
 
 If you share a household with children, nieces, or younger siblings, you know the problem: the YouTube home feed is not a surface you'd hand to an eight-year-old. Families end up with two unsatisfying answers — full surveillance, or handing over a tablet with the recommendation feed unresolved and hoping for the best.
 
-There's a third way: **build a vetted channel collection and share it as the household watchlist**. This is not a parental-control product pitch — it is a curation practice, and Groupify is a good laboratory for it (though a locked-down list in any tool works as well). Here's how it looks in practice.
+There's a third way: **build a vetted channel collection and share it as the household watchlist**. This is not a parental-control product pitch — it is a curation practice, and NestFeed is a good laboratory for it (though a locked-down list in any tool works as well). Here's how it looks in practice.
 
 ## The three-step build
 
@@ -60,6 +60,6 @@ If you want to start from recognized practices: pick 2-3 educational channels in
 
 ## What this guide does NOT claim
 
-To be clear about scope: Groupify is a channel organizer and sharing tool, not a parental-control suite. We don't block, filter, or monitor; the household vets and owns the list. If you need profiles, time limits, or content filtering tied to age, use platforms' native supervision features *alongside* a curated shelf, not instead of any tooling that can be honest about its place in the toolbox.
+To be clear about scope: NestFeed is a channel organizer and sharing tool, not a parental-control suite. We don't block, filter, or monitor; the household vets and owns the list. If you need profiles, time limits, or content filtering tied to age, use platforms' native supervision features *alongside* a curated shelf, not instead of any tooling that can be honest about its place in the toolbox.
 
 The value is real anyway: a vetted, live, list-based collection changes the *default* from "handing them an unfiltered feed" to "handing them something you personally verified" — with the tooling to maintain it in minutes a week.

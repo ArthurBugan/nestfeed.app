@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteFooter } from "@/components/site-footer";
+import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/terms")({
 	component: RouteComponent,
 	head: () => ({
 		meta: [
-			{ title: "Terms of Service – Groupify" },
+			{ title: "Terms of Service – NestFeed" },
 			{
 				name: "description",
 				content:
-					"Terms of Service for Groupify: the rules and guidelines for using our website, dashboard and shared group features.",
+					"Terms of Service for NestFeed: the rules and guidelines for using our website, dashboard and shared group features.",
 			},
 		],
 		links: [{ rel: "canonical", href: "https://groupify.dev/terms" }],
@@ -18,20 +18,24 @@ export const Route = createFileRoute("/_app/terms")({
 
 function RouteComponent() {
 	return (
-		<div className="min-h-screen bg-background flex flex-col">
-			<div className="flex m-10 items-start justify-center flex-1">
-				<article className="typography">
-					<h1>Terms of Service</h1>
-					<p>Last updated: September 27, 2025</p>
-
-					<p>Welcome to Groupify!</p>
+		<MarketingLayout>
+			<PageHero
+				eyebrow="Legal"
+				title="Terms of Service"
+				lead={
+					<span className="font-mono text-sm">Last updated: September 27, 2025</span>
+				}
+			/>
+			<div className="container mx-auto px-4 py-12 sm:py-16">
+				<article className="typography max-w-3xl">
+					<p>Welcome to NestFeed!</p>
 					<p>
 						These Terms of Service ("Terms", "Terms of Service") govern your use
 						of our website located at{" "}
 						<a href="https://groupify.dev" target="_blank" rel="noopener">
 							https://groupify.dev
 						</a>{" "}
-						(together or individually "Service") operated by Groupify
+						(together or individually "Service") operated by NestFeed
 						("Company", "we", "our", or "us").
 					</p>
 					<p>
@@ -43,7 +47,7 @@ function RouteComponent() {
 					<h2>1. Acceptance of Terms</h2>
 					<p>
 						By accessing or using the Service, you confirm that you can form a
-						binding contract with Groupify, and that you agree to comply with
+						binding contract with NestFeed, and that you agree to comply with
 						these Terms. If you are using the Service on behalf of an
 						organization, you agree to these Terms for that organization and
 						represent that you have the authority to bind it.
@@ -81,7 +85,7 @@ function RouteComponent() {
 					<h2>4. Intellectual Property</h2>
 					<p>
 						The Service and its original content, features, and functionality
-						are and will remain the exclusive property of Groupify and its
+						are and will remain the exclusive property of NestFeed and its
 						licensors. The Service is protected by copyright, trademark, and
 						other laws.
 					</p>
@@ -89,7 +93,7 @@ function RouteComponent() {
 					<h2>5. User Content</h2>
 					<p>
 						You retain ownership of any content you submit, post, or display on
-						or through the Service. By submitting content, you grant Groupify a
+						or through the Service. By submitting content, you grant NestFeed a
 						non-exclusive, worldwide, royalty-free license to use, reproduce,
 						modify, and display such content in connection with the Service.
 					</p>
@@ -107,7 +111,7 @@ function RouteComponent() {
 
 					<h2>7. Limitation of Liability</h2>
 					<p>
-						To the fullest extent permitted by law, Groupify shall not be liable
+						To the fullest extent permitted by law, NestFeed shall not be liable
 						for any indirect, incidental, special, consequential or punitive
 						damages, including without limitation, loss of profits, data, or
 						goodwill.
@@ -147,8 +151,6 @@ function RouteComponent() {
 					</ul>
 				</article>
 			</div>
-
-			<SiteFooter />
-		</div>
+		</MarketingLayout>
 	);
 }

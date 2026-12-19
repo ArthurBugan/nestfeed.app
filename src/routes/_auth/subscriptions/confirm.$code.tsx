@@ -1,10 +1,10 @@
 import { createFileRoute, Link, useParams } from "@tanstack/react-router";
-import { CheckCircle2, Loader2, Mail, XCircle } from "lucide-react";
+import { Check, Loader2, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { useConfirmSubscriptionMutation } from "@/hooks/mutations/useAuthMutations";
+import { AuthShell, AuthStatusIcon } from "../-auth-shell";
 
 export const Route = createFileRoute("/_auth/subscriptions/confirm/$code")({
 	component: RouteComponent,
@@ -41,96 +41,45 @@ function RouteComponent() {
 
 	if (isLoading) {
 		return (
-			<div className="flex items-center justify-center min-h-screen p-4">
-				<Card className="w-full max-w-md bg-card border-border">
-					<div className="p-8 md:p-12">
-						<div className="relative flex justify-center mb-6">
-							<div className="w-20 h-20 rounded-full bg-primary/10 flex items-center justify-center">
-								<Mail className="w-10 h-10 text-primary" />
-							</div>
-						</div>
-						<div className="relative flex justify-center mb-6">
-							<div className="rounded-full bg-primary/10 flex items-center justify-center">
-								<Loader2 className="w-8 h-8 text-primary animate-spin" />
-							</div>
-						</div>
-
-						<div className="space-y-2 text-center">
-							<h1 className="text-2xl font-semibold text-foreground">
-								{t("subscription.confirming")}
-							</h1>
-							<p className="text-muted-foreground text-pretty">
-								{t("subscription.confirming.desc")}
-							</p>
-						</div>
-
-						<div className="flex gap-1 justify-center pt-4">
-							<div className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.3s]" />
-							<div className="w-2 h-2 rounded-full bg-primary animate-bounce [animation-delay:-0.15s]" />
-							<div className="w-2 h-2 rounded-full bg-primary animate-bounce" />
-						</div>
-					</div>
-				</Card>
-			</div>
+			<AuthShell
+				icon={
+					<AuthStatusIcon>
+						<Loader2 className="animate-spin" />
+					</AuthStatusIcon>
+				}
+				title={t("subscription.confirming")}
+				description={t("subscription.confirming.desc")}
+			/>
 		);
 	}
 
 	if (error) {
 		return (
-			<div className="flex items-center justify-center min-h-screen p-4">
-				<Card className="w-full max-w-md bg-card border-border">
-					<div className="p-8 md:p-12">
-						<div className="flex justify-center mb-6">
-							<div className="w-20 h-20 rounded-full bg-destructive/10 flex items-center justify-center">
-								<XCircle className="w-12 h-12 text-destructive" />
-							</div>
-						</div>
-
-						<div className="space-y-2 text-center">
-							<h1 className="text-2xl font-semibold text-foreground">
-								{t("subscription.failed")}
-							</h1>
-							<p className="text-muted-foreground text-pretty">
-								{error || t("subscription.failed.desc")}
-							</p>
-						</div>
-					</div>
-				</Card>
-			</div>
+			<AuthShell
+				icon={
+					<AuthStatusIcon tone="destructive">
+						<X />
+					</AuthStatusIcon>
+				}
+				title={t("subscription.failed")}
+				description={error || t("subscription.failed.desc")}
+			/>
 		);
 	}
 
 	return (
-		<div className="flex items-center justify-center min-h-screen p-4">
-			<Card className="w-full max-w-md bg-card border-border">
-				<div className="p-8 md:p-12">
-					<div className="flex justify-center mb-6">
-						<div className="w-20 h-20 rounded-full bg-green-500/10 flex items-center justify-center">
-							<CheckCircle2 className="w-12 h-12 text-green-500" />
-						</div>
-					</div>
-
-					<div className="space-y-2 text-center">
-						<h1 className="text-2xl font-semibold text-foreground">
-							{t("subscription.success")}
-						</h1>
-						<p className="text-muted-foreground text-pretty">
-							{t("subscription.success.desc")}
-						</p>
-					</div>
-
-					<div className="mt-6">
-						<Link to="/dashboard">
-							<Button
-								className="w-full bg-primary hover:bg-primary/90 text-white"
-								size="lg"
-							>
-								{t("subscription.dashboard")}
-							</Button>
-						</Link>
-					</div>
-				</div>
-			</Card>
-		</div>
+		<AuthShell
+			icon={
+				<AuthStatusIcon tone="success">
+					<Check />
+				</AuthStatusIcon>
+			}
+			title={t("subscription.success")}
+			description={t("subscription.success.desc")}
+		>
+			<Button className="w-full" asChild>
+				<Link to="/dashboard">{t("subscription.dashboard")}</Link>
+			</Button>
+		</AuthShell>
 	);
 }

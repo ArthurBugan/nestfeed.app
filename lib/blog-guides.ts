@@ -50,7 +50,7 @@ export function normalizePost(raw: RawPost & { date?: string }): GuidePost {
 		date_created: raw.date ?? "",
 		readTime: raw.readTime ?? "",
 		category: raw.category ?? "",
-		author: raw.author ?? "Groupify Team",
+		author: raw.author ?? "NestFeed Team",
 		image: raw.image ?? "/images/guides/cover-organize.svg",
 		featured: raw.featured ?? false,
 		content: raw.content ?? "",

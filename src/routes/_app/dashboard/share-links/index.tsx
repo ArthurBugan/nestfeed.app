@@ -1,11 +1,12 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Plus, Share2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ChevronRight, FolderKanban, Plus } from "lucide-react";
 import { useState } from "react";
 import { DashboardHeader } from "@/components/dashboard-header";
+import { EmptyState } from "@/components/empty-state";
 import { IconViewer } from "@/components/icon-picker";
 import { useLanguage } from "@/components/language-provider";
+import { PageAdSlot } from "@/components/library-table-kit";
 import { ShareLinksTable } from "@/components/share-links-table";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -36,79 +37,83 @@ function ShareLinksPage() {
 
 	return (
 		<div className="space-y-6">
-			<div className="flex items-center justify-between">
-				<DashboardHeader
-					title={t("sharelinks.page.title")}
-					description={t("sharelinks.page.desc")}
-				/>
-				<Dialog open={open} onOpenChange={setOpen}>
-					<DialogTrigger asChild>
-						<Button variant="secondary">
-							<Plus className="mr-2 h-4 w-4" />
-							{t("sharelinks.create")}
-						</Button>
-					</DialogTrigger>
-					<DialogContent className="max-w-md max-h-[80vh] overflow-y-auto">
-						<DialogHeader>
-							<DialogTitle>{t("sharelinks.select.title")}</DialogTitle>
-							<DialogDescription>
-								{t("sharelinks.select.desc")}
-							</DialogDescription>
-						</DialogHeader>
-						<div className="space-y-2 py-4">
-							{groups.length === 0 ? (
-								<p className="text-center text-muted-foreground py-4">
-									{t("sharelinks.nogroups")}
-								</p>
-							) : (
-								groups.map((group) => (
-									<button
-										key={group.id}
-										type="button"
-										onClick={() => handleSelectGroup(group.id)}
-										className="w-full flex items-center gap-3 p-3 border rounded-lg hover:bg-accent/50 transition-colors text-left"
-									>
-										<Avatar className="h-8 w-8">
-											<IconViewer icon={group.icon || "folder"} />
-											<AvatarFallback>
-												<Share2 className="h-4 w-4" />
-											</AvatarFallback>
-										</Avatar>
-										<div className="flex-1 min-w-0">
-											<p className="font-medium truncate">{group.name}</p>
-											<p className="text-xs text-muted-foreground">
-												{t("sharelinks.channels", {
-													count: String(group.channelCount),
-												})}
-											</p>
-										</div>
-									</button>
-								))
-							)}
-						</div>
-					</DialogContent>
-				</Dialog>
-			</div>
+			<DashboardHeader
+				title={t("sharelinks.page.title")}
+				description={t("sharelinks.page.desc")}
+				actions={
+					<Dialog open={open} onOpenChange={setOpen}>
+						<DialogTrigger asChild>
+							<Button size="sm">
+								<Plus />
+								{t("sharelinks.create")}
+							</Button>
+						</DialogTrigger>
+						<DialogContent className="max-w-md gap-0 p-0">
+							<DialogHeader className="border-b px-5 py-4">
+								<DialogTitle>{t("sharelinks.select.title")}</DialogTitle>
+								<DialogDescription>
+									{t("sharelinks.select.desc")}
+								</DialogDescription>
+							</DialogHeader>
+							<div className="max-h-[60vh] overflow-y-auto p-2">
+								{groups.length === 0 ? (
+									<EmptyState
+										icon={FolderKanban}
+										title={t("sharelinks.nogroups")}
+										className="py-8"
+										action={
+											<Button size="sm" variant="outline" asChild>
+												<Link
+													to="/dashboard/groups/new"
+													search={{ parentId: undefined }}
+													onClick={() => setOpen(false)}
+												>
+													<Plus /> {t("groups.new")}
+												</Link>
+											</Button>
+										}
+									/>
+								) : (
+									<ul>
+										{groups.map((group) => (
+											<li key={group.id}>
+												<button
+													type="button"
+													onClick={() => handleSelectGroup(group.id)}
+													className="group flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:outline-none"
+												>
+													<span className="grid size-8 shrink-0 place-items-center rounded-md border bg-background text-muted-foreground">
+														{group.icon ? (
+															<IconViewer icon={group.icon} size={16} />
+														) : (
+															<FolderKanban className="size-4" />
+														)}
+													</span>
+													<span className="min-w-0 flex-1">
+														<span className="block truncate text-sm font-medium">
+															{group.name}
+														</span>
+														<span className="block text-xs text-muted-foreground tabular">
+															{t("sharelinks.channels", {
+																count: String(group.channelCount ?? 0),
+															})}
+														</span>
+													</span>
+													<ChevronRight className="size-4 text-muted-foreground/50 group-hover:text-muted-foreground" />
+												</button>
+											</li>
+										))}
+									</ul>
+								)}
+							</div>
+						</DialogContent>
+					</Dialog>
+				}
+			/>
 
-			<div className="rounded-lg border bg-card p-6">
-				<div className="flex justify-center py-4">
-					<ins
-						className="adsbygoogle"
-						style={{
-							display: "inline-block",
-							width: "728px",
-							height: "90px",
-						}}
-						data-ad-client="ca-pub-4077364511521347"
-						data-ad-slot="5153442110"
-					></ins>
-				</div>
-				<div className="flex items-center gap-2 mb-4">
-					<Share2 className="h-5 w-5 text-muted-foreground" />
-					<h3 className="text-lg font-semibold">{t("sharelinks.all")}</h3>
-				</div>
-				<ShareLinksTable />
-			</div>
+			<PageAdSlot />
+
+			<ShareLinksTable onCreate={() => setOpen(true)} />
 		</div>
 	);
 }

@@ -1,19 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import {
-	Calendar,
-	Clock,
-	X as CloseIcon,
-	Search,
-	Sparkles,
-	TrendingUp,
-} from "lucide-react";
+import { ArrowRight, X as CloseIcon, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
-import { CompactHeader } from "@/components/compact-header";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
-import { SiteFooter } from "@/components/site-footer";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Skeleton } from "@/components/ui/skeleton";
 import { type BlogQueryParams, useBlogPosts } from "@/hooks/useQuery/useBlog";
 import {
 	type BlogListPost,
@@ -22,6 +14,8 @@ import {
 	postDate,
 	SHOW_LEGACY_POSTS,
 } from "@/lib/blog-guides";
+import { cn } from "@/lib/utils";
+import { MarketingLayout, PageHero } from "../-marketing";
 
 export const Route = createFileRoute("/_app/blog/")({
 	component: BlogIndex,
@@ -34,26 +28,16 @@ export const Route = createFileRoute("/_app/blog/")({
 	},
 	head: ({ loaderData }) => ({
 		meta: [
-			{ title: "Blog – Groupify" },
+			{ title: "Blog – NestFeed" },
 			{
 				name: "description",
 				content:
-					"Guides and insights on organizing YouTube channels, curating watchlists and getting the most out of your subscriptions with Groupify.",
+					"Guides and insights on organizing YouTube channels, curating watchlists and getting the most out of your subscriptions with NestFeed.",
 			},
 			{ property: "og:type", content: "website" },
 		],
 		links: [
 			{ rel: "canonical", href: "https://groupify.dev/blog" },
-			...(loaderData?.featuredImage
-				? [
-						{
-							rel: "preload",
-							as: "image",
-							href: loaderData.featuredImage,
-							fetchPriority: "high",
-						},
-					]
-				: []),
 		],
 	}),
 });
@@ -137,241 +121,196 @@ function BlogIndex() {
 		() => allPosts.find((p) => p.featured),
 		[allPosts],
 	);
+	const showFeatured =
+		!!featuredPost &&
+		activeCategory === "All" &&
+		!debouncedSearch &&
+		currentPage === 1;
 	const regularPosts = useMemo(
-		() => pagePosts.filter((p) => !p.featured),
-		[pagePosts],
+		() => pagePosts.filter((p) => !(showFeatured && p.id === featuredPost?.id)),
+		[pagePosts, showFeatured, featuredPost],
 	);
-	const trendingPosts = useMemo(() => allPosts.slice(0, 3), [allPosts]);
+
+	const listTitle = debouncedSearch
+		? t("blog.results")
+		: activeCategory !== "All"
+			? t(`blog.category.${activeCategory.toLowerCase()}`)
+			: t("blog.allposts");
 
 	return (
-		<div className="min-h-screen bg-background">
-			<CompactHeader />
+		<MarketingLayout>
+			<PageHero
+				eyebrow={t("blog.title")}
+				title={t("blog.brand")}
+				lead={t("landing.hero.subtitle")}
+			/>
 
-			{/* Hero */}
-			<section className="relative overflow-hidden py-16 md:py-24">
-				<div className="absolute inset-0" />
-				<div className="container mx-auto px-4 relative text-center">
-					<Badge variant="secondary" className="gap-1 mb-6">
-						<Sparkles className="h-3 w-3" /> {t("blog.title")}
-					</Badge>
-					<h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-						{t("blog.brand")}
-					</h1>
-					<p className="text-lg text-muted-foreground max-w-xl mx-auto">
-						{t("landing.hero.subtitle")}
-					</p>
-				</div>
-			</section>
-
-			{/* Sticky Filters */}
-			<div className="sticky top-0 z-40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/75 border-b py-3">
-				<div className="container mx-auto px-4 flex flex-col sm:flex-row gap-4 items-center justify-between">
-					<div className="flex flex-wrap gap-2 w-full sm:w-auto">
-						{CATEGORIES.map((cat) => (
-							<Button
-								key={cat}
-								onClick={() => {
-									setActiveCategory(cat);
-									setCurrentPage(1);
-								}}
-								className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${activeCategory === cat ? "bg-gradient-to-r from-primary to-secondary text-white" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
-							>
-								<span className="text-white text-sm font-semibold">
+			{/* Filters */}
+			<div className="sticky top-14 z-30 border-b bg-background/90 backdrop-blur-md supports-[backdrop-filter]:bg-background/75">
+				<div className="container mx-auto flex flex-col gap-3 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
+					<div
+						role="group"
+						aria-label={t("pages2.blog.categories")}
+						className="-mx-4 flex gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0"
+					>
+						{CATEGORIES.map((cat) => {
+							const active = activeCategory === cat;
+							return (
+								<button
+									key={cat}
+									type="button"
+									aria-pressed={active}
+									onClick={() => {
+										setActiveCategory(cat);
+										setCurrentPage(1);
+									}}
+									className={cn(
+										"h-8 shrink-0 rounded-md px-3 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+										active
+											? "bg-accent font-medium text-foreground"
+											: "text-muted-foreground hover:bg-accent/60 hover:text-foreground",
+									)}
+								>
 									{t(`blog.category.${cat.toLowerCase()}`)}
-								</span>
-							</Button>
-						))}
+								</button>
+							);
+						})}
 					</div>
 					<div className="relative w-full sm:w-64">
-						<Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
+						<Search className="pointer-events-none absolute left-3 top-1/2 size-3.5 -translate-y-1/2 text-muted-foreground" />
 						<Input
+							type="search"
+							aria-label={t("blog.search")}
 							placeholder={t("blog.search")}
 							value={searchQuery}
 							onChange={(e) => setSearchQuery(e.target.value)}
-							className="pl-9 pr-8 h-9"
+							className="h-8 pl-8 pr-8 [&::-webkit-search-cancel-button]:hidden"
 						/>
 						{searchQuery && (
-							<Button onClick={() => setSearchQuery("")}>
-								<CloseIcon className="absolute right-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-							</Button>
+							<button
+								type="button"
+								onClick={() => setSearchQuery("")}
+								aria-label={t("pages2.blog.clearsearch")}
+								className="absolute right-1 top-1/2 grid size-6 -translate-y-1/2 place-items-center rounded text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+							>
+								<CloseIcon className="size-3.5" />
+							</button>
 						)}
 					</div>
 				</div>
 			</div>
 
-			<main className="container mx-auto px-4 py-8">
+			<div className="container mx-auto px-4 py-12">
 				{isLoading ? (
-					<div className="flex justify-center py-20">
-						<Clock className="h-6 w-6 animate-spin text-primary" />
-					</div>
+					<ul className="divide-y border-y">
+						{Array.from({ length: 5 }, (_, i) => (
+							<li key={i} className="grid gap-3 py-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
+								<Skeleton className="h-4 w-24" />
+								<div className="space-y-2">
+									<Skeleton className="h-5 w-2/3" />
+									<Skeleton className="h-4 w-full" />
+								</div>
+							</li>
+						))}
+					</ul>
 				) : (
 					<>
 						{/* Featured */}
-						{featuredPost && activeCategory === "All" && !debouncedSearch && (
-							<div className="mb-12">
-								<div className="flex items-center gap-2 mb-6">
-									<TrendingUp className="h-4 w-4 text-primary" />
-									<h2 className="text-lg font-semibold">
+						{showFeatured && featuredPost && (
+							<Link
+								to="/blog/$slug"
+								params={{ slug: featuredPost.slug }}
+								className="group mb-14 block rounded-xl border bg-card p-6 shadow-xs transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-8"
+							>
+								<div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+									<span className="font-mono uppercase tracking-[0.14em] text-primary">
 										{t("blog.featured")}
-									</h2>
+									</span>
+									<span aria-hidden="true">·</span>
+									<time className="font-mono" dateTime={postDate(featuredPost)}>
+										{formatPostDate(featuredPost.date_created)}
+									</time>
+									{featuredPost.category && (
+										<>
+											<span aria-hidden="true">·</span>
+											<span>{featuredPost.category}</span>
+										</>
+									)}
 								</div>
-								<Link to={`/blog/$slug`} params={{ slug: featuredPost.slug }}>
-									<div className="rounded-xl border bg-gradient-to-br from-primary/5 to-secondary/5 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
-										<div className="grid md:grid-cols-2 gap-0">
-											<div className="aspect-video relative">
-												<img
-													src={featuredPost.image}
-													alt={featuredPost.title}
-													className="w-full h-full object-cover"
-													fetchPriority="high"
-												/>
-												<Badge className="absolute top-3 left-3 bg-primary text-primary-foreground border-0 gap-1">
-													{t("blog.featured")}
-												</Badge>
-											</div>
-											<div className="p-6 flex flex-col justify-center">
-												<div className="flex items-center gap-2 mb-3">
-													<Badge variant="secondary" className="text-xs">
-														{featuredPost.category}
-													</Badge>
-													<span className="text-xs text-muted-foreground flex items-center gap-1">
-														<Calendar className="h-3 w-3" />{" "}
-														{formatPostDate(featuredPost.date_created)}
-													</span>
-												</div>
-												<h2 className="text-xl font-semibold mb-2 line-clamp-2">
-													{featuredPost.title}
-												</h2>
-												<p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-													{featuredPost.description}
-												</p>
-												<div className="flex items-center justify-between">
-													<div className="flex items-center gap-2">
-														<div className="w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-xs font-bold">
-															{featuredPost.author?.[0] || "G"}
-														</div>
-														<span className="text-sm font-medium">
-															{featuredPost.author || t("blog.author.team")}
-														</span>
-													</div>
-													<Button
-														size="sm"
-														className="bg-primary hover:bg-primary/90 text-primary-foreground"
-													>
-														{t("blog.read")}
-													</Button>
-												</div>
-											</div>
-										</div>
-									</div>
-								</Link>
-							</div>
+								<h2 className="mt-4 max-w-3xl text-balance text-2xl font-semibold tracking-tight sm:text-3xl">
+									{featuredPost.title}
+								</h2>
+								<p className="mt-3 max-w-2xl text-pretty leading-relaxed text-muted-foreground">
+									{featuredPost.description}
+								</p>
+								<span className="mt-6 inline-flex items-center gap-1.5 text-sm font-medium">
+									{t("blog.read")}
+									<ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none" />
+								</span>
+							</Link>
 						)}
 
-						{/* Trending */}
-						{trendingPosts.length > 0 &&
-							activeCategory === "All" &&
-							!debouncedSearch &&
-							currentPage === 1 && (
-								<div className="mb-12">
-									<div className="flex items-center gap-2 mb-6">
-										<TrendingUp className="h-4 w-4 text-orange-500" />
-										<h2 className="text-lg font-semibold">
-											{t("blog.trending")}
-										</h2>
-									</div>
-									<div className="grid md:grid-cols-3 gap-4">
-										{trendingPosts.slice(0, 3).map((post, i) => (
-											<Link
-												key={post.id}
-												to={`/blog/$slug`}
-												params={{ slug: post.slug }}
-											>
-												<div className="rounded-xl border bg-card/50 overflow-hidden hover:shadow-md transition-shadow cursor-pointer">
-													<div className="aspect-video relative">
-														<img
-															src={post.image}
-															alt={post.title}
-															className="w-full h-full object-cover"
-														/>
-														<Badge
-															className={`absolute top-2 left-2 w-6 h-6 rounded-full flex items-center justify-center text-white font-bold text-xs ${i === 0 ? "bg-yellow-700" : i === 1 ? "bg-gray-600" : "bg-amber-700"}`}
-														>
-															#{i + 1}
-														</Badge>
-													</div>
-													<div className="p-3">
-														<Badge variant="secondary" className="text-xs mb-2">
-															{post.category}
-														</Badge>
-														<h3 className="font-medium text-sm line-clamp-2">
-															{post.title}
-														</h3>
-													</div>
-												</div>
-											</Link>
-										))}
-									</div>
-								</div>
-							)}
+						{/* Posts */}
+						<div className="mb-4 flex items-baseline justify-between gap-4">
+							<h2 className="text-sm font-semibold">{listTitle}</h2>
+							<span className="tabular text-xs text-muted-foreground">
+								{t("pages2.blog.count", { count: String(totalPosts) })}
+							</span>
+						</div>
 
-						{/* Posts Grid */}
-						<div className="mb-8">
-							<div className="flex items-center justify-between mb-6">
-								<div className="flex items-center gap-2">
-									<Clock className="h-4 w-4 text-primary" />
-									<h2 className="text-lg font-semibold">
-										{debouncedSearch
-											? t("blog.results")
-											: activeCategory !== "All"
-												? `${activeCategory} Posts`
-												: t("blog.allposts")}
-									</h2>
-								</div>
-								<span className="text-xs text-muted-foreground">
-									{totalPosts} posts
-								</span>
-							</div>
-							<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+						{filtered.length === 0 ? (
+							<EmptyState
+								icon={Search}
+								title={t("blog.none.title")}
+								description={
+									debouncedSearch
+										? t("pages2.blog.noresults", { query: debouncedSearch })
+										: t("blog.none.description")
+								}
+								className="rounded-xl border"
+							/>
+						) : (
+							<ul className="divide-y border-y">
 								{regularPosts.map((post) => (
-									<Link
-										key={post.id}
-										to={`/blog/$slug`}
-										params={{ slug: post.slug }}
-									>
-										<div className="rounded-xl border bg-card/50 overflow-hidden hover:shadow-lg transition-shadow cursor-pointer hover:-translate-y-1">
-											<div className="aspect-video">
-												<img
-													src={post.image}
-													alt={post.title}
-													className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-												/>
-											</div>
-											<div className="p-4 space-y-2">
-												<div className="flex items-center gap-2">
-													<Badge variant="secondary" className="text-xs">
-														{post.category}
-													</Badge>
-													<span className="text-xs text-muted-foreground flex items-center gap-1">
-														<Clock className="h-3 w-3" /> {post.readTime}
-													</span>
-												</div>
-												<h3 className="font-semibold text-sm line-clamp-2 leading-tight">
+									<li key={post.id}>
+										<Link
+											to="/blog/$slug"
+											params={{ slug: post.slug }}
+											className="group grid gap-2 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-6"
+										>
+											<time
+												dateTime={postDate(post)}
+												className="font-mono text-xs text-muted-foreground sm:pt-1"
+											>
+												{formatPostDate(post.date_created)}
+											</time>
+											<div className="min-w-0">
+												<h3 className="text-base font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4">
 													{post.title}
 												</h3>
-												<p className="text-xs text-muted-foreground line-clamp-2">
+												<p className="mt-1.5 line-clamp-2 max-w-3xl text-sm leading-relaxed text-muted-foreground">
 													{post.description}
 												</p>
+												<p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
+													{post.category && <span>{post.category}</span>}
+													{post.category && post.readTime && (
+														<span aria-hidden="true">·</span>
+													)}
+													{post.readTime && <span>{post.readTime}</span>}
+												</p>
 											</div>
-										</div>
-									</Link>
+										</Link>
+									</li>
 								))}
-							</div>
-						</div>
+							</ul>
+						)}
 
 						{/* Pagination */}
 						{totalPages > 1 && (
-							<div className="flex items-center justify-between gap-4 mt-8 pt-6 border-t">
+							<nav
+								aria-label={t("pages2.blog.pagination")}
+								className="mt-8 flex items-center justify-between gap-4"
+							>
 								<Button
 									variant="outline"
 									size="sm"
@@ -386,12 +325,14 @@ function BlogIndex() {
 											Math.max(1, Math.min(totalPages - 4, currentPage - 2)) +
 											i;
 										if (page > totalPages) return null;
+										const active = currentPage === page;
 										return (
 											<Button
 												key={page}
-												variant={currentPage === page ? "default" : "outline"}
-												size="sm"
-												className={`px-3 py-1.5 rounded-full text-xs font-medium transition-colors ${currentPage === page ? "bg-gradient-to-r from-primary to-secondary text-white" : "bg-muted text-muted-foreground hover:bg-muted/80"}`}
+												variant={active ? "secondary" : "ghost"}
+												size="icon-sm"
+												aria-current={active ? "page" : undefined}
+												className="tabular"
 												onClick={() => setCurrentPage(page)}
 											>
 												{page}
@@ -407,26 +348,11 @@ function BlogIndex() {
 								>
 									{t("blog.next")}
 								</Button>
-							</div>
-						)}
-
-						{/* Empty State */}
-						{filtered.length === 0 && (
-							<div className="text-center py-20">
-								<Search className="h-10 w-10 mx-auto mb-4 text-muted-foreground" />
-								<h3 className="font-semibold mb-2">{t("blog.none.title")}</h3>
-								<p className="text-sm text-muted-foreground mb-4">
-									{debouncedSearch
-										? `No results for "${debouncedSearch}"`
-										: t("blog.none.description")}
-								</p>
-							</div>
+							</nav>
 						)}
 					</>
 				)}
-			</main>
-
-			<SiteFooter />
-		</div>
+			</div>
+		</MarketingLayout>
 	);
 }

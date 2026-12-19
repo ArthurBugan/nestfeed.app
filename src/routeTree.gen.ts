@@ -29,6 +29,7 @@ import { Route as AppDashboardAnimesIndexRouteImport } from './routes/_app/dashb
 import { Route as AppDashboardChannelsIndexRouteImport } from './routes/_app/dashboard/channels/index'
 import { Route as AppDashboardGroupsIndexRouteImport } from './routes/_app/dashboard/groups/index'
 import { Route as AppDashboardGroupshelfIndexRouteImport } from './routes/_app/dashboard/groupshelf/index'
+import { Route as AppDashboardSettingsIndexRouteImport } from './routes/_app/dashboard/settings/index'
 import { Route as AppDashboardShareLinksIndexRouteImport } from './routes/_app/dashboard/share-links/index'
 import { Route as AppDashboardWebsitesIndexRouteImport } from './routes/_app/dashboard/websites/index'
 import { Route as AuthSubscriptionsConfirmCodeRouteImport } from './routes/_auth/subscriptions/confirm.$code'
@@ -151,6 +152,12 @@ const AppDashboardGroupshelfIndexRoute =
     id: '/groupshelf/',
     path: '/groupshelf/',
     getParentRoute: () => AppDashboardRouteRoute,
+  } as any)
+const AppDashboardSettingsIndexRoute =
+  AppDashboardSettingsIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AppDashboardSettingsRouteRoute,
   } as any)
 const AppDashboardShareLinksIndexRoute =
   AppDashboardShareLinksIndexRouteImport.update({
@@ -288,6 +295,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/channels/': typeof AppDashboardChannelsIndexRoute
   '/dashboard/groups/': typeof AppDashboardGroupsIndexRoute
   '/dashboard/groupshelf/': typeof AppDashboardGroupshelfIndexRoute
+  '/dashboard/settings/': typeof AppDashboardSettingsIndexRoute
   '/dashboard/share-links/': typeof AppDashboardShareLinksIndexRoute
   '/dashboard/websites/': typeof AppDashboardWebsitesIndexRoute
   '/dashboard/groups/$id/': typeof AppDashboardGroupsIdIndexRoute
@@ -315,7 +323,6 @@ export interface FileRoutesByTo {
   '/privacy': typeof AppPrivacyRoute
   '/terms': typeof AppTermsRoute
   '/': typeof AppIndexRoute
-  '/dashboard/settings': typeof AppDashboardSettingsRouteRouteWithChildren
   '/blog/$slug': typeof AppBlogSlugRoute
   '/blog': typeof AppBlogIndexRoute
   '/dashboard': typeof AppDashboardIndexRoute
@@ -328,6 +335,7 @@ export interface FileRoutesByTo {
   '/dashboard/channels': typeof AppDashboardChannelsIndexRoute
   '/dashboard/groups': typeof AppDashboardGroupsIndexRoute
   '/dashboard/groupshelf': typeof AppDashboardGroupshelfIndexRoute
+  '/dashboard/settings': typeof AppDashboardSettingsIndexRoute
   '/dashboard/share-links': typeof AppDashboardShareLinksIndexRoute
   '/dashboard/websites': typeof AppDashboardWebsitesIndexRoute
   '/dashboard/groups/$id': typeof AppDashboardGroupsIdIndexRoute
@@ -370,6 +378,7 @@ export interface FileRoutesById {
   '/_app/dashboard/channels/': typeof AppDashboardChannelsIndexRoute
   '/_app/dashboard/groups/': typeof AppDashboardGroupsIndexRoute
   '/_app/dashboard/groupshelf/': typeof AppDashboardGroupshelfIndexRoute
+  '/_app/dashboard/settings/': typeof AppDashboardSettingsIndexRoute
   '/_app/dashboard/share-links/': typeof AppDashboardShareLinksIndexRoute
   '/_app/dashboard/websites/': typeof AppDashboardWebsitesIndexRoute
   '/_app/dashboard/groups/$id/': typeof AppDashboardGroupsIdIndexRoute
@@ -413,6 +422,7 @@ export interface FileRouteTypes {
     | '/dashboard/channels/'
     | '/dashboard/groups/'
     | '/dashboard/groupshelf/'
+    | '/dashboard/settings/'
     | '/dashboard/share-links/'
     | '/dashboard/websites/'
     | '/dashboard/groups/$id/'
@@ -440,7 +450,6 @@ export interface FileRouteTypes {
     | '/privacy'
     | '/terms'
     | '/'
-    | '/dashboard/settings'
     | '/blog/$slug'
     | '/blog'
     | '/dashboard'
@@ -453,6 +462,7 @@ export interface FileRouteTypes {
     | '/dashboard/channels'
     | '/dashboard/groups'
     | '/dashboard/groupshelf'
+    | '/dashboard/settings'
     | '/dashboard/share-links'
     | '/dashboard/websites'
     | '/dashboard/groups/$id'
@@ -494,6 +504,7 @@ export interface FileRouteTypes {
     | '/_app/dashboard/channels/'
     | '/_app/dashboard/groups/'
     | '/_app/dashboard/groupshelf/'
+    | '/_app/dashboard/settings/'
     | '/_app/dashboard/share-links/'
     | '/_app/dashboard/websites/'
     | '/_app/dashboard/groups/$id/'
@@ -677,6 +688,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardGroupshelfIndexRouteImport
       parentRoute: typeof AppDashboardRouteRoute
     }
+    '/_app/dashboard/settings/': {
+      id: '/_app/dashboard/settings/'
+      path: '/'
+      fullPath: '/dashboard/settings/'
+      preLoaderRoute: typeof AppDashboardSettingsIndexRouteImport
+      parentRoute: typeof AppDashboardSettingsRouteRoute
+    }
     '/_app/dashboard/share-links/': {
       id: '/_app/dashboard/share-links/'
       path: '/share-links'
@@ -814,6 +832,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppDashboardSettingsRouteRouteChildren {
+  AppDashboardSettingsIndexRoute: typeof AppDashboardSettingsIndexRoute
   AppDashboardSettingsAccountIndexRoute: typeof AppDashboardSettingsAccountIndexRoute
   AppDashboardSettingsAppearanceIndexRoute: typeof AppDashboardSettingsAppearanceIndexRoute
   AppDashboardSettingsBillingIndexRoute: typeof AppDashboardSettingsBillingIndexRoute
@@ -822,6 +841,7 @@ interface AppDashboardSettingsRouteRouteChildren {
 
 const AppDashboardSettingsRouteRouteChildren: AppDashboardSettingsRouteRouteChildren =
   {
+    AppDashboardSettingsIndexRoute: AppDashboardSettingsIndexRoute,
     AppDashboardSettingsAccountIndexRoute:
       AppDashboardSettingsAccountIndexRoute,
     AppDashboardSettingsAppearanceIndexRoute:

@@ -2,22 +2,22 @@
 id: guide-export-backup
 slug: exporting-and-backing-up-your-channel-collection-data
 title: "Exporting and Backing Up Your Channel Collection Data"
-description: "Your group data should always be portable. What Groupify's export covers, a periodic backup ritual that takes two minutes, and how to migrate between workspaces or tools without losing structure."
+description: "Your group data should always be portable. What NestFeed's export covers, a periodic backup ritual that takes two minutes, and how to migrate between workspaces or tools without losing structure."
 date: "2026-10-19"
 readTime: "5 minutes"
 category: "Engineering"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
 
 # Exporting and Backing Up Your Channel Collection Data
 
-Curation is an investment. The list of channels that took you three afternoons to build — the nested structure, the vetting decisions, the share setup — is an asset. This guide covers the habits that keep that asset safe and portable, both inside Groupify and outside it.
+Curation is an investment. The list of channels that took you three afternoons to build — the nested structure, the vetting decisions, the share setup — is an asset. This guide covers the habits that keep that asset safe and portable, both inside NestFeed and outside it.
 
 ## What the export covers
 
-Groupify lets you **export your groups** — the channel collections with their organization — as a file you own. An export is a complete, portable form of your curation: if you leave tomorrow, everything you built travels with you.
+NestFeed lets you **export your groups** — the channel collections with their organization — as a file you own. An export is a complete, portable form of your curation: if you leave tomorrow, everything you built travels with you.
 
 We deliberately treat "no-lock-in" as a feature, not a promise. Two reasons legitimize this:
 
@@ -36,7 +36,7 @@ Two minutes per quarter is low friction for the peace of mind that your structur
 
 ## Migration pattern: from one workspace into another
 
-When moving — from personal workspace to team workspace, or from one project's space to another — the flow in Groupify is built around the same share mechanism you use for teams:
+When moving — from personal workspace to team workspace, or from one project's space to another — the flow in NestFeed is built around the same share mechanism you use for teams:
 
 1. In the new (or receiving) workspace holder's account, open the share link of the group being transferred.
 2. **Copy the collection** into their workspace; now they hold their own copy with every structure included.

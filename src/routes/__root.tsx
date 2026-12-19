@@ -35,15 +35,25 @@ export const Route = createRootRoute({
 				content: "width=device-width, initial-scale=1",
 			},
 			{
-				title: "Groupify – Organize your YouTube channels into groups",
+				title: "NestFeed – Organize your YouTube channels into groups",
 			},
 			{
 				name: "description",
 				content:
-					"Groupify helps you organize YouTube channels into groups, curate watchlists and share them with friends. Built for creators, anime fans and anyone taming their subscriptions.",
+					"NestFeed helps you organize YouTube channels into groups, curate watchlists and share them with friends. Built for creators, anime fans and anyone taming their subscriptions.",
 			},
 			{ property: "og:type", content: "website" },
-			{ property: "og:site_name", content: "Groupify" },
+			{ property: "og:site_name", content: "NestFeed" },
+			{
+				name: "theme-color",
+				content: "#fbfbfa",
+				media: "(prefers-color-scheme: light)",
+			},
+			{
+				name: "theme-color",
+				content: "#121211",
+				media: "(prefers-color-scheme: dark)",
+			},
 			// AdSense account-level ownership verification, independent of the
 			// consent-gated adsbygoogle.js bootstrap (which never loads during a
 			// cold review crawl).
@@ -52,7 +62,11 @@ export const Route = createRootRoute({
 				content: "ca-pub-4077364511521347",
 			},
 		],
-		links: [{ rel: "stylesheet", href: appCss }],
+		links: [
+			{ rel: "stylesheet", href: appCss },
+			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+			{ rel: "alternate icon", href: "/favicon.ico" },
+		],
 	}),
 	search: {
 		middlewares: [retainSearchParams(["rootValue"])],
@@ -68,7 +82,7 @@ function RootComponent() {
 					<Outlet />
 					<AnalyticsListener />
 					{import.meta.env.DEV ? (
-						<ReactQueryDevtools initialIsOpen={true} />
+						<ReactQueryDevtools initialIsOpen={false} />
 					) : null}
 					<Toaster richColors />
 				</RootDocument>

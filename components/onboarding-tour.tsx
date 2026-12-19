@@ -135,7 +135,7 @@ export function OnboardingTour() {
 			{/* Overlay - always shown so the modal is modal */}
 			<div
 				ref={overlayRef}
-				className="fixed inset-0 z-[9998] bg-black/50 backdrop-blur-[2px] transition-opacity duration-300"
+				className="fixed inset-0 z-[9998] bg-foreground/40 transition-opacity duration-300 dark:bg-black/60"
 				style={
 					hasSpotlight && spotlightRect
 						? {
@@ -158,14 +158,12 @@ export function OnboardingTour() {
 				{/* Spotlight border effect - only when target is found */}
 				{hasSpotlight && spotlightRect && (
 					<div
-						className="absolute border-2 border-primary/30 rounded-xl pointer-events-none"
+						className="pointer-events-none absolute rounded-xl border-2 border-primary"
 						style={{
 							left: spotlightRect.left - spotPadding - 2,
 							top: spotlightRect.top - spotPadding - 2,
 							width: spotlightRect.width + spotPadding * 2 + 4,
 							height: spotlightRect.height + spotPadding * 2 + 4,
-							boxShadow:
-								"0 0 20px rgba(239, 68, 68, 0.2), inset 0 0 20px rgba(239, 68, 68, 0.1)",
 						}}
 					/>
 				)}
@@ -174,41 +172,49 @@ export function OnboardingTour() {
 			{/* Modal */}
 			<div className="fixed inset-0 z-[9999] flex items-start justify-center pointer-events-none p-4">
 				<div className="pointer-events-auto w-full max-w-lg mt-8">
-					<div className="relative overflow-hidden rounded-2xl border border-border/50 bg-background shadow-2xl shadow-black/20">
+					<div role="dialog"
+						aria-modal="true"
+						aria-labelledby="onboarding-tour-title"
+						className="relative overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl">
 						{/* Progress bar */}
-						<div className="px-6 pt-3">
-							<div className="h-1 w-full overflow-hidden rounded bg-muted/30">
+						<div>
+							<div className="h-0.5 w-full overflow-hidden bg-muted">
 								<div
-									className="h-full bg-gradient-to-r from-primary to-secondary transition-all duration-300"
+									className="h-full bg-primary transition-[width] duration-300 motion-reduce:transition-none"
 									style={{ width: `${progress}%` }}
 								/>
 							</div>
 						</div>
 
-						<div className="p-6">
+						<div className="p-5 sm:p-6">
 							{/* Close button */}
 							<button
+								type="button"
 								onClick={handleClose}
-								className="absolute top-4 right-4 rounded-full p-1.5 text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
+								aria-label={t("onboarding.skip")}
+								className="absolute top-3 right-3 grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 							>
-								<X className="h-4 w-4" />
+								<X className="size-4" />
 							</button>
 
 							{/* Step icon */}
 							<div className="mb-4">
-								<div className="inline-flex items-center justify-center w-12 h-12 rounded-xl bg-gradient-to-br from-primary/10 to-secondary/10 border border-primary/20">
-									<StepIcon className="h-6 w-6 text-primary" />
+								<div className="grid size-9 place-items-center rounded-md border bg-background">
+									<StepIcon className="size-4 text-muted-foreground" />
 								</div>
 							</div>
 
 							{/* Title */}
-							<h3 className="text-lg font-semibold mb-2 text-foreground">
+							<h3
+								id="onboarding-tour-title"
+								className="mb-1.5 pr-8 text-base font-semibold tracking-tight text-foreground"
+							>
 								{currentStep.title}
 							</h3>
 
 							{/* Description */}
 							<div
-								className="text-sm text-muted-foreground leading-relaxed mb-6"
+								className="mb-6 text-sm leading-relaxed text-muted-foreground [&_a]:text-primary [&_a]:underline-offset-4 hover:[&_a]:underline [&_strong]:font-medium [&_strong]:text-foreground"
 								dangerouslySetInnerHTML={{
 									__html: currentStep.description,
 								}}
@@ -224,7 +230,7 @@ export function OnboardingTour() {
 											onClick={onPrevious}
 											className="text-muted-foreground hover:text-foreground"
 										>
-											<ChevronLeft className="h-4 w-4 mr-1" />
+											<ChevronLeft />
 											{t("onboarding.back")}
 										</Button>
 									)}
@@ -243,21 +249,20 @@ export function OnboardingTour() {
 									<Button
 										size="sm"
 										onClick={handleNext}
-										className="bg-primary hover:bg-primary/90 text-white shadow-lg shadow-primary"
 									>
 										{currentStep.action?.label ||
 											(currentStep.id === "done"
 												? t("onboarding.finish")
 												: t("onboarding.next"))}
-										<ChevronRight className="h-4 w-4 ml-1" />
+										<ChevronRight />
 									</Button>
 								</div>
 							</div>
 						</div>
 
 						{/* Step counter */}
-						<div className="px-6 py-3 border-t bg-muted/20 flex items-center justify-between">
-							<span className="text-xs text-muted-foreground">
+						<div className="flex items-center justify-between border-t bg-muted/40 px-5 py-2.5 sm:px-6">
+							<span className="tabular text-xs text-muted-foreground">
 								{t("onboarding.step", {
 									current: String(currentStepIndex + 1),
 									total: String(totalSteps),
@@ -268,10 +273,12 @@ export function OnboardingTour() {
 									(_, i) => (
 										<div
 											key={i}
-											className={`h-1.5 rounded-full transition-all duration-300 ${
-												i <= currentStepIndex
-													? "w-4 bg-gradient-to-r from-primary to-secondary"
-													: "w-1.5 bg-muted-foreground/20"
+											className={`h-1.5 rounded-full transition-[width,background-color] duration-300 motion-reduce:transition-none ${
+												i === currentStepIndex
+													? "w-4 bg-primary"
+													: i < currentStepIndex
+														? "w-1.5 bg-primary/50"
+														: "w-1.5 bg-muted-foreground/25"
 											}`}
 										/>
 									),

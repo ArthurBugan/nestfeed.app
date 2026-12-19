@@ -23,6 +23,8 @@
 		"@dnd-kit/react": "^0.5.1",
 		"@dnd-kit/sortable": "^10.0.0",
 		"@dnd-kit/utilities": "^3.2.2",
+		"@fontsource-variable/geist": "^5.3.1",
+		"@fontsource-variable/geist-mono": "^5.3.1",
 		"@hookform/resolvers": "^5.9.2",
 		"@hyperdx/browser": "^0.26.0",
 		"@iconify-icon/react": "^3.0.4",

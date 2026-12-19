@@ -20,11 +20,12 @@ function isLocalHost(): boolean {
 	return LOCAL_HOSTS.has(host) || host.endsWith(".local");
 }
 
-function injectScript(src: string, crossOrigin = false) {
+function injectScript(src: string, crossOrigin = false, onError?: () => void) {
 	const script = document.createElement("script");
 	script.src = src;
 	script.async = true;
 	if (crossOrigin) script.crossOrigin = "anonymous";
+	if (onError) script.addEventListener("error", onError, { once: true });
 	document.head.appendChild(script);
 }
 
@@ -90,9 +91,14 @@ export function initAnalytics(): void {
 		window.adsbygoogle = window.adsbygoogle ?? [];
 		window.adsbygoogle.requestNonPersonalizedAds = 1;
 	}
+	// Ad slots are collapsed (see .ad-slot in app.css) unless the bootstrap is
+	// being loaded. The class must be set before the script runs (it measures
+	// slot widths while draining the queue) and is dropped if it is blocked.
+	document.documentElement.classList.add("ads-ready");
 	injectScript(
 		`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE_CLIENT}`,
 		true,
+		() => document.documentElement.classList.remove("ads-ready"),
 	);
 
 	// Clarity (dynamic import keeps it off the critical path)

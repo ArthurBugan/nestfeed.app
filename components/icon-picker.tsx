@@ -3,6 +3,7 @@
 import { Icon } from "@iconify-icon/react";
 import { Check, Search, X } from "lucide-react";
 import * as React from "react";
+import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import {
 	Dialog,
@@ -112,7 +113,7 @@ export function IconPicker({ value, onChange, children }: IconPickerProps) {
 
 			const resp = await (
 				await fetch(
-					`https://api.iconify.design/search?query=${value}&limit=200`,
+					`https://api.iconify.design/search?query=${encodeURIComponent(value)}&limit=200`,
 				)
 			).json();
 
@@ -157,6 +158,7 @@ export function IconPickerTrigger({
 	children,
 }: IconPickerTriggerProps) {
 	const { open, handleOpenChange, value } = useIconPicker();
+	const { t } = useLanguage();
 
 	if (asChild && children) {
 		return <DialogTrigger asChild>{children}</DialogTrigger>;
@@ -166,15 +168,20 @@ export function IconPickerTrigger({
 		<DialogTrigger asChild>
 			<Button
 				variant="outline"
-				className="w-full justify-between h-10"
+				className="w-full justify-between font-normal"
 				type="button"
 				onClick={() => handleOpenChange(!open)}
 			>
-				<div className="flex items-center gap-6">
-					<Icon height={20} width={20} icon={value} className="h-4 w-4" />
-					{!value && <span>Select icon</span>}
-				</div>
-				<Search className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+				<span className="flex items-center gap-2">
+					{value ? (
+						<Icon height={18} width={18} icon={value} />
+					) : (
+						<span className="text-muted-foreground">
+							{t("lib2.icon.select")}
+						</span>
+					)}
+				</span>
+				<Search className="size-4 shrink-0 text-muted-foreground" />
 			</Button>
 		</DialogTrigger>
 	);
@@ -191,31 +198,35 @@ export function IconPickerContent() {
 		handleIconSelect,
 		value,
 	} = useIconPicker();
+	const { t } = useLanguage();
 
 	return (
-		<DialogContent className="max-w-4xl max-h-[80vh]">
+		<DialogContent className="max-w-3xl">
 			<DialogHeader>
-				<DialogTitle>Choose an Icon</DialogTitle>
+				<DialogTitle>{t("lib2.icon.title")}</DialogTitle>
 			</DialogHeader>
 
-			<div className="space-y-4">
+			<div className="min-w-0 space-y-3">
 				{/* Search Input */}
 				<div className="relative">
-					<Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+					<Search className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
 					<Input
-						placeholder="Search icons..."
+						placeholder={t("lib2.icon.search")}
+						aria-label={t("lib2.icon.search")}
 						value={searchTerm}
 						onChange={(e) => handleFilter(e.target.value)}
-						className="pl-10"
+						className="pl-8 pr-9"
 					/>
 					{searchTerm && (
 						<Button
 							variant="ghost"
-							size="sm"
-							className="absolute right-1 top-1/2 -translate-y-1/2 h-8 w-8 p-0"
+							size="icon-sm"
+							className="absolute right-0.5 top-1/2 size-7 -translate-y-1/2"
 							onClick={() => handleFilter("")}
+							aria-label={t("lib2.search.clear")}
+							type="button"
 						>
-							<X className="h-4 w-4" />
+							<X className="size-4" />
 						</Button>
 					)}
 				</div>
@@ -230,14 +241,18 @@ export function IconPickerContent() {
 function IconPickerSearchResults() {
 	const { searchTerm, filteredIcons, handleIconSelect, value } =
 		useIconPicker();
+	const { t } = useLanguage();
 
 	return (
-		<div className="space-y-4">
-			<div className="text-sm text-muted-foreground">
-				Found {filteredIcons.length} icons matching "{searchTerm}"
+		<div className="space-y-2">
+			<div className="text-xs text-muted-foreground tabular">
+				{t("lib2.icon.found", {
+					count: String(filteredIcons.length),
+					query: searchTerm,
+				})}
 			</div>
-			<ScrollArea className="h-[400px]">
-				<div className="grid grid-cols-8 gap-2 p-2">
+			<ScrollArea className="h-[min(400px,50dvh)] rounded-lg border">
+				<div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1 p-2">
 					{filteredIcons.map((iconName) => (
 						<IconButton
 							key={iconName}
@@ -258,28 +273,29 @@ function IconPickerCategoryTabs() {
 
 	return (
 		<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-			<ScrollArea className="w-full">
-				<TabsList className="grid w-full h-full grid-cols-9">
+			<div className="-mx-1 overflow-x-auto px-1 pb-1">
+				<TabsList className="h-8 w-max">
 					{categories.map((category) => (
 						<TabsTrigger
 							key={category.key}
 							value={category.key}
-							className="text-xs px-2"
+							className="px-2.5 text-xs"
 						>
 							{category.name.split(" ")[0]}
 						</TabsTrigger>
 					))}
 				</TabsList>
-			</ScrollArea>
+			</div>
 
 			{categories.map((category) => (
-				<TabsContent key={category.key} value={category.key} className="mt-4">
-					<ScrollArea className="h-[400px]">
-						<div className="space-y-4 p-2">
-							<h3 className="text-sm font-medium text-muted-foreground">
-								{category.name} ({category.icons.length} icons)
+				<TabsContent key={category.key} value={category.key} className="mt-2">
+					<ScrollArea className="h-[min(400px,50dvh)] rounded-lg border">
+						<div className="space-y-2 p-2">
+							<h3 className="px-1 text-xs font-medium text-muted-foreground">
+								{category.name}{" "}
+								<span className="tabular">({category.icons.length})</span>
 							</h3>
-							<div className="grid grid-cols-8 gap-2">
+							<div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1">
 								{category.icons.map((iconName) => (
 									<IconButton
 										key={iconName}
@@ -308,21 +324,24 @@ function IconButton({ iconName, isSelected, onSelect }: IconButtonProps) {
 		<Button
 			variant="ghost"
 			className={cn(
-				"relative h-14 w-14 p-0 hover:bg-accent flex flex-col items-center justify-center",
+				"relative h-12 w-full p-0",
 				isSelected && "bg-accent ring-2 ring-primary",
 			)}
 			onClick={() => onSelect(iconName)}
 			type="button"
 			title={iconName}
+			aria-label={iconName}
+			aria-pressed={isSelected}
 		>
 			<Icon
-				height={28}
-				width={28}
+				height={26}
+				width={26}
 				icon={iconName.includes(":") ? iconName : `twemoji:${iconName}`}
-				className="h-8 w-8"
 			/>
 			{isSelected && (
-				<Check className="absolute -right-1 -top-1 h-3 w-3 text-primary bg-background rounded-full" />
+				<span className="absolute right-0.5 top-0.5 grid size-3.5 place-items-center rounded-full bg-primary text-primary-foreground">
+					<Check className="size-2.5" strokeWidth={3} />
+				</span>
 			)}
 		</Button>
 	);

@@ -1,21 +1,21 @@
 ---
 id: guide-creator-workflow
 slug: content-creator-curating-workflow-with-groupify
-title: "A Content Creator's Curating Workflow With Groupify"
+title: "A Content Creator's Curating Workflow With NestFeed"
 description: "How creators who publish regularly can use channel groups as an inbox: research capture, competitions watch, collab scouting, and keeping the niche under observation without losing entire afternoons."
 date: "2026-10-23"
 readTime: "7 minutes"
 category: "Product"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-extension.svg"
 featured: false
 ---
 
-# A Content Creator's Curating Workflow With Groupify
+# A Content Creator's Curating Workflow With NestFeed
 
 If you publish on YouTube, your subscriptions page is not just entertainment — it's your *competitive and creative field*. It is where trends in your niche surface first, where collaboration candidates appear, and where "what everybody has already covered" becomes visible. Most creators leave that field unorganized and pay for it weekly: the same research questions get re-answered by opening 15 tabs, successful series formats are half-remembered, and collab candidates live in scattered notes.
 
-This is a workflow piece aimed at creators. The point is a practical, recurring system — not a tool tour. That said, it describes how Groupify is used by creators who adopt it — so we use that vocabulary.
+This is a workflow piece aimed at creators. The point is a practical, recurring system — not a tool tour. That said, it describes how NestFeed is used by creators who adopt it — so we use that vocabulary.
 
 ## The four groups creators settle on
 
@@ -52,10 +52,10 @@ The obvious integration: when you are browsing YouTube and a channel catches you
 
 ## If you've got a public/community dimension
 
-Some creators do not only *watch* their niche — they **publish** a curated channel list to their community ("channels I recommend for learning this craft"). That is a natural fit for Groupify's share links: curate it with a group, publish a link, your community sees the live list. This grows your position as the curator — the more members trust that list, the better it works (and the conversations it starts are good for you too).
+Some creators do not only *watch* their niche — they **publish** a curated channel list to their community ("channels I recommend for learning this craft"). That is a natural fit for NestFeed's share links: curate it with a group, publish a link, your community sees the live list. This grows your position as the curator — the more members trust that list, the better it works (and the conversations it starts are good for you too).
 
 ## An honest non-promise
 
-We are not going to claim Groupify will make you a better researcher-counting-tools creator by itself. The system above is a *habits* claim: capture fast, review weekly, keep plans structured. Tools reduce friction — the weekly 20 minutes is yours to own. That said, you are the exact type of user the product is designed for, and if the shape of your workflow is correct, the tooling gets out of the way.
+We are not going to claim NestFeed will make you a better researcher-counting-tools creator by itself. The system above is a *habits* claim: capture fast, review weekly, keep plans structured. Tools reduce friction — the weekly 20 minutes is yours to own. That said, you are the exact type of user the product is designed for, and if the shape of your workflow is correct, the tooling gets out of the way.
 
-If you haven't yet, do the quick setup from "Getting Started With Groupify" — four groups, 10 channels — and let the weekly review do the rest.
+If you haven't yet, do the quick setup from "Getting Started With NestFeed" — four groups, 10 channels — and let the weekly review do the rest.

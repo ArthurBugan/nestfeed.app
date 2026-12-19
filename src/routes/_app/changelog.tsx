@@ -1,16 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { CompactHeader } from "@/components/compact-header";
-import { SiteFooter } from "@/components/site-footer";
+import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/changelog")({
 	component: ChangelogPage,
 	head: () => ({
 		meta: [
-			{ title: "Changelog – Groupify" },
+			{ title: "Changelog – NestFeed" },
 			{
 				name: "description",
 				content:
-					"What's new in Groupify: a running log of shipped features — groups, share links, groupshelf, video sync, i18n and more.",
+					"What's new in NestFeed: a running log of shipped features — groups, share links, groupshelf, video sync, i18n and more.",
 			},
 		],
 		links: [{ rel: "canonical", href: "https://groupify.dev/changelog" }],
@@ -94,50 +93,58 @@ const RELEASES: Array<{ date: string; title: string; items: string[] }> = [
 
 function ChangelogPage() {
 	return (
-		<div className="min-h-screen bg-background">
-			<CompactHeader />
+		<MarketingLayout>
+			<PageHero
+				eyebrow="Changelog"
+				title="What's new"
+				lead="Everything we ship, in one place. NestFeed is under active development — here is what changed and when."
+			/>
 
-			<section className="relative overflow-hidden py-16 md:py-24">
-				<div className="container mx-auto px-4 relative text-center">
-					<h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-4 bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-						Changelog
-					</h1>
-					<p className="text-lg text-muted-foreground max-w-xl mx-auto">
-						Everything we ship, in one place. Groupify is under active
-						development — here is what changed and when.
-					</p>
-				</div>
-			</section>
-
-			<main className="container mx-auto px-4 pb-16 max-w-3xl">
-				<div className="space-y-10">
-					{RELEASES.map((release) => (
-						<section key={release.date} aria-label={release.title}>
-							<div className="flex items-baseline gap-3 mb-3">
-								<span className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
-									{release.date}
-								</span>
-								<h2 className="text-xl font-semibold">{release.title}</h2>
-							</div>
-							<ul className="space-y-2 rounded-xl border bg-card/50 p-5">
-								{release.items.map((item) => (
-									<li
-										key={item}
-										className="text-sm text-muted-foreground leading-relaxed flex gap-2"
-									>
-										<span className="text-primary" aria-hidden="true">
-											•
-										</span>
-										{item}
-									</li>
-								))}
-							</ul>
-						</section>
+			<div className="container mx-auto px-4 py-16 sm:py-20">
+				<ol className="max-w-3xl">
+					{RELEASES.map((release, i) => (
+						<li
+							key={release.date}
+							className="relative grid gap-2 pb-12 pl-6 last:pb-0 sm:grid-cols-[9rem_minmax(0,1fr)] sm:gap-8 sm:pl-0"
+						>
+							{/* rail + node */}
+							<span
+								aria-hidden="true"
+								className="absolute top-2 bottom-0 left-[3px] w-px bg-border sm:left-[calc(9rem+1rem-0.5px)] [li:last-child>&]:hidden"
+							/>
+							<span
+								aria-hidden="true"
+								className={
+									"absolute top-1.5 left-0 size-[7px] rounded-full ring-4 ring-background sm:left-[calc(9rem+1rem-3.5px)] " +
+									(i === 0 ? "bg-primary" : "bg-muted-foreground/50")
+								}
+							/>
+							<time className="font-mono text-xs uppercase tracking-wider text-muted-foreground sm:pt-0.5 sm:text-right sm:pr-4">
+								{release.date}
+							</time>
+							<section aria-label={release.title} className="sm:pl-4">
+								<h2 className="text-base font-semibold tracking-tight">
+									{release.title}
+								</h2>
+								<ul className="mt-3 space-y-1.5">
+									{release.items.map((item) => (
+										<li
+											key={item}
+											className="flex gap-2.5 text-sm leading-relaxed text-muted-foreground"
+										>
+											<span
+												aria-hidden="true"
+												className="mt-[9px] h-px w-2 shrink-0 bg-muted-foreground/50"
+											/>
+											{item}
+										</li>
+									))}
+								</ul>
+							</section>
+						</li>
 					))}
-				</div>
-			</main>
-
-			<SiteFooter />
-		</div>
+				</ol>
+			</div>
+		</MarketingLayout>
 	);
 }

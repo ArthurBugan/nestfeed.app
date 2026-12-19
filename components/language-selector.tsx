@@ -1,6 +1,6 @@
 "use client";
 
-import { Globe } from "lucide-react";
+import { Check, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
@@ -11,9 +11,9 @@ import {
 import { useLanguage } from "./language-provider";
 
 const languages = [
-	{ code: "en", name: "English", flag: "🇺🇸" },
-	{ code: "pt", name: "Português", flag: "🇧🇷" },
-	{ code: "es", name: "Español", flag: "🇪🇸" },
+	{ code: "en", name: "English" },
+	{ code: "pt", name: "Português" },
+	{ code: "es", name: "Español" },
 ] as const;
 
 export function LanguageSelector() {
@@ -24,10 +24,14 @@ export function LanguageSelector() {
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger asChild>
-				<Button variant="ghost" size="sm" className="gap-2">
-					<Globe className="h-4 w-4" />
-					<span className="hidden sm:inline">{currentLanguage?.flag}</span>
-					<span className="hidden md:inline">{currentLanguage?.name}</span>
+				<Button
+					variant="ghost"
+					size="sm"
+					className="gap-1.5 text-muted-foreground hover:text-foreground"
+					aria-label={`Language: ${currentLanguage?.name ?? language}`}
+				>
+					<Globe />
+					<span className="text-xs font-medium uppercase">{language}</span>
 				</Button>
 			</DropdownMenuTrigger>
 			<DropdownMenuContent align="end">
@@ -35,10 +39,10 @@ export function LanguageSelector() {
 					<DropdownMenuItem
 						key={lang.code}
 						onClick={() => setLanguage(lang.code as "en" | "pt" | "es")}
-						className="gap-2"
+						className="justify-between gap-6"
 					>
-						<span>{lang.flag}</span>
 						<span>{lang.name}</span>
+						{lang.code === language && <Check className="size-3.5 text-primary" />}
 					</DropdownMenuItem>
 				))}
 			</DropdownMenuContent>

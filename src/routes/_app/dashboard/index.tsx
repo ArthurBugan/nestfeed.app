@@ -5,26 +5,26 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import {
 	ArrowRight,
+	Check,
+	ChevronRight,
+	CreditCard,
+	Library,
 	Plus,
+	Puzzle,
 	Share2,
-	Sparkles,
-	TrendingUp,
-	Users,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { useLanguage } from "@/components/language-provider";
+import { YoutubeIcon } from "@/components/brand-icons";
+import { DashboardHeader } from "@/components/dashboard-header";
 import { DashboardStats } from "@/components/dashboard-stats";
 import { GroupList } from "@/components/group-list";
-import { RecentActivity } from "@/components/recent-activity";
-import { SharedGroupsOverview } from "@/components/shared-groups-overview";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
+import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UpgradePlanModal } from "@/components/upgrade-plan-modal";
-import { useUser } from "@/hooks/useQuery/useUser";
 import { useDashboardTotal } from "@/hooks/useQuery/useDashboard";
+import { useUser } from "@/hooks/useQuery/useUser";
+import { cn } from "@/lib/utils";
 
 const dashboardParams = z.object({
 	origin: fallback(z.string(), "").default(""),
@@ -35,130 +35,185 @@ export const Route = createFileRoute("/_app/dashboard/")({
 	validateSearch: zodValidator(dashboardParams),
 });
 
-function WelcomeSection({
-	user,
-	onNewGroup,
-}: {
-	user: any;
-	onNewGroup: () => void;
-}) {
+const EXTENSION_URL =
+	"https://chromewebstore.google.com/detail/groupify-youtube-organize/dmdgaegnpjnnkcbdngfgkhlehlccbija";
+
+function useGreeting() {
 	const { t } = useLanguage();
-	const currentHour = new Date().getHours();
-	const greeting =
-		currentHour < 12
-			? t("dashboard.greeting.morning")
-			: currentHour < 18
-				? t("dashboard.greeting.afternoon")
-				: t("dashboard.greeting.evening");
+	const [greeting, setGreeting] = useState<string | null>(null);
+	// Computed after mount: the server's clock/timezone differs from the user's.
+	useEffect(() => {
+		const hour = new Date().getHours();
+		setGreeting(
+			hour < 12
+				? t("dashboard.greeting.morning")
+				: hour < 18
+					? t("dashboard.greeting.afternoon")
+					: t("dashboard.greeting.evening"),
+		);
+	}, [t]);
+	return greeting;
+}
+
+function SetupChecklist({ onCreateGroup }: { onCreateGroup: () => void }) {
+	const { t } = useLanguage();
+	const { data, isLoading } = useDashboardTotal();
+	if (isLoading || !data) return null;
+
+	const steps = [
+		{
+			done: data.youtubeChannels > 0,
+			title: t("dash.setup.connect"),
+			desc: t("dash.setup.connect.desc"),
+			to: "/dashboard/settings/account",
+		},
+		{
+			done: data.groups > 0,
+			title: t("dash.setup.group"),
+			desc: t("dash.setup.group.desc"),
+			onClick: onCreateGroup,
+		},
+		{
+			done: data.channels > 0,
+			title: t("dash.setup.channels"),
+			desc: t("dash.setup.channels.desc"),
+			to: "/dashboard/groups",
+		},
+		{
+			done: data.sharedGroups > 0,
+			title: t("dash.setup.share"),
+			desc: t("dash.setup.share.desc"),
+			to: "/dashboard/groups",
+		},
+	];
+	const doneCount = steps.filter((s) => s.done).length;
+	if (doneCount === steps.length) return null;
 
 	return (
-		<div className="rounded-xl border bg-gradient-to-r from-primary/5 to-secondary/5 p-4 md:p-6" data-tour="welcome-section">
-			<div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-				<div className="flex items-center gap-3">
-					<Avatar className="h-10 w-10 border">
-						<AvatarImage src={undefined} />
-						<AvatarFallback className="bg-gradient-to-br from-primary to-secondary text-white text-sm font-semibold">
-							{user?.username?.charAt(0).toUpperCase() ||
-								user?.email?.charAt(0).toUpperCase() ||
-								"U"}
-						</AvatarFallback>
-					</Avatar>
-					<div>
-						<h1 className="text-lg md:text-xl font-semibold">
-							{greeting},{" "}
-							{user?.username || user?.email?.split("@")[0] || "User"}!
-						</h1>
-						<p className="text-sm text-muted-foreground hidden md:block">
-							{t("dashboard.greeting.subtitle")}
-						</p>
-					</div>
-				</div>
-				<div className="flex gap-2">
-					<Button size="sm" onClick={onNewGroup} data-tour="new-group-btn">
-						<Plus className="h-3.5 w-3.5 mr-1.5" /> {t("groups.new")}
-					</Button>
-					<Button size="sm" asChild>
-						<Link to="/dashboard/share-links">
-							<Share2 className="h-3.5 w-3.5 mr-1.5" /> {t("dashboard.share.links")}
-						</Link>
-					</Button>
+		<section className="rounded-xl border bg-card shadow-xs">
+			<header className="flex items-center justify-between gap-3 border-b px-4 py-3">
+				<h2 className="text-sm font-semibold">{t("dash.setup.title")}</h2>
+				<span className="text-xs text-muted-foreground tabular">
+					{t("dash.setup.progress", {
+						done: String(doneCount),
+						total: String(steps.length),
+					})}
+				</span>
+			</header>
+			<div className="px-4 pt-3">
+				<div className="h-1 overflow-hidden rounded-full bg-muted">
+					<div
+						className="h-full rounded-full bg-primary transition-[width] duration-500"
+						style={{ width: `${(doneCount / steps.length) * 100}%` }}
+					/>
 				</div>
 			</div>
-		</div>
+			<ol className="p-2">
+				{steps.map((s) => {
+					const content = (
+						<>
+							<span
+								className={cn(
+									"mt-0.5 grid size-5 shrink-0 place-items-center rounded-full border",
+									s.done
+										? "border-primary bg-primary text-primary-foreground"
+										: "border-input bg-background",
+								)}
+							>
+								{s.done && <Check className="size-3" strokeWidth={3} />}
+							</span>
+							<span className="min-w-0 flex-1">
+								<span
+									className={cn(
+										"block text-sm",
+										s.done ? "text-muted-foreground line-through" : "font-medium",
+									)}
+								>
+									{s.title}
+								</span>
+								{!s.done && (
+									<span className="block text-xs text-muted-foreground">{s.desc}</span>
+								)}
+							</span>
+							{!s.done && (
+								<ChevronRight className="mt-0.5 size-4 text-muted-foreground/60" />
+							)}
+						</>
+					);
+					const cls =
+						"flex w-full items-start gap-3 rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-accent/50";
+					return (
+						<li key={s.title}>
+							{s.done ? (
+								<div className="flex items-start gap-3 px-2 py-2.5">{content}</div>
+							) : s.onClick ? (
+								<button type="button" onClick={s.onClick} className={cls}>
+									{content}
+								</button>
+							) : (
+								<Link to={s.to} className={cls}>
+									{content}
+								</Link>
+							)}
+						</li>
+					);
+				})}
+			</ol>
+		</section>
 	);
 }
 
-function QuickActions() {
+function Shortcuts() {
 	const { t } = useLanguage();
-	const navigate = useNavigate();
-
-	const actions = [
-		{
-			title: t("dashboard.create.group"),
-			desc: t("dashboard.create.group.desc"),
-			icon: Plus,
-			href: "/dashboard/groups/new",
-		},
-		{
-			title: t("dashboard.view.channels"),
-			desc: t("dashboard.view.channels.desc"),
-			icon: Users,
-			href: "/dashboard/channels",
-		},
-		{
-			title: t("dashboard.share.links"),
-			desc: t("dashboard.share.links.desc"),
-			icon: Share2,
-			href: "/dashboard/share-links",
-		},
-		{
-			title: t("dashboard.upgrade.plan"),
-			desc: t("dashboard.upgrade.plan.desc"),
-			icon: Sparkles,
-			href: "/dashboard/settings/billing",
-		},
+	const items = [
+		{ icon: YoutubeIcon, label: t("dash.shortcut.channels"), to: "/dashboard/channels" },
+		{ icon: Library, label: t("dash.shortcut.shelf"), to: "/dashboard/groupshelf" },
+		{ icon: Share2, label: t("dashboard.share.links"), to: "/dashboard/share-links" },
+		{ icon: CreditCard, label: t("dash.shortcut.billing"), to: "/dashboard/settings/billing" },
 	];
-
 	return (
-		<div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-			{actions.map((a) => (
-				<button
-					key={a.title}
-					onClick={() => navigate({ to: a.href })}
-					className="group rounded-xl border bg-card p-3 hover:border-primary/30 transition-colors text-left"
-				>
-					<div className="flex items-center gap-2 mb-2">
-						<div className="w-8 h-8 rounded-lg bg-primary flex items-center justify-center group-hover:scale-105 transition-transform">
-							<a.icon className="h-4 w-4 text-white" />
-						</div>
-					</div>
-					<h3 className="font-medium text-sm">{a.title}</h3>
-					<p className="text-xs text-muted-foreground mt-0.5">{a.desc}</p>
-				</button>
-			))}
-		</div>
+		<section className="rounded-xl border bg-card shadow-xs">
+			<h2 className="border-b px-4 py-3 text-sm font-semibold">{t("dash.shortcuts")}</h2>
+			<ul className="p-2">
+				{items.map((i) => (
+					<li key={i.to}>
+						<Link
+							to={i.to}
+							className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+						>
+							<i.icon className="size-4" />
+							{i.label}
+						</Link>
+					</li>
+				))}
+				<li>
+					<a
+						href={EXTENSION_URL}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="flex items-center gap-3 rounded-lg px-2 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent/50 hover:text-foreground"
+					>
+						<Puzzle className="size-4" />
+						{t("dash.shortcut.extension")}
+					</a>
+				</li>
+			</ul>
+		</section>
 	);
 }
 
 function DashboardPage() {
 	const { t } = useLanguage();
+	const navigate = useNavigate();
 	const { origin } = Route.useSearch();
 	const { data: user } = useUser();
-	const { data: dashboardData } = useDashboardTotal();
-	const [upgradeModalType, setUpgradeModalType] = useState<
-		"channel" | "group" | null
-	>(null);
-	const [showYouTubeModal, setShowYouTubeModal] = useState(false);
-	const [hasSeenYouTubeModal, setHasSeenYouTubeModal] = useState(false);
-
-	const youtubeChannels = dashboardData?.youtubeChannels ?? 0;
+	const greeting = useGreeting();
+	const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
 	useEffect(() => {
 		if (user) {
 			localStorage.setItem("user", JSON.stringify(user));
-			void import("@/lib/openobserve").then((m) =>
-				m.setOpenObserveUser(),
-			);
+			void import("@/lib/openobserve").then((m) => m.setOpenObserveUser());
 		}
 	}, [user]);
 
@@ -177,99 +232,72 @@ function DashboardPage() {
 		}
 	}, [origin]);
 
-	useEffect(() => {
-		if (!hasSeenYouTubeModal && youtubeChannels === 0 && user) {
-			setShowYouTubeModal(true);
-			setHasSeenYouTubeModal(true);
+	const handleNewGroup = () => {
+		if (user?.canAddGroup === false) {
+			setUpgradeModalOpen(true);
+		} else {
+			navigate({ to: "/dashboard/groups/new", search: { parentId: undefined } });
 		}
-	}, [youtubeChannels, user, hasSeenYouTubeModal]);
+	};
+
+	const name = user?.username || user?.email?.split("@")[0];
 
 	return (
-		<div className="space-y-6">
-			{upgradeModalType && (
-				<UpgradePlanModal
-					open={true}
-					onOpenChange={(open) => !open && setUpgradeModalType(null)}
-					type={upgradeModalType}
-				/>
-			)}
+		<div className="space-y-8">
+			<UpgradePlanModal
+				open={upgradeModalOpen}
+				onOpenChange={setUpgradeModalOpen}
+				type="group"
+			/>
 
-			{user && (
-				<WelcomeSection
-					user={user}
-					onNewGroup={() =>
-						user?.canAddGroup === false ? setUpgradeModalType("group") : null
+			<div data-tour="welcome-section">
+				<DashboardHeader
+					title={
+						<span className="block min-h-8">
+							{greeting ? `${greeting}${name ? `, ${name}` : ""}` : "\u00a0"}
+						</span>
+					}
+					description={t("dashboard.greeting.subtitle")}
+					actions={
+						<>
+							<Button variant="outline" size="sm" asChild>
+								<Link to="/dashboard/share-links">
+									<Share2 /> {t("dashboard.share.links")}
+								</Link>
+							</Button>
+							<Button size="sm" onClick={handleNewGroup} data-tour="new-group-btn">
+								<Plus /> {t("groups.new")}
+							</Button>
+						</>
 					}
 				/>
-			)}
+			</div>
 
-			<section className="space-y-2">
-				<h2 className="text-sm font-semibold">{t("dashboard.quickactions")}</h2>
-				<QuickActions />
-			</section>
+			<DashboardStats />
 
-			<section className="space-y-2">
-				<div className="flex items-center gap-2 text-sm font-semibold">
-					<TrendingUp className="h-4 w-4 text-primary" /> {t("dashboard.overview")}
-				</div>
-				<DashboardStats />
-			</section>
-
-			<Tabs defaultValue="groups" className="space-y-4">
-				<div className="flex items-center justify-between mb-2">
-					<div className="flex items-center gap-2 text-sm font-semibold">
-						<Users className="h-4 w-4 text-primary" /> {t("dashboard.yourgroups")}
-					</div>
-					<TabsList className="grid grid-cols-2 w-auto bg-muted/30">
-						<TabsTrigger
-							value="groups"
-							className=""
+			<div className="grid gap-6 lg:grid-cols-3">
+				<section className="overflow-hidden rounded-xl border bg-card shadow-xs lg:col-span-2">
+					<header className="flex items-center justify-between border-b px-4 py-3">
+						<h2 className="text-sm font-semibold">{t("dash.recent.title")}</h2>
+						<Button
+							size="sm"
+							variant="ghost"
+							className="h-7 text-muted-foreground"
+							asChild
 						>
-							{t("dashboard.tab.groups")}
-						</TabsTrigger>
-						<TabsTrigger
-							value="shared"
-							className=""
-						>
-							{t("dashboard.tab.shared")}
-						</TabsTrigger>
-					</TabsList>
+							<Link to="/dashboard/groups">
+								{t("dash.recent.viewall")} <ArrowRight />
+							</Link>
+						</Button>
+					</header>
+					<GroupList onCreateGroup={handleNewGroup} />
+				</section>
+
+				<div className="space-y-6">
+					<SetupChecklist onCreateGroup={handleNewGroup} />
+					<Shortcuts />
 				</div>
-
-				<TabsContent value="groups" className="space-y-4 mt-0">
-					<div className="grid lg:grid-cols-3 gap-4">
-						<div className="lg:col-span-2 rounded-xl border bg-card/50 backdrop-blur-sm p-4">
-							<div className="flex items-center justify-between mb-4">
-								<h3 className="font-semibold text-sm">{t("dashboard.recent.title")}</h3>
-								<Button size="sm" variant="ghost" asChild>
-									<Link to="/dashboard/groups">
-										<ArrowRight className="h-3.5 w-3.5 mr-1" /> {t("dashboard.recent.all")}
-									</Link>
-								</Button>
-							</div>
-							<GroupList />
-						</div>
-						<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4">
-							<h3 className="font-semibold text-sm mb-3">{t("dashboard.recent.features")}</h3>
-							<RecentActivity />
-						</div>
-					</div>
-				</TabsContent>
-
-				<TabsContent value="shared" className="mt-0">
-					<div className="rounded-xl border bg-card/50 backdrop-blur-sm p-4">
-						<div className="flex items-center justify-between mb-3">
-							<h3 className="font-semibold text-sm">{t("dashboard.shared.title")}</h3>
-							<Badge variant="secondary" className="gap-1">
-								<Share2 className="h-3 w-3" /> {t("dashboard.shared.access")}
-							</Badge>
-						</div>
-						<p className="text-xs text-muted-foreground mb-4">
-							{t("dashboard.shared.subtitle")}
-						</p>
-					</div>
-				</TabsContent>
-			</Tabs>
+			</div>
 		</div>
 	);
 }

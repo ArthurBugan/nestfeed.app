@@ -43,7 +43,7 @@ type PaginationLinkProps = {
 function PaginationLink({
 	className,
 	isActive,
-	size = "icon",
+	size = "icon-sm",
 	...props
 }: PaginationLinkProps) {
 	return (
@@ -56,6 +56,8 @@ function PaginationLink({
 					variant: isActive ? "outline" : "ghost",
 					size,
 				}),
+				"tabular cursor-pointer",
+				isActive ? "text-foreground" : "text-muted-foreground",
 				className,
 			)}
 			{...props}
@@ -70,8 +72,8 @@ function PaginationPrevious({
 	return (
 		<PaginationLink
 			aria-label="Go to previous page"
-			size="default"
-			className={cn("gap-1 px-2.5 sm:pl-2.5", className)}
+			size="sm"
+			className={cn("gap-1 px-2 sm:pl-2", className)}
 			{...props}
 		>
 			<ChevronLeftIcon />
@@ -87,8 +89,8 @@ function PaginationNext({
 	return (
 		<PaginationLink
 			aria-label="Go to next page"
-			size="default"
-			className={cn("gap-1 px-2.5 sm:pr-2.5", className)}
+			size="sm"
+			className={cn("gap-1 px-2 sm:pr-2", className)}
 			{...props}
 		>
 			<span className="hidden sm:block">Next</span>
@@ -105,7 +107,10 @@ function PaginationEllipsis({
 		<span
 			aria-hidden
 			data-slot="pagination-ellipsis"
-			className={cn("flex size-9 items-center justify-center", className)}
+			className={cn(
+				"flex size-8 items-center justify-center text-muted-foreground",
+				className,
+			)}
 			{...props}
 		>
 			<MoreHorizontalIcon className="size-4" />
