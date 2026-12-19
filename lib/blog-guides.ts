@@ -1,29 +1,19 @@
 // lib/blog-guides.ts
 // Original, hand-written guides served by the blog. These live in
 // content/posts and are compiled by @content-collections/vite at build time.
-//
-// The legacy Directus archive ("channel analytical overview" machine posts)
-// is hidden during the AdSense review period. Re-enable by flipping these two
-// constants (and setting INCLUDE_LEGACY_POSTS=1 for the sitemap generator).
+// Server-side only in practice: routes read it through the server functions
+// in lib/latest-guides.ts and lib/blog-post.ts.
 import { allPosts } from "content-collections";
-import type { BlogPost } from "@/hooks/useQuery/useBlog";
+import type { GuidePost } from "@/lib/blog-format";
 
-export const SHOW_LEGACY_POSTS = false;
-export const INCLUDE_LEGACY_POSTS = false;
-
-export type GuidePost = {
-	id: string;
-	slug: string;
-	title: string;
-	description: string;
-	date_created: string;
-	readTime: string;
-	category: string;
-	author: string;
-	image: string;
-	featured: boolean;
-	content: string;
-};
+export {
+	type BlogListPost,
+	formatPostDate,
+	type GuidePost,
+	INCLUDE_LEGACY_POSTS,
+	postDate,
+	SHOW_LEGACY_POSTS,
+} from "@/lib/blog-format";
 
 type RawPost = {
 	id?: string | number;
@@ -65,22 +55,4 @@ export const localGuides: GuidePost[] = (
 
 export function findLocalGuide(slug: string): GuidePost | undefined {
 	return localGuides.find((post) => post.slug === slug);
-}
-
-// Type guard so legacy + guide posts can share the blog grid.
-export type BlogListPost = BlogPost | GuidePost;
-export const postDate = (post: BlogListPost) => String(post.date_created ?? "");
-
-// Deterministic date formatting: fixed locale + UTC, so server-rendered and
-// client-hydrated markup always match (avoids React hydration mismatch #418).
-export function formatPostDate(date: string): string {
-	if (!date) return "";
-	const parsed = new Date(date);
-	if (Number.isNaN(parsed.getTime())) return "";
-	return parsed.toLocaleDateString("en-US", {
-		timeZone: "UTC",
-		year: "numeric",
-		month: "short",
-		day: "numeric",
-	});
 }

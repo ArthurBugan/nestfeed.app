@@ -5,61 +5,18 @@ import { LinkedinIcon, TwitterIcon } from "@/components/brand-icons";
 import { useLanguage } from "@/components/language-provider";
 import { MarkdownHtml } from "@/components/mardown";
 import { Button } from "@/components/ui/button";
-import {
-	findLocalGuide,
-	formatPostDate,
-	type GuidePost,
-	localGuides,
-	SHOW_LEGACY_POSTS,
-} from "@/lib/blog-guides";
-import { renderMarkdown } from "@/lib/markdown";
+import { type BlogPostPayload, getBlogPost } from "@/lib/blog-post";
 import { findAuthor } from "@/lib/authors";
-import { absoluteUrl, articleJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { absoluteUrl, articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 import { MarketingLayout } from "../-marketing";
-
-// Posts start with "# Title", which the page already renders as its <h1>;
-// drop it so the article has a single h1 and no repeated title.
-function stripLeadingTitle(markdown: string): string {
-	return markdown.replace(/^\s*#\s+[^\n]*\n+/, "");
-}
 
 export const Route = createFileRoute("/_app/blog/$slug")({
 	component: BlogPostComponent,
 	loader: async ({ params }) => {
-		// Originally-curated guides ship with the build and resolve first.
-		const local = findLocalGuide(params.slug);
-		if (local) {
-			return {
-				post: local,
-				// Rendered in the loader so server and client produce identical
-				// markup: no async skeleton, no layout shift on content load.
-				markup: (await renderMarkdown(stripLeadingTitle(local.content))).markup,
-			};
-		}
-
-		// The machine-generated archive is hidden during the AdSense review
-		// period; direct URLs to it answer 404 until it is re-enabled.
-		if (!SHOW_LEGACY_POSTS) throw notFound();
-
-		const VITE_BASE_URL = import.meta.env.VITE_BASE_URL;
-		const response = await fetch(`${VITE_BASE_URL}/api/v3/blog/${params.slug}`);
-		if (!response.ok) throw notFound();
-		const contentType = response.headers.get("content-type") || "";
-		if (!contentType.includes("application/json")) {
-			throw notFound();
-		}
-		const json = await response.json();
-		// Endpoint may return the bare post, `{ data: post }`, or `{ data: { data: post } }`
-		const candidate = json?.data?.data ?? json?.data ?? json;
-		const post =
-			candidate && typeof candidate === "object" && !Array.isArray(candidate)
-				? candidate
-				: null;
-		if (!post?.slug) throw notFound();
-		return {
-			post,
-			markup: (await renderMarkdown(stripLeadingTitle(post.content ?? ""))).markup,
-		};
+		const data = await getBlogPost({ data: params.slug });
+		if (!data) throw notFound();
+		return data;
 	},
 	head: ({ loaderData }) => {
 		const post = loaderData?.post;
@@ -87,10 +44,8 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 
 function BlogPostComponent() {
 	const { t } = useLanguage();
-	const { post, markup } = Route.useLoaderData() as unknown as {
-		post: GuidePost;
-		markup: string;
-	};
+	const { post, markup, date, related } =
+		Route.useLoaderData() as unknown as BlogPostPayload;
 
 	const author = findAuthor(post.author);
 	const jsonLd = articleJsonLd({
@@ -101,18 +56,6 @@ function BlogPostComponent() {
 		datePublished: post.date_created,
 		author: post.author,
 	});
-
-	// Same-category guides rank first, then the most recent others; the current
-	// post itself is never listed.
-	const related = localGuides
-		.filter((g) => g.slug !== post.slug)
-		.sort((a, b) => {
-			const aMatch = a.category === post.category ? 1 : 0;
-			const bMatch = b.category === post.category ? 1 : 0;
-			if (aMatch !== bMatch) return bMatch - aMatch;
-			return b.date_created.localeCompare(a.date_created);
-		})
-		.slice(0, 3);
 
 	const url = absoluteUrl(`/blog/${post.slug}`);
 	const share = {
@@ -130,13 +73,14 @@ function BlogPostComponent() {
 
 	return (
 		<MarketingLayout>
-			<script
-				type="application/ld+json"
-				// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built locally from trusted post metadata
-				// SSR + hydration need identical serialization for script tags;
-				// text-children scripts mismatch and force a full client re-render.
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+			<JsonLd
+				data={breadcrumbJsonLd([
+					{ name: "Home", path: "/" },
+					{ name: "Blog", path: "/blog" },
+					{ name: post.title, path: `/blog/${post.slug}` },
+				])}
 			/>
+			<JsonLd data={jsonLd} />
 
 			<article className="container mx-auto px-4 py-10 sm:py-14">
 				<div className="mx-auto max-w-[68ch]">
@@ -156,9 +100,7 @@ function BlogPostComponent() {
 								</span>
 							)}
 							{post.category && <span aria-hidden="true">·</span>}
-							<time dateTime={String(post.date_created ?? "")}>
-								{formatPostDate(post.date_created)}
-							</time>
+							<time dateTime={String(post.date_created ?? "")}>{date}</time>
 							{post.readTime && (
 								<>
 									<span aria-hidden="true">·</span>

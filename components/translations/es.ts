@@ -1251,4 +1251,8 @@ export const translations = {
 	"author.about": "Sobre el autor",
 	"author.writtenby": "Escrito por",
 	"author.more": "Más sobre NestFeed",
+	"lp.guides.eyebrow": "Guías",
+	"lp.guides.title": "Lo último del blog",
+	"lp.guides.subtitle": "Guías prácticas para organizar, curar y compartir canales de YouTube.",
+	"lp.guides.all": "Todas las guías",
 } as const;

@@ -32,6 +32,14 @@ const FAQS: Array<{ q: string; a: string }> = [
 		a: "You can browse shared links without any account. To build your own groups you create a NestFeed account; connecting Google lets us read your subscription list so organizing takes one click instead of manual entry.",
 	},
 	{
+		q: "What do the Free, Basic and Pro plans include?",
+		a: "Free: up to 3 groups and 20 channels. Basic ($3.99/month or $39.90/year): up to 10 groups and 1,000 channels, plus subgroups and share links. Pro ($9.99/month or $99.90/year): no practical limits on groups or channels. You can upgrade, downgrade or cancel from Settings → Billing at any time.",
+	},
+	{
+		q: "What can NestFeed do with my YouTube account?",
+		a: "Only read. When you connect Google, NestFeed asks for the youtube.readonly permission, which lets it list your subscriptions and the latest videos of those channels. It cannot subscribe, unsubscribe, like, comment or upload anything, and you can revoke access at any time from your Google account's security settings.",
+	},
+	{
 		q: "How do share links work?",
 		a: "Every group can be published as a public link. Anyone with the link sees the curated channel list and its latest videos — no login required. You choose whether collaborators can only view or also edit.",
 	},

@@ -9,7 +9,9 @@ import {
 import { GithubIcon } from "@/components/brand-icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
+import { JsonLd } from "@/components/json-ld";
 import { AUTHORS } from "@/lib/authors";
+import { aboutJsonLd } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/about")({
@@ -89,6 +91,7 @@ function AboutPage() {
 
 	return (
 		<MarketingLayout>
+			<JsonLd data={aboutJsonLd()} />
 			<PageHero
 				eyebrow={t("about.badge")}
 				title={t("about.title")}

@@ -63,6 +63,9 @@ function getStaticRoutes(dir, base = "") {
 	return [...new Set(routes)];
 }
 
+// Real publication dates per route; routes without one use the build date.
+const LASTMOD = {};
+
 // 2. Original guides shipped with the build (content/posts)
 function getLocalGuideSlugs() {
 	const dir = path.join(rootDir, "content", "posts");
@@ -74,7 +77,11 @@ function getLocalGuideSlugs() {
 		const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
 		const slugMatch = frontmatter.match(/^slug:\s*(?:"([^"]+)"|(\S+))/m);
 		const slug = slugMatch?.[1] ?? slugMatch?.[2];
-		if (slug) slugs.push(`/blog/${slug}`);
+		const date = frontmatter.match(/^date:\s*"?(\d{4}-\d{2}-\d{2})/m)?.[1];
+		if (slug) {
+			slugs.push(`/blog/${slug}`);
+			if (date) LASTMOD[`/blog/${slug}`] = date;
+		}
 	}
 	return slugs;
 }
@@ -144,7 +151,7 @@ ${allRoutes
 	.map(
 		(route) => `  <url>
     <loc>${HOSTNAME}${route === "/" ? "" : route}</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
+    <lastmod>${LASTMOD[route] ?? new Date().toISOString().split("T")[0]}</lastmod>
     <changefreq>${route === "/" ? "daily" : route.startsWith("/blog") ? "weekly" : "monthly"}</changefreq>
     <priority>${route === "/" ? "1.0" : route.startsWith("/blog") ? "0.8" : "0.5"}</priority>
   </url>`,

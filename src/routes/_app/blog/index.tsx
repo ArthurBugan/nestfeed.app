@@ -10,23 +10,17 @@ import { type BlogQueryParams, useBlogPosts } from "@/hooks/useQuery/useBlog";
 import {
 	type BlogListPost,
 	formatPostDate,
-	localGuides,
 	postDate,
 	SHOW_LEGACY_POSTS,
-} from "@/lib/blog-guides";
+} from "@/lib/blog-format";
+import { getGuideList } from "@/lib/latest-guides";
 import { cn } from "@/lib/utils";
 import { MarketingLayout, PageHero } from "../-marketing";
 
 export const Route = createFileRoute("/_app/blog/")({
 	component: BlogIndex,
-	loader: () => {
-		// Featured guide image is known at SSR time so it can be preloaded
-		// from the head (image requests otherwise queue behind app JS).
-		const featuredImage =
-			localGuides.find((post) => post.featured)?.image ?? localGuides[0]?.image;
-		return { featuredImage };
-	},
-	head: ({ loaderData }) => ({
+	loader: async () => ({ localGuides: await getGuideList() }),
+	head: () => ({
 		meta: [
 			{ title: "Blog – NestFeed" },
 			{
@@ -36,9 +30,7 @@ export const Route = createFileRoute("/_app/blog/")({
 			},
 			{ property: "og:type", content: "website" },
 		],
-		links: [
-			{ rel: "canonical", href: "https://nestfeed.app/blog" },
-		],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/blog" }],
 	}),
 });
 
@@ -56,8 +48,11 @@ function BlogIndex() {
 	const [searchQuery, setSearchQuery] = useState("");
 	const [debouncedSearch, setDebouncedSearch] = useState("");
 	const [currentPage, setCurrentPage] = useState(1);
-	const [itemsPerPage] = useState(9);
+	// Curated guides all render on one page so every post is reachable by a
+	// plain link (button pagination is invisible to crawlers).
+	const [itemsPerPage] = useState(SHOW_LEGACY_POSTS ? 9 : 100);
 	const { t } = useLanguage();
+	const { localGuides } = Route.useLoaderData();
 
 	useEffect(() => {
 		const handler = setTimeout(() => {
@@ -86,7 +81,7 @@ function BlogIndex() {
 		const legacy = SHOW_LEGACY_POSTS ? (blogData?.data ?? []) : [];
 		const merged: BlogListPost[] = [...localGuides, ...legacy];
 		return [...merged].sort((a, b) => postDate(b).localeCompare(postDate(a)));
-	}, [blogData]);
+	}, [blogData, localGuides]);
 
 	// Hidden-legacy mode: filtering, search and pagination run client-side over
 	// the curated guides. Legacy mode keeps the server-driven (query params)
@@ -204,7 +199,10 @@ function BlogIndex() {
 				{isLoading ? (
 					<ul className="divide-y border-y">
 						{Array.from({ length: 5 }, (_, i) => (
-							<li key={i} className="grid gap-3 py-6 sm:grid-cols-[9rem_minmax(0,1fr)]">
+							<li
+								key={i}
+								className="grid gap-3 py-6 sm:grid-cols-[9rem_minmax(0,1fr)]"
+							>
 								<Skeleton className="h-4 w-24" />
 								<div className="space-y-2">
 									<Skeleton className="h-5 w-2/3" />
