@@ -14,7 +14,7 @@ export const Route = createFileRoute("/_app/faq")({
 					"Answers to common questions about NestFeed: what it is, pricing, how channel groups and share links work, supported languages and data privacy.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/faq" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/faq" }],
 	}),
 });
 

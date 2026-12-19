@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/privacy")({
 					"How NestFeed collects, uses and protects your data, including cookies, analytics and third-party advertising disclosures.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/privacy" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/privacy" }],
 	}),
 });
 
@@ -125,11 +125,11 @@ function RouteComponent() {
 							<p>
 								<strong>Website</strong> refers to NestFeed, accessible from{" "}
 								<a
-									href="https://groupify.dev"
+									href="https://nestfeed.app"
 									rel="external nofollow noopener"
 									target="_blank"
 								>
-									https://groupify.dev
+									https://nestfeed.app
 								</a>
 							</p>
 						</li>
@@ -601,7 +601,7 @@ function RouteComponent() {
 						</li>
 						<li>
 							Via our contact page:{" "}
-							<a href="https://groupify.dev/contact">groupify.dev/contact</a>
+							<a href="https://nestfeed.app/contact">nestfeed.app/contact</a>
 						</li>
 					</ul>
 				</article>

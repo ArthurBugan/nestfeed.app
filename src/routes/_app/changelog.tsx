@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/changelog")({
 					"What's new in NestFeed: a running log of shipped features — groups, share links, groupshelf, video sync, i18n and more.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/changelog" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/changelog" }],
 	}),
 });
 

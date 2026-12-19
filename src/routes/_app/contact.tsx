@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_app/contact")({
 					"Get in touch with the NestFeed team: email us, join our Discord community or browse the help center for support.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/contact" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/contact" }],
 	}),
 });
 

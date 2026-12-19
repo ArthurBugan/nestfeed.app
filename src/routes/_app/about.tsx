@@ -15,7 +15,7 @@ export const Route = createFileRoute("/_app/about")({
 					"Learn about NestFeed: why we built a better way to organize YouTube channels into groups, who we are, and what drives the product forward.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/about" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/about" }],
 	}),
 });
 

@@ -37,7 +37,7 @@ export const Route = createFileRoute("/_app/blog/")({
 			{ property: "og:type", content: "website" },
 		],
 		links: [
-			{ rel: "canonical", href: "https://groupify.dev/blog" },
+			{ rel: "canonical", href: "https://nestfeed.app/blog" },
 		],
 	}),
 });

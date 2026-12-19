@@ -125,6 +125,8 @@ async function generate() {
 	const filteredStaticRoutes = staticRoutes.filter(
 		(route) =>
 			!EXCLUDED_PREFIXES.some((prefix) => route.startsWith(prefix)) &&
+			// "-" prefixed files are TanStack Router ignored helpers, not pages
+			!route.split("/").some((seg) => seg.startsWith("-")) &&
 			route !== "",
 	);
 

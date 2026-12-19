@@ -12,7 +12,7 @@ export const Route = createFileRoute("/_app/terms")({
 					"Terms of Service for NestFeed: the rules and guidelines for using our website, dashboard and shared group features.",
 			},
 		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/terms" }],
+		links: [{ rel: "canonical", href: "https://nestfeed.app/terms" }],
 	}),
 });
 
@@ -32,8 +32,8 @@ function RouteComponent() {
 					<p>
 						These Terms of Service ("Terms", "Terms of Service") govern your use
 						of our website located at{" "}
-						<a href="https://groupify.dev" target="_blank" rel="noopener">
-							https://groupify.dev
+						<a href="https://nestfeed.app" target="_blank" rel="noopener">
+							https://nestfeed.app
 						</a>{" "}
 						(together or individually "Service") operated by NestFeed
 						("Company", "we", "our", or "us").
