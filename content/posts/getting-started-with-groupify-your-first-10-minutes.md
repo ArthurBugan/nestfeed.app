@@ -1,19 +1,19 @@
 ---
 id: guide-getting-started
 slug: getting-started-with-groupify-your-first-10-minutes
-title: "Getting Started With Groupify: Your First 10 Minutes"
-description: "A walk-through of your first session with Groupify: creating your workspace, building your first group of channels, adding channels three different ways, and preparing your workspace for sharing."
+title: "Getting Started With NestFeed: Your First 10 Minutes"
+description: "A walk-through of your first session with NestFeed: creating your workspace, building your first group of channels, adding channels three different ways, and preparing your workspace for sharing."
 date: "2026-09-08"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: true
 ---
 
-# Getting Started With Groupify: Your First 10 Minutes
+# Getting Started With NestFeed: Your First 10 Minutes
 
-If you have ever opened your YouTube subscriptions sidebar and quickly realized it had become a rolling news feed of every channel you ever showed interest in, this guide is for you. Groupify is a channel organizer that lets you arrange YouTube subscriptions into folders — if you look above, it has nested groups, so that the entirety of YouTube possible projects can be organized around an approach that works for your projects, family, or mindset... rather than by whatever YouTube "watch history" decisions for you.
+If you have ever opened your YouTube subscriptions sidebar and quickly realized it had become a rolling news feed of every channel you ever showed interest in, this guide is for you. NestFeed is a channel organizer that lets you arrange YouTube subscriptions into folders — if you look above, it has nested groups, so that the entirety of YouTube possible projects can be organized around an approach that works for your projects, family, or mindset... rather than by whatever YouTube "watch history" decisions for you.
 
 Here is how to go from a fresh account to a working system in about ten minutes. No credit card, no downloads required — though there is an optional browser extension this guide covers later that makes step 3 even easier.
 
@@ -45,11 +45,11 @@ You can rename or restructure at any time without losing anything, since moving 
 
 There are three ways to get channels into a group, and you will probably end up using all three:
 
-1. **Manual search inside Groupify** — on the group page, click "Add channel", then search for the exact channel by name. This is your best bet when your memory knows the channel's name but not the URL.
-2. **Paste the channel URL** — if you have a link handy, paste it and Groupify will fetch the channel's identity and add it to your group (with the subscriber count and icon so your group looks organized).
-3. **The browser extension** — as you browse YouTube and find channels you want to keep, simply click on the Groupify extension icon to add them to any of your existing groups, then continue browsing your YouTube content in peace. This is by far the easiest long-term habit to build, and we will cover it in another guide; for the first ten minutes, manual or URL pasting is fine.
+1. **Manual search inside NestFeed** — on the group page, click "Add channel", then search for the exact channel by name. This is your best bet when your memory knows the channel's name but not the URL.
+2. **Paste the channel URL** — if you have a link handy, paste it and NestFeed will fetch the channel's identity and add it to your group (with the subscriber count and icon so your group looks organized).
+3. **The browser extension** — as you browse YouTube and find channels you want to keep, simply click on the NestFeed extension icon to add them to any of your existing groups, then continue browsing your YouTube content in peace. This is by far the easiest long-term habit to build, and we will cover it in another guide; for the first ten minutes, manual or URL pasting is fine.
 
-A pointer: **the "subscriptions" page on YouTube is not the same as a channel.** If you have lots of channels currently in your subscriptions list but cannot recall who they are, take a screenshot of your subscriptions list before you start, open it, and add them one by one to the appropriate groups — that is your very basic "start your Groupify" step.
+A pointer: **the "subscriptions" page on YouTube is not the same as a channel.** If you have lots of channels currently in your subscriptions list but cannot recall who they are, take a screenshot of your subscriptions list before you start, open it, and add them one by one to the appropriate groups — that is your very basic "start your NestFeed" step.
 
 ## 4. Look at your dashboard — and use nesting if you need it
 
@@ -59,7 +59,7 @@ Nesting is optional. There is no sound reason to arrange everything with 2 level
 
 ## 5. (Optional) Set up a share link
 
-If friends or colleagues might benefit from your collection, open any group and click **Share**. Groupify makes a shareable link — I will cover this in detail later, but here is your first taste: a share link lets others **view or copy** a curated list of channels without needing an account on your group itself, and the permissions they get are up to you. Teams love this for regularly publishing curated channel lists to colleagues or communities.
+If friends or colleagues might benefit from your collection, open any group and click **Share**. NestFeed makes a shareable link — I will cover this in detail later, but here is your first taste: a share link lets others **view or copy** a curated list of channels without needing an account on your group itself, and the permissions they get are up to you. Teams love this for regularly publishing curated channel lists to colleagues or communities.
 
 ## What to explore next
 

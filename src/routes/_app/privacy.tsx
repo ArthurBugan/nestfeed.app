@@ -1,15 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SiteFooter } from "@/components/site-footer";
+import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/privacy")({
 	component: RouteComponent,
 	head: () => ({
 		meta: [
-			{ title: "Privacy Policy – Groupify" },
+			{ title: "Privacy Policy – NestFeed" },
 			{
 				name: "description",
 				content:
-					"How Groupify collects, uses and protects your data, including cookies, analytics and third-party advertising disclosures.",
+					"How NestFeed collects, uses and protects your data, including cookies, analytics and third-party advertising disclosures.",
 			},
 		],
 		links: [{ rel: "canonical", href: "https://groupify.dev/privacy" }],
@@ -18,11 +18,16 @@ export const Route = createFileRoute("/_app/privacy")({
 
 function RouteComponent() {
 	return (
-		<div className="min-h-screen bg-background flex flex-col">
-			<div className="flex m-10 items-start justify-center flex-1">
-				<article className="typography">
-					<h1>Privacy Policy</h1>
-					<p>Last updated: August 22, 2026</p>
+		<MarketingLayout>
+			<PageHero
+				eyebrow="Legal"
+				title="Privacy Policy"
+				lead={
+					<span className="font-mono text-sm">Last updated: August 22, 2026</span>
+				}
+			/>
+			<div className="container mx-auto px-4 py-12 sm:py-16">
+				<article className="typography max-w-3xl">
 					<p>
 						This Privacy Policy describes Our policies and procedures on the
 						collection, use and disclosure of Your information when You use the
@@ -64,7 +69,7 @@ function RouteComponent() {
 							<p>
 								<strong>Company</strong> (referred to as either &quot;the
 								Company&quot;, &quot;We&quot;, &quot;Us&quot; or &quot;Our&quot;
-								in this Agreement) refers to Groupify.
+								in this Agreement) refers to NestFeed.
 							</p>
 						</li>
 						<li>
@@ -118,7 +123,7 @@ function RouteComponent() {
 						</li>
 						<li>
 							<p>
-								<strong>Website</strong> refers to Groupify, accessible from{" "}
+								<strong>Website</strong> refers to NestFeed, accessible from{" "}
 								<a
 									href="https://groupify.dev"
 									rel="external nofollow noopener"
@@ -601,8 +606,6 @@ function RouteComponent() {
 					</ul>
 				</article>
 			</div>
-
-			<SiteFooter />
-		</div>
+		</MarketingLayout>
 	);
 }

@@ -3,6 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useNavigate } from "@tanstack/react-router";
 import { Loader2 } from "lucide-react";
+import { DashboardHeader } from "@/components/dashboard-header";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -42,7 +43,7 @@ function createGroupFormSchema(t: (key: string) => string) {
 			.max(50, t("group.form.validation.max50"))
 			.regex(
 				/^[a-zA-Z0-9\s\-_]+$/,
-				"Only letters, numbers, spaces, hyphens, underscores",
+				t("group.form.validation.pattern"),
 			),
 		description: z.string().max(200).optional(),
 		category: z.string().min(1, t("group.form.category.placeholder")),
@@ -142,56 +143,25 @@ export function GroupForm({
 	};
 
 	return (
-		<div className="container relative mx-auto py-10">
-			<div className="mb-8">
-				<h1 className="text-3xl font-bold tracking-tight">{title}</h1>
-				{description && (
-					<p className="text-muted-foreground mt-2">{description}</p>
-				)}
-			</div>
+		<div className="mx-auto w-full max-w-2xl space-y-6">
+			<DashboardHeader title={title} description={description || undefined} />
 
-			<div className="rounded-xl border bg-card/50 backdrop-blur-sm">
-				<Form {...form}>
-					<form
-						onSubmit={form.handleSubmit(handleSubmitWithTransform)}
-						className="p-4 space-y-4"
-					>
-						<FormField
-							control={control}
-							name="enableGroupshelf"
-							render={({ field }) => (
-								<div className="rounded-xl border bg-gradient-to-r from-primary/5 to-secondary/5 p-4 md:p-6">
-									<div className="flex flex-row items-center justify-between gap-4">
-										<div className="space-y-1">
-											<FormLabel className="text-base font-semibold">
-												{t("group.form.shelf")}
-											</FormLabel>
-											<FormDescription>
-												Allow this group to be added to groupshelf, so other
-												users can copy it if they find it useful
-											</FormDescription>
-										</div>
-										<Switch
-											checked={field.value}
-											onCheckedChange={field.onChange}
-										/>
-									</div>
-								</div>
-							)}
-						/>
-
+			<Form {...form}>
+				<form
+					onSubmit={form.handleSubmit(handleSubmitWithTransform)}
+					className="overflow-hidden rounded-xl border bg-card shadow-xs"
+				>
+					<div className="space-y-5 p-4 sm:p-6">
 						<FormField
 							control={control}
 							name="name"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium">
-										{t("group.form.name")}
-									</FormLabel>
+									<FormLabel>{t("group.form.name")}</FormLabel>
 									<FormControl>
 										<Input
 											placeholder={t("group.form.name.placeholder")}
-											className="h-10"
+											autoComplete="off"
 											data-tour="group-name-input"
 											{...field}
 										/>
@@ -206,13 +176,11 @@ export function GroupForm({
 							name="description"
 							render={({ field }) => (
 								<FormItem>
-									<FormLabel className="text-sm font-medium">
-										{t("group.form.description")}
-									</FormLabel>
+									<FormLabel>{t("group.form.description")}</FormLabel>
 									<FormControl>
 										<Input
 											placeholder={t("group.form.description.placeholder")}
-											className="h-10"
+											autoComplete="off"
 											{...field}
 										/>
 									</FormControl>
@@ -221,22 +189,17 @@ export function GroupForm({
 							)}
 						/>
 
-						<div className="grid md:grid-cols-2 gap-4">
+						<div className="grid gap-5 sm:grid-cols-2">
 							<FormField
 								control={control}
 								name="category"
 								render={({ field }) => (
 									<FormItem>
-										<FormLabel className="text-sm font-medium">
-											{t("group.form.category")}
-										</FormLabel>
-										<Select
-											onValueChange={field.onChange}
-											defaultValue={field.value}
-										>
+										<FormLabel>{t("group.form.category")}</FormLabel>
+										<Select onValueChange={field.onChange} value={field.value}>
 											<FormControl>
 												<SelectTrigger
-													className="h-10"
+													className="w-full"
 													data-tour="group-category"
 												>
 													<SelectValue
@@ -262,9 +225,7 @@ export function GroupForm({
 								name="icon"
 								render={({ field }) => (
 									<FormItem>
-										<FormLabel className="text-sm font-medium">
-											{t("group.form.icon")}
-										</FormLabel>
+										<FormLabel>{t("group.form.icon")}</FormLabel>
 										<FormControl>
 											<IconPicker
 												value={field.value}
@@ -278,80 +239,94 @@ export function GroupForm({
 									</FormItem>
 								)}
 							/>
+						</div>
 
-							<FormField
-								control={control}
-								name="parentId"
-								render={({ field }) => (
-									<FormItem className="md:col-span-2">
-										<FormLabel className="text-sm font-medium">
-											{t("group.form.parent")}
-										</FormLabel>
-										<Select
-											onValueChange={field.onChange}
-											defaultValue={field.value}
-										>
-											<FormControl>
-												<SelectTrigger className="h-10">
-													<SelectValue
-														placeholder={t("group.form.parent.none")}
-													/>
-												</SelectTrigger>
-											</FormControl>
-											<SelectContent>
-												<SelectItem value="none">
-													{t("group.form.parent.none")}
+						<FormField
+							control={control}
+							name="parentId"
+							render={({ field }) => (
+								<FormItem>
+									<FormLabel>{t("group.form.parent")}</FormLabel>
+									<Select onValueChange={field.onChange} value={field.value}>
+										<FormControl>
+											<SelectTrigger className="w-full">
+												<SelectValue placeholder={t("group.form.parent.none")} />
+											</SelectTrigger>
+										</FormControl>
+										<SelectContent>
+											<SelectItem value="none">
+												{t("group.form.parent.none")}
+											</SelectItem>
+											{groups.map((g) => (
+												<SelectItem key={g.id} value={g.id}>
+													<span className="flex items-center gap-2">
+														<IconViewer
+															icon={g.icon || "FolderKanban"}
+															size={16}
+														/>
+														{g.name}
+													</span>
 												</SelectItem>
-												{groups.map((g) => (
-													<SelectItem key={g.id} value={g.id}>
-														<div className="flex items-center gap-2">
-															<IconViewer
-																icon={g.icon || "FolderKanban"}
-																size={16}
-															/>{" "}
-															{g.name}
-														</div>
-													</SelectItem>
-												))}
-											</SelectContent>
-										</Select>
-										<FormDescription className="text-xs mt-1">
-											Create subgroups to organize hierarchically
-										</FormDescription>
-										<FormMessage />
-									</FormItem>
-								)}
-							/>
-						</div>
+											))}
+										</SelectContent>
+									</Select>
+									<FormDescription className="text-xs">
+										{t("group.form.parent.hint")}
+									</FormDescription>
+									<FormMessage />
+								</FormItem>
+							)}
+						/>
+					</div>
 
-						<div className="flex justify-end gap-2 pt-2">
-							<Button
-								variant="ghost"
-								size="sm"
-								type="button"
-								onClick={() => navigate({ to: cancelPath })}
-							>
-								{t("group.form.cancel")}
-							</Button>
-							<Button
-								size="sm"
-								disabled={isLoading}
-								data-tour="group-create-btn"
-								className="bg-primary hover:bg-primary/90"
-							>
-								{isLoading ? (
-									<>
-										<Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />{" "}
-										{t("group.form.creating")}
-									</>
-								) : (
-									resolvedSubmitLabel
-								)}
-							</Button>
-						</div>
-					</form>
-				</Form>
-			</div>
+					<FormField
+						control={control}
+						name="enableGroupshelf"
+						render={({ field }) => (
+							<FormItem className="flex flex-row items-center justify-between gap-4 space-y-0 border-t px-4 py-4 sm:px-6">
+								<div className="space-y-0.5">
+									<FormLabel>{t("group.form.shelf")}</FormLabel>
+									<FormDescription className="text-xs">
+										{t("groups2.form.shelf.desc")}
+									</FormDescription>
+								</div>
+								<FormControl>
+									<Switch
+										checked={field.value}
+										onCheckedChange={field.onChange}
+									/>
+								</FormControl>
+							</FormItem>
+						)}
+					/>
+
+					<div className="flex justify-end gap-2 border-t bg-muted/30 px-4 py-3 sm:px-6">
+						<Button
+							variant="ghost"
+							size="sm"
+							type="button"
+							onClick={() => navigate({ to: cancelPath })}
+						>
+							{t("group.form.cancel")}
+						</Button>
+						<Button
+							size="sm"
+							type="submit"
+							disabled={isLoading}
+							data-tour="group-create-btn"
+						>
+							{isLoading ? (
+								<>
+									<Loader2 className="animate-spin" />
+									{t("group.form.creating")}
+								</>
+							) : (
+								resolvedSubmitLabel
+							)}
+						</Button>
+					</div>
+				</form>
+			</Form>
 		</div>
 	);
 }

@@ -5,11 +5,10 @@ import {
 	ArrowLeft,
 	ArrowRight,
 	Check,
-	DeleteIcon,
+	Link2,
 	Loader2,
 	Plus,
 	Search,
-	Trash2,
 	X,
 } from "lucide-react";
 import type React from "react";
@@ -17,10 +16,10 @@ import { useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
 import { YoutubeIcon } from "@/components/brand-icons";
 import { DashboardHeader } from "@/components/dashboard-header";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
 	Dialog,
 	DialogContent,
@@ -31,8 +30,8 @@ import {
 	DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { Separator } from "@/components/ui/separator";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { UpgradePlanModal } from "@/components/upgrade-plan-modal";
 import {
 	type Anime,
@@ -50,6 +49,48 @@ import {
 import { useGroup } from "@/hooks/useQuery/useGroups";
 import { useUser } from "@/hooks/useQuery/useUser";
 import { getChannelUrl } from "@/lib/utils";
+
+type SelectableChannel = Channel | Anime;
+
+function ChannelAvatar({ channel }: { channel: SelectableChannel }) {
+	return (
+		<Avatar className="size-9 border">
+			<AvatarImage src={channel.thumbnail || "/placeholder.svg"} alt="" />
+			<AvatarFallback>
+				<YoutubeIcon className="size-4 text-muted-foreground" />
+			</AvatarFallback>
+		</Avatar>
+	);
+}
+
+function ChannelMeta({ channel }: { channel: SelectableChannel }) {
+	return (
+		<div className="min-w-0 flex-1">
+			<p className="truncate text-sm font-medium">{channel.name}</p>
+			<p className="truncate text-xs text-muted-foreground">
+				{getChannelUrl(channel.contentType, channel.url)}
+			</p>
+		</div>
+	);
+}
+
+function ListSkeleton() {
+	return (
+		<ul className="divide-y" aria-busy="true">
+			{Array.from({ length: 6 }).map((_, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows
+				<li key={i} className="flex items-center gap-3 px-4 py-3">
+					<Skeleton className="size-9 rounded-full" />
+					<div className="flex-1 space-y-1.5">
+						<Skeleton className="h-3.5 w-40 max-w-[60%]" />
+						<Skeleton className="h-3 w-28 max-w-[40%]" />
+					</div>
+					<Skeleton className="h-8 w-16" />
+				</li>
+			))}
+		</ul>
+	);
+}
 
 export const Route = createFileRoute("/_app/dashboard/groups/$id/add-channel/")(
 	{
@@ -117,7 +158,7 @@ function AddChannelPage() {
 	const { mutateAsync: updateChannelsBatchMutation, isPending: isUpdating } =
 		useUpdateChannelsBatch();
 	const { mutateAsync: fetchChannelFromUrl } = useFetchChannelFromUrl();
-	const groupName = groupData?.name || "Channel Group";
+	const groupName = groupData?.name || "";
 	useEffect(() => {
 		if (!isLoading && groupData?.channels) {
 			setSelectedChannels(
@@ -201,9 +242,9 @@ function AddChannelPage() {
 
 			setSelectedChannels((prev) => [...prev, channelData]);
 			setUrlInput("");
-			toast.success("Channel added successfully");
-		} catch (error) {
-			setFetchError("Failed to fetch channel. Please check the URL.");
+			toast.success(t("groups2.add.url.success"));
+		} catch (_error) {
+			setFetchError(t("groups2.add.url.error"));
 		} finally {
 			setIsFetchingUrl(false);
 		}
@@ -232,423 +273,373 @@ function AddChannelPage() {
 	const isSelected = (channelId: string) =>
 		selectedChannels.some((c) => c.id === channelId);
 
-	return (
-		<div className="space-y-6 flex flex-col min-h-[calc(100vh-128px)]">
-			<div className="flex items-center justify-between">
-				<DashboardHeader
-					title={`Add Channels to ${groupName}`}
-					description={
-						step === "select"
-							? "Search and select channels to add"
-							: "Review and save your selection"
-					}
-				/>
-				{selectedChannels.length !== initialChannelsCount ? (
-					<Dialog open={showDiscardDialog} onOpenChange={setShowDiscardDialog}>
-						<DialogTrigger asChild>
-							<Button variant="outline" size="sm">
-								<ArrowLeft className="mr-2 h-4 w-4" />
-								Back to Group
-							</Button>
-						</DialogTrigger>
-						<DialogContent>
-							<DialogHeader>
-								<DialogTitle>Discard unsaved changes?</DialogTitle>
-								<DialogDescription>
-									You have {selectedChannels.length} channel
-									{selectedChannels.length !== 1 ? "s" : ""} selected that you
-									haven't saved yet. If you go back now, your changes will be
-									lost.
-								</DialogDescription>
-							</DialogHeader>
-							<DialogFooter>
-								<Button
-									variant="outline"
-									onClick={() => setShowDiscardDialog(false)}
-								>
-									Cancel
-								</Button>
-								<Button
-									variant="destructive"
-									onClick={() => {
-										setShowDiscardDialog(false);
-										router({ to: "/dashboard/groups/$id", params: { id: id } });
-									}}
-								>
-									Discard & Go Back
-								</Button>
-							</DialogFooter>
-						</DialogContent>
-					</Dialog>
-				) : (
-					<Button variant="outline" size="sm" asChild>
-						<Link to="..">
-							<ArrowLeft className="mr-2 h-4 w-4" />
-							Back to Group
-						</Link>
+	const hasUnsavedChanges = selectedChannels.length !== initialChannelsCount;
+	const goBackToGroup = () =>
+		router({ to: "/dashboard/groups/$id", params: { id: id } });
+
+	const backButton = hasUnsavedChanges ? (
+		<Dialog open={showDiscardDialog} onOpenChange={setShowDiscardDialog}>
+			<DialogTrigger asChild>
+				<Button variant="outline" size="sm">
+					<ArrowLeft />
+					{t("back_to_group")}
+				</Button>
+			</DialogTrigger>
+			<DialogContent>
+				<DialogHeader>
+					<DialogTitle>{t("groups2.add.discard.title")}</DialogTitle>
+					<DialogDescription>
+						{t("groups2.add.discard.desc", {
+							count: String(selectedChannels.length),
+						})}
+					</DialogDescription>
+				</DialogHeader>
+				<DialogFooter>
+					<Button variant="outline" onClick={() => setShowDiscardDialog(false)}>
+						{t("group.form.cancel")}
 					</Button>
+					<Button
+						variant="destructive"
+						onClick={() => {
+							setShowDiscardDialog(false);
+							goBackToGroup();
+						}}
+					>
+						{t("groups2.add.discard.confirm")}
+					</Button>
+				</DialogFooter>
+			</DialogContent>
+		</Dialog>
+	) : (
+		<Button variant="outline" size="sm" asChild>
+			<Link to="..">
+				<ArrowLeft />
+				{t("back_to_group")}
+			</Link>
+		</Button>
+	);
+
+	const renderSelectableRow = (channel: SelectableChannel) => {
+		const selected = isSelected(channel.id);
+		return (
+			<li
+				key={channel.name + channel.id}
+				className="flex items-center gap-3 px-4 py-3"
+			>
+				<ChannelAvatar channel={channel} />
+				<ChannelMeta channel={channel} />
+				<Button
+					size="sm"
+					variant={selected ? "ghost" : "outline"}
+					className={selected ? "text-primary" : undefined}
+					onClick={() => handleAddChannel(channel)}
+					disabled={selected}
+					data-tour="channel-add-btn"
+				>
+					{selected ? <Check /> : <Plus />}
+					{selected ? t("channels.add.added") : t("channels.add.add")}
+				</Button>
+			</li>
+		);
+	};
+
+	const searchForm = (opts: {
+		placeholder: string;
+		onClear: () => void;
+		dataTour?: string;
+	}) => (
+		<form onSubmit={handleSearch} className="flex gap-2">
+			<div className="relative min-w-0 flex-1">
+				<Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+				<Input
+					placeholder={opts.placeholder}
+					aria-label={opts.placeholder}
+					data-tour={opts.dataTour}
+					value={searchQuery}
+					onChange={(e) => setSearchQuery(e.target.value)}
+					className="pr-8 pl-8"
+				/>
+				{searchQuery && (
+					<button
+						type="button"
+						onClick={opts.onClear}
+						aria-label={t("groups2.search.clear")}
+						className="absolute top-1/2 right-1.5 grid size-6 -translate-y-1/2 place-items-center rounded-sm text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+					>
+						<X className="size-3.5" />
+					</button>
 				)}
 			</div>
+			<Button
+				type="submit"
+				variant="secondary"
+				disabled={isSearching || !searchQuery.trim()}
+			>
+				{isSearching ? <Loader2 className="animate-spin" /> : <Search />}
+				<span className="hidden sm:inline">{t("channels.add.search")}</span>
+			</Button>
+		</form>
+	);
+
+	const renderResults = () => {
+		if (activeTab === "url") {
+			return (
+				<EmptyState
+					icon={Link2}
+					title={t("groups2.add.url.title")}
+					description={t("groups2.add.url.hint")}
+				/>
+			);
+		}
+		const list = activeTab === "search" ? items : animeItems;
+		const loadingList = activeTab === "search" ? isLoading : false;
+		if (loadingList || isSearching) return <ListSkeleton />;
+		if (!list || list.length === 0) {
+			return (
+				<EmptyState
+					icon={Search}
+					title={
+						searchQuery.trim()
+							? t("common.empty.search", { query: searchQuery.trim() })
+							: t("groups2.add.empty.title")
+					}
+					description={
+						searchQuery.trim()
+							? t("common.empty.search.desc")
+							: t("groups2.add.empty.desc")
+					}
+				/>
+			);
+		}
+		return (
+			<>
+				<ul className="divide-y">
+					{list.map((channel: SelectableChannel) => renderSelectableRow(channel))}
+				</ul>
+				{activeTab === "search" && hasNextPage && (
+					<div className="border-t px-4 py-3">
+						<Button
+							size="sm"
+							variant="ghost"
+							onClick={() => fetchNextPage()}
+							disabled={isFetchingNextPage}
+							className="w-full text-muted-foreground"
+						>
+							{isFetchingNextPage && <Loader2 className="animate-spin" />}
+							{t("groups2.add.loadmore.channels")}
+						</Button>
+					</div>
+				)}
+				{activeTab === "anime" && hasNextPageAnimes && (
+					<div className="border-t px-4 py-3">
+						<Button
+							size="sm"
+							variant="ghost"
+							onClick={() => fetchNextPageAnimes()}
+							disabled={isFetchingNextPageAnimes}
+							className="w-full text-muted-foreground"
+						>
+							{isFetchingNextPageAnimes && <Loader2 className="animate-spin" />}
+							{t("groups2.add.loadmore.animes")}
+						</Button>
+					</div>
+				)}
+			</>
+		);
+	};
+
+	return (
+		<div className="space-y-6">
+			<DashboardHeader
+				title={
+					groupName
+						? t("groups2.add.title", { name: groupName })
+						: t("groups2.add.title.generic")
+				}
+				description={
+					step === "select"
+						? t("groups2.add.desc.select")
+						: t("groups2.add.desc.review")
+				}
+				actions={backButton}
+			/>
 
 			{step === "select" ? (
 				<>
-					<Card>
-						<CardContent className="pt-6">
-							<Tabs
-								value={activeTab}
-								onValueChange={setActiveTab}
-								className="space-y-4"
-							>
-								<TabsList className="grid w-full grid-cols-3">
-									<TabsTrigger value="search">Search YouTube</TabsTrigger>
-									<TabsTrigger value="anime">Search Anime</TabsTrigger>
-									<TabsTrigger value="url">Add URL</TabsTrigger>
-								</TabsList>
+					<Tabs value={activeTab} onValueChange={setActiveTab}>
+						<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+							<header className="space-y-3 border-b px-4 py-3">
+								<div className="-mx-1 overflow-x-auto px-1">
+									<TabsList>
+										<TabsTrigger value="search">
+											<YoutubeIcon />
+											{t("groups2.add.tab.youtube")}
+										</TabsTrigger>
+										<TabsTrigger value="anime">
+											{t("groups2.add.tab.anime")}
+										</TabsTrigger>
+										<TabsTrigger value="url">
+											<Link2 />
+											{t("groups2.add.tab.url")}
+										</TabsTrigger>
+									</TabsList>
+								</div>
 
-								<TabsContent value="search" className="space-y-4">
-									<form onSubmit={handleSearch} className="flex gap-2 mb-4">
-										<Input
-											placeholder="Search for YouTube channels..."
-											data-tour="channel-search-input"
-											value={searchQuery}
-											onChange={(e) => setSearchQuery(e.target.value)}
-											className="flex-1"
-										/>
-										<Button
-											type="submit"
-											variant="secondary"
-											disabled={isSearching || !searchQuery.trim()}
-										>
-											{isSearching ? (
-												"Searching..."
-											) : (
-												<Search className="mr-2 h-4 w-4" />
-											)}
-											{isSearching ? "" : t("channels.add.search")}
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											onClick={() => {
-												setSearchQuery("");
-												setSearchResults([]);
-											}}
-										>
-											<X className="h-4 w-4" />
-										</Button>
-									</form>
-								</TabsContent>
+								{activeTab === "search" &&
+									searchForm({
+										placeholder: t("groups2.add.search.youtube"),
+										dataTour: "channel-search-input",
+										onClear: () => {
+											setSearchQuery("");
+											setSearchResults([]);
+										},
+									})}
 
-								<TabsContent value="anime" className="space-y-4">
-									<form onSubmit={handleSearch} className="flex gap-2 mb-4">
-										<Input
-											placeholder="Search for Animes..."
-											value={searchQuery}
-											onChange={(e) => setSearchQuery(e.target.value)}
-											className="flex-1"
-										/>
-										<Button
-											type="submit"
-											variant="secondary"
-											disabled={isSearching || !searchQuery.trim()}
-										>
-											{isSearching ? (
-												"Searching..."
-											) : (
-												<Search className="mr-2 h-4 w-4" />
-											)}
-											{isSearching ? "" : t("channels.add.search")}
-										</Button>
-										<Button
-											type="button"
-											variant="ghost"
-											onClick={() => {
-												setSearchQuery("");
-												setAnimeResults([]);
-											}}
-										>
-											<X className="h-4 w-4" />
-										</Button>
-									</form>
-								</TabsContent>
+								{activeTab === "anime" &&
+									searchForm({
+										placeholder: t("groups2.add.search.anime"),
+										onClear: () => {
+											setSearchQuery("");
+											setAnimeResults([]);
+										},
+									})}
 
-								<TabsContent value="url" className="space-y-4">
-									<form onSubmit={handleFetchUrl} className="flex gap-2 mb-4">
-										<Input
-											placeholder="Paste YouTube channel URL..."
-											value={urlInput}
-											onChange={(e) => setUrlInput(e.target.value)}
-											className="flex-1"
-										/>
-										<Button
-											type="submit"
-											variant="secondary"
-											disabled={isFetchingUrl || !urlInput.trim()}
-										>
-											{isFetchingUrl
-												? t("channels.add.fetching")
-												: t("channels.add.fetch")}
-										</Button>
-									</form>
-									{fetchError && (
-										<p className="text-sm text-destructive">{fetchError}</p>
-									)}
-									<p className="text-sm text-muted-foreground">
-										Paste a YouTube channel URL to fetch and add it directly.
-									</p>
-								</TabsContent>
-							</Tabs>
-						</CardContent>
-					</Card>
-
-					<div className="space-y-2">
-						{activeTab === "url"
-							? null
-							: activeTab === "search"
-								? items?.map((channel) => (
-										<div
-											key={channel.name + channel.id}
-											className="flex items-center justify-between p-3 rounded-lg border bg-card"
-										>
-											<div className="flex items-center gap-3">
-												<Avatar className="h-10 w-10">
-													<AvatarImage
-														src={channel.thumbnail || "/placeholder.svg"}
-														alt={channel.name}
-													/>
-													<AvatarFallback>
-														<YoutubeIcon className="h-5 w-5" />
-													</AvatarFallback>
-												</Avatar>
-												<div>
-													<div className="flex items-center gap-2">
-														<h3 className="font-medium">{channel.name}</h3>
-													</div>
-													<p className="text-xs text-muted-foreground">
-														{getChannelUrl(channel.contentType, channel.url)}
-													</p>
-												</div>
-											</div>
+								{activeTab === "url" && (
+									<div className="space-y-2">
+										<form onSubmit={handleFetchUrl} className="flex gap-2">
+											<Input
+												type="url"
+												inputMode="url"
+												placeholder={t("groups2.add.url.placeholder")}
+												aria-label={t("groups2.add.url.placeholder")}
+												value={urlInput}
+												onChange={(e) => setUrlInput(e.target.value)}
+												aria-invalid={!!fetchError || undefined}
+												className="min-w-0 flex-1"
+											/>
 											<Button
-												size="sm"
-												variant={
-													isSelected(channel.id) ? "secondary" : "outline"
-												}
-												onClick={() => handleAddChannel(channel)}
-												disabled={isSelected(channel.id)}
-												data-tour="channel-add-btn"
+												type="submit"
+												variant="secondary"
+												disabled={isFetchingUrl || !urlInput.trim()}
 											>
-												{isSelected(channel.id) ? (
-													<Check className="mr-1 h-4 w-4" />
-												) : (
-													<Plus className="mr-1 h-4 w-4" />
-												)}
-												{isSelected(channel.id)
-													? t("channels.add.added")
-													: t("channels.add.add")}
+												{isFetchingUrl && <Loader2 className="animate-spin" />}
+												{isFetchingUrl
+													? t("channels.add.fetching")
+													: t("channels.add.fetch")}
 											</Button>
-										</div>
-									))
-								: animeItems?.map((channel) => (
-										<div
-											key={channel.name + channel.id}
-											className="flex items-center justify-between p-3 rounded-lg border bg-card"
-										>
-											<div className="flex items-center gap-3">
-												<Avatar className="h-10 w-10">
-													<AvatarImage
-														src={channel.thumbnail || "/placeholder.svg"}
-														alt={channel.name}
-													/>
-													<AvatarFallback>
-														<YoutubeIcon className="h-5 w-5" />
-													</AvatarFallback>
-												</Avatar>
-												<div>
-													<div className="flex items-center gap-2">
-														<h3 className="font-medium">{channel.name}</h3>
-													</div>
-													<p className="text-xs text-muted-foreground">
-														{getChannelUrl(channel.contentType, channel.url)}
-													</p>
-												</div>
-											</div>
-											<Button
-												size="sm"
-												variant={
-													isSelected(channel.id) ? "secondary" : "outline"
-												}
-												onClick={() => handleAddChannel(channel)}
-												disabled={isSelected(channel.id)}
-												data-tour="channel-add-btn"
-											>
-												{isSelected(channel.id) ? (
-													<Check className="mr-1 h-4 w-4" />
-												) : (
-													<Plus className="mr-1 h-4 w-4" />
-												)}
-												{isSelected(channel.id)
-													? t("channels.add.added")
-													: t("channels.add.add")}
-											</Button>
-										</div>
-									))}
-
-						{activeTab === "search" && hasNextPage && (
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => fetchNextPage()}
-								disabled={!hasNextPage}
-								className="w-full"
-							>
-								{isFetchingNextPage ? (
-									<Loader2 className="h-4 w-4 animate-spin" />
-								) : (
-									"Load more channels"
+										</form>
+										{fetchError && (
+											<p className="text-xs text-destructive">{fetchError}</p>
+										)}
+									</div>
 								)}
-							</Button>
-						)}
+							</header>
 
-						{activeTab === "anime" && hasNextPageAnimes && (
-							<Button
-								size="sm"
-								variant="outline"
-								onClick={() => fetchNextPageAnimes()}
-								disabled={!hasNextPageAnimes}
-								className="w-full"
-							>
-								{isFetchingNextPageAnimes ? (
-									<Loader2 className="h-4 w-4 animate-spin" />
-								) : (
-									"Load more animes"
-								)}
-							</Button>
-						)}
-					</div>
-
-					<div className="h-20"></div>
+							{renderResults()}
+						</section>
+					</Tabs>
 
 					{selectedChannels.length > 0 && (
-						<div className="fixed bottom-4 left-4 right-4 z-50 md:left-72 md:right-4">
-							<Card className="shadow-lg border-2 border-primary/20">
-								<CardContent className="p-3">
-									<div className="flex items-center justify-between gap-2">
-										<div className="flex items-center gap-2">
-											<div className="h-8 w-8 rounded-full bg-primary/10 flex items-center justify-center">
-												<span className="text-primary font-semibold text-sm">
-													{selectedChannels.length}
-												</span>
-											</div>
-											<p className="text-sm font-medium hidden sm:inline">
-												{selectedChannels.length} selected
-											</p>
-										</div>
-										<Button size="sm" onClick={() => setStep("review")}>
-											Review
-											<ArrowRight className="ml-1 h-3 w-3" />
-										</Button>
-									</div>
-								</CardContent>
-							</Card>
+						<div className="sticky bottom-4 z-20 flex items-center justify-between gap-3 rounded-xl border bg-card px-4 py-2.5 shadow-lg">
+							<div className="flex min-w-0 items-center gap-3">
+								<div className="hidden -space-x-2 sm:flex">
+									{selectedChannels.slice(-4).map((c) => (
+										<Avatar key={c.id} className="size-6 border-2 border-card">
+											<AvatarImage src={c.thumbnail || "/placeholder.svg"} alt="" />
+											<AvatarFallback className="text-[10px]">
+												{c.name.slice(0, 1)}
+											</AvatarFallback>
+										</Avatar>
+									))}
+								</div>
+								<p className="truncate text-sm">
+									<span className="font-medium tabular">
+										{selectedChannels.length}
+									</span>{" "}
+									<span className="text-muted-foreground">
+										{t("groups2.add.selected")}
+									</span>
+								</p>
+							</div>
+							<Button size="sm" onClick={() => setStep("review")}>
+								{t("groups2.add.review")}
+								<ArrowRight />
+							</Button>
 						</div>
 					)}
 				</>
 			) : (
 				<>
-					<Card>
-						<CardHeader>
-							<CardTitle className="flex items-center gap-2">
-								Review Selection ({selectedChannels.length} channel
-								{selectedChannels.length !== 1 ? "s" : ""})
-							</CardTitle>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							{selectedChannels.length === 0 ? (
-								<div className="text-center py-8 text-muted-foreground">
-									<YoutubeIcon className="mx-auto h-12 w-12 mb-4 opacity-50" />
-									<p className="text-lg font-medium">No channels selected</p>
-									<p className="text-sm mt-2 mb-4">
-										Go back to select channels to add
-									</p>
-									<Button variant="outline" onClick={() => setStep("select")}>
-										<ArrowLeft className="mr-2 h-4 w-4" />
-										Back to Search
+					<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+						<header className="flex items-center justify-between border-b px-4 py-3">
+							<h2 className="text-sm font-semibold">
+								{t("groups2.add.review.title")}
+							</h2>
+							<span className="text-xs text-muted-foreground tabular">
+								{selectedChannels.length}
+							</span>
+						</header>
+
+						{selectedChannels.length === 0 ? (
+							<EmptyState
+								icon={YoutubeIcon}
+								title={t("groups2.add.review.empty.title")}
+								description={t("groups2.add.review.empty.desc")}
+								action={
+									<Button variant="outline" size="sm" onClick={() => setStep("select")}>
+										<ArrowLeft />
+										{t("groups2.add.review.back")}
 									</Button>
-								</div>
-							) : (
-								<>
-									<div className="space-y-2 max-h-[400px] overflow-y-auto">
-										{selectedChannels.map((channel, index) => (
-											<div
-												key={channel.id}
-												className="flex items-center justify-between p-3 rounded-lg border bg-card"
+								}
+							/>
+						) : (
+							<>
+								<ol className="max-h-[480px] divide-y overflow-y-auto">
+									{selectedChannels.map((channel, index) => (
+										<li key={channel.id} className="flex items-center gap-3 px-4 py-2.5">
+											<span className="w-5 shrink-0 text-right text-xs text-muted-foreground tabular">
+												{index + 1}
+											</span>
+											<ChannelAvatar channel={channel} />
+											<ChannelMeta channel={channel} />
+											<Button
+												variant="ghost"
+												size="icon-sm"
+												className="text-muted-foreground hover:text-destructive"
+												onClick={() => handleRemoveChannel(channel.id)}
+												aria-label={t("groups2.add.remove", { name: channel.name })}
 											>
-												<div className="flex items-center gap-3">
-													<span className="text-muted-foreground text-sm w-6">
-														{index + 1}.
-													</span>
-													<Avatar className="h-10 w-10">
-														<AvatarImage
-															src={channel.thumbnail || "/placeholder.svg"}
-															alt={channel.name}
-														/>
-														<AvatarFallback>
-															<YoutubeIcon className="h-5 w-5" />
-														</AvatarFallback>
-													</Avatar>
-													<div>
-														<p className="font-medium">{channel.name}</p>
-														<p className="text-xs text-muted-foreground">
-															{getChannelUrl(channel.contentType, channel.url)}
-														</p>
-													</div>
-												</div>
-												<Button
-													variant="ghost"
-													size="icon"
-													className="h-8 w-8"
-													onClick={() => handleRemoveChannel(channel.id)}
-												>
-													<DeleteIcon className="h-4 w-4" />
-												</Button>
-											</div>
-										))}
-									</div>
+												<X />
+											</Button>
+										</li>
+									))}
+								</ol>
 
-									<Separator />
-
-									<div className="flex gap-2 pt-2">
-										<Button
-											variant="outline"
-											className="flex-1"
-											onClick={() => setStep("select")}
-										>
-											<ArrowLeft className="mr-2 h-4 w-4" />
-											Add More
-										</Button>
-										<Button
-											className="flex-1"
-											disabled={isUpdating}
-											onClick={() => {
-												if (user?.canAddChannel === false) {
-													setUpgradeModalOpen(true);
-												} else {
-													handleSaveChannels();
-												}
-											}}
-										>
-											{isUpdating ? (
-												"..."
-											) : (
-												<>Save {selectedChannels.length} to Group</>
-											)}
-										</Button>
-									</div>
-								</>
-							)}
-						</CardContent>
-					</Card>
+								<footer className="flex flex-col-reverse gap-2 border-t px-4 py-3 sm:flex-row sm:justify-end">
+									<Button variant="outline" size="sm" onClick={() => setStep("select")}>
+										<ArrowLeft />
+										{t("groups2.add.review.more")}
+									</Button>
+									<Button
+										size="sm"
+										disabled={isUpdating}
+										onClick={() => {
+											if (user?.canAddChannel === false) {
+												setUpgradeModalOpen(true);
+											} else {
+												handleSaveChannels();
+											}
+										}}
+									>
+										{isUpdating && <Loader2 className="animate-spin" />}
+										{t("groups2.add.save", {
+											count: String(selectedChannels.length),
+										})}
+									</Button>
+								</footer>
+							</>
+						)}
+					</section>
 
 					{user?.canAddChannel === false && (
 						<UpgradePlanModal

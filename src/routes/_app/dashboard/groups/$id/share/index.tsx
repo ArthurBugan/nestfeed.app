@@ -1,35 +1,28 @@
 "use client";
 
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowLeft, Copy, LinkIcon, Share2, Users } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowLeft, Check, Copy, Info, LinkIcon, Users } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { useLanguage } from "@/components/language-provider";
-import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGroup } from "@/hooks/useQuery/useGroups";
 import { useGenerateShareLink } from "@/hooks/useQuery/useShare";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/dashboard/groups/$id/share/")({
 	component: ShareGroupPage,
 });
 
 function ShareGroupPage() {
-	const router = useNavigate();
+	const radioId = useId();
 	const { t } = useLanguage();
 	const { id } = Route.useParams();
 	const { data: groupData, isLoading } = useGroup(id);
@@ -46,7 +39,7 @@ function ShareGroupPage() {
 	const [shareLink, setShareLink] = useState("");
 	const [linkCopied, setLinkCopied] = useState(false);
 	const [sharePermission, setSharePermission] = useState("view");
-	const [copyDestination, setCopyDestination] = useState("new");
+	const [copyDestination] = useState("new");
 	const generateShareLinkMutation = useGenerateShareLink();
 
 	useEffect(() => {
@@ -73,7 +66,7 @@ function ShareGroupPage() {
 					setShareLink(data?.shareLink || "");
 				},
 				onError: (error) => {
-					toast.error("Error sharing group", { description: error.message });
+					toast.error(t("groups2.share.error"), { description: error.message });
 				},
 			},
 		);
@@ -81,29 +74,69 @@ function ShareGroupPage() {
 
 	const isGeneratingLink = generateShareLinkMutation.isPending;
 
-	const copyLinkToClipboard = () => {
-		navigator.clipboard.writeText(shareLink);
-		setLinkCopied(true);
-		setTimeout(() => setLinkCopied(false), 2000);
+	const copyLinkToClipboard = async () => {
+		try {
+			await navigator.clipboard.writeText(shareLink);
+			setLinkCopied(true);
+			setTimeout(() => setLinkCopied(false), 2000);
+		} catch {
+			toast.error(t("groups2.share.copy.error"));
+		}
 	};
+
+	const permissions = [
+		{ value: "view", role: t("role_viewer"), desc: t("perm_view") },
+		{ value: "edit", role: t("role_editor"), desc: t("perm_edit") },
+		{ value: "admin", role: t("role_admin"), desc: t("perm_admin") },
+	];
+
+	const linkField = (hint: string) => (
+		<div className="space-y-2">
+			<div className="flex gap-2">
+				<Input
+					value={shareLink}
+					readOnly
+					aria-label={t("share_link_title")}
+					onFocus={(e) => e.currentTarget.select()}
+					className="min-w-0 flex-1 font-mono text-xs"
+				/>
+				<Button variant="outline" onClick={copyLinkToClipboard}>
+					{linkCopied ? <Check className="text-primary" /> : <Copy />}
+					{linkCopied ? t("copied") : t("copy")}
+				</Button>
+			</div>
+			<p className="text-xs text-muted-foreground">{hint}</p>
+		</div>
+	);
+
+	const generateButton = (label: string) => (
+		<Button onClick={generateShareLink} disabled={isGeneratingLink}>
+			<LinkIcon />
+			{isGeneratingLink ? t("generating") : label}
+		</Button>
+	);
 
 	return (
 		<div className="space-y-6">
-			<div className="flex items-center justify-between">
-				<DashboardHeader
-					title={groupData ? `Share "${group.name}"` : t("share_group_title")}
-					description={t("share_group_description")}
-				/>
-				<Button variant="outline" size="sm" asChild>
-					<Link to="..">
-						<ArrowLeft className="mr-2 h-4 w-4" />
-						{t("back_to_group")}
-					</Link>
-				</Button>
-			</div>
+			<DashboardHeader
+				title={
+					groupData
+						? t("groups2.share.title", { name: group.name })
+						: t("share_group_title")
+				}
+				description={t("share_group_description")}
+				actions={
+					<Button variant="outline" size="sm" asChild>
+						<Link to="..">
+							<ArrowLeft />
+							{t("back_to_group")}
+						</Link>
+					</Button>
+				}
+			/>
 
-			<div className="grid gap-6 md:grid-cols-3">
-				<div className="md:col-span-2">
+			<div className="grid gap-6 lg:grid-cols-3">
+				<div className="min-w-0 lg:col-span-2">
 					<Tabs
 						value={activeTab}
 						onValueChange={(value) => {
@@ -112,210 +145,152 @@ function ShareGroupPage() {
 						}}
 						className="space-y-4"
 					>
-						<TabsList className="grid w-full grid-cols-2">
+						<TabsList>
 							<TabsTrigger value="collaborate">
-								<Users className="mr-2 h-4 w-4" />
+								<Users />
 								{t("collaborate_tab_title")}
 							</TabsTrigger>
 							<TabsTrigger value="copy">
-								<Copy className="mr-2 h-4 w-4" />
+								<Copy />
 								{t("copy_group_tab_title")}
 							</TabsTrigger>
 						</TabsList>
 
-						<TabsContent value="collaborate" className="space-y-4">
-							<Card>
-								<CardHeader>
-									<CardTitle>{t("collaborate_invite_title")}</CardTitle>
-								</CardHeader>
-								<CardContent className="space-y-4">
-									<div className="space-y-4">
-										<div>
-											<Label>{t("default_permission_title")}</Label>
-											<RadioGroup
-												value={sharePermission}
-												onValueChange={setSharePermission}
-												className="mt-2"
-											>
-												<div className="flex items-center space-x-2">
-													<RadioGroupItem value="view" id={useId()} />
-													<Label htmlFor="view">{t("perm_view")}</Label>
-												</div>
-												<div className="flex items-center space-x-2">
-													<RadioGroupItem value="edit" id={useId()} />
-													<Label htmlFor="edit">{t("perm_edit")}</Label>
-												</div>
-												<div className="flex items-center space-x-2">
-													<RadioGroupItem value="admin" id={useId()} />
-													<Label htmlFor="admin">{t("perm_admin")}</Label>
-												</div>
-											</RadioGroup>
-										</div>
-									</div>
-								</CardContent>
-							</Card>
-
-							<Card>
-								<CardHeader>
-									<CardTitle>{t("share_link_title")}</CardTitle>
-									<CardDescription>{t("share_link_desc")}</CardDescription>
-								</CardHeader>
-								<CardContent className="space-y-4">
-									{shareLink ? (
-										<div className="space-y-2">
-											<div className="flex gap-2">
-												<Input value={shareLink} readOnly className="flex-1" />
-												<Button
-													variant="outline"
-													size="sm"
-													onClick={copyLinkToClipboard}
-												>
-													{linkCopied ? t("copied") : t("copy")}
-												</Button>
-											</div>
-											<p className="text-sm text-muted-foreground">
-												{t("join_as", {
-													role: sharePermission,
-												})}
-											</p>
-										</div>
-									) : (
-										<Button
-											variant="outline"
-											onClick={generateShareLink}
-											disabled={isGeneratingLink}
+						<TabsContent value="collaborate" className="mt-0 space-y-4">
+							<section className="rounded-xl border bg-card shadow-xs">
+								<header className="border-b px-4 py-3">
+									<h2 className="text-sm font-semibold">
+										{t("default_permission_title")}
+									</h2>
+								</header>
+								<RadioGroup
+									value={sharePermission}
+									onValueChange={(v) => {
+										setSharePermission(v);
+										setShareLink("");
+									}}
+									className="gap-2 p-4"
+									aria-label={t("default_permission_title")}
+								>
+									{permissions.map((p) => (
+										<Label
+											key={p.value}
+											htmlFor={`${radioId}-${p.value}`}
+											className={cn(
+												"flex cursor-pointer items-start gap-3 rounded-lg border px-3 py-2.5 font-normal transition-colors hover:bg-accent/40",
+												sharePermission === p.value &&
+													"border-primary/40 bg-primary/5 hover:bg-primary/5",
+											)}
 										>
-											<LinkIcon className="mr-2 h-4 w-4" />
-											{isGeneratingLink ? t("generating") : t("generate_link")}
-										</Button>
-									)}
-								</CardContent>
-							</Card>
+											<RadioGroupItem
+												value={p.value}
+												id={`${radioId}-${p.value}`}
+												className="mt-0.5"
+											/>
+											<span className="space-y-0.5">
+												<span className="block text-sm font-medium">{p.role}</span>
+												<span className="block text-xs text-muted-foreground">
+													{p.desc}
+												</span>
+											</span>
+										</Label>
+									))}
+								</RadioGroup>
+							</section>
+
+							<section className="rounded-xl border bg-card shadow-xs">
+								<header className="border-b px-4 py-3">
+									<h2 className="text-sm font-semibold">{t("share_link_title")}</h2>
+									<p className="mt-0.5 text-xs text-muted-foreground">
+										{t("share_link_desc")}
+									</p>
+								</header>
+								<div className="p-4">
+									{shareLink
+										? linkField(t("join_as", { role: sharePermission }))
+										: generateButton(t("groups2.share.generate"))}
+								</div>
+							</section>
 						</TabsContent>
 
-						<TabsContent value="copy" className="space-y-4">
-							<Card>
-								<CardHeader>
-									<CardTitle>{t("copy_link_title")}</CardTitle>
-									<CardDescription>{t("copy_link_desc")}</CardDescription>
-								</CardHeader>
-								<CardContent className="space-y-4">
-									<div className="space-y-4">
-										<Alert>
-											<Share2 className="h-4 w-4" />
-											<AlertDescription>
-												{t("copy_alert_desc", {
-													count: String(group.channelCount),
-												})}
-											</AlertDescription>
-										</Alert>
-
-										{shareLink ? (
-											<div className="space-y-2">
-												<div className="flex gap-2">
-													<Input
-														value={shareLink}
-														readOnly
-														className="flex-1"
-													/>
-													<Button
-														variant="outline"
-														onClick={copyLinkToClipboard}
-													>
-														{linkCopied ? t("copied") : t("copy")}
-													</Button>
-												</div>
-												<p className="text-sm text-muted-foreground">
-													{t("copy_alert_info")}
-												</p>
-											</div>
-										) : (
-											<Button
-												variant="outline"
-												onClick={generateShareLink}
-												disabled={isGeneratingLink}
-											>
-												<LinkIcon className="mr-2 h-4 w-4" />
-												{isGeneratingLink
-													? t("generating")
-													: t("generate_copy_link")}
-											</Button>
-										)}
+						<TabsContent value="copy" className="mt-0 space-y-4">
+							<section className="rounded-xl border bg-card shadow-xs">
+								<header className="border-b px-4 py-3">
+									<h2 className="text-sm font-semibold">{t("copy_link_title")}</h2>
+									<p className="mt-0.5 text-xs text-muted-foreground">
+										{t("copy_link_desc")}
+									</p>
+								</header>
+								<div className="space-y-4 p-4">
+									<div className="flex items-start gap-2.5 rounded-lg border bg-muted/40 px-3 py-2.5 text-sm">
+										<Info className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+										<p>
+											{t("copy_alert_desc", {
+												count: String(group.channelCount),
+											})}
+										</p>
 									</div>
-								</CardContent>
-							</Card>
+									{shareLink
+										? linkField(t("copy_alert_info"))
+										: generateButton(t("generate_copy_link"))}
+								</div>
+							</section>
 						</TabsContent>
 					</Tabs>
 				</div>
 
-				<div>
-					<Card className="sticky top-6">
-						<CardHeader>
-							<CardTitle>{t("group_details_title")}</CardTitle>
-						</CardHeader>
-						<CardContent className="space-y-4">
-							<div className="space-y-2">
-								<div className="flex items-center justify-between">
+				<aside className="lg:pt-13">
+					<section className="rounded-xl border bg-card shadow-xs lg:sticky lg:top-6">
+						<header className="border-b px-4 py-3">
+							<h2 className="text-sm font-semibold">{t("group_details_title")}</h2>
+						</header>
+						<dl className="divide-y text-sm">
+							<div className="space-y-1.5 px-4 py-3">
+								<div className="flex items-center justify-between gap-2">
 									{isLoading ? (
-										<div className="h-5 w-40 rounded bg-muted animate-pulse" />
+										<Skeleton className="h-4 w-32" />
 									) : (
-										<h3 className="font-medium">{group.name}</h3>
+										<dt className="truncate font-medium">{group.name}</dt>
 									)}
 									{isLoading ? (
-										<div className="h-5 w-20 rounded bg-muted animate-pulse" />
+										<Skeleton className="h-5 w-16" />
 									) : (
-										<Badge>{group.category}</Badge>
+										group.category && (
+											<Badge variant="secondary">{group.category}</Badge>
+										)
 									)}
 								</div>
 								{isLoading ? (
-									<div className="h-4 w-full rounded bg-muted animate-pulse" />
+									<Skeleton className="h-3.5 w-full" />
 								) : (
-									<p className="text-sm text-muted-foreground">
-										{group.description}
-									</p>
+									group.description && (
+										<dd className="text-xs text-muted-foreground">
+											{group.description}
+										</dd>
+									)
 								)}
 							</div>
-
-							<Separator />
-
-							<div className="space-y-2">
-								<div className="flex justify-between">
-									<span className="text-sm text-muted-foreground">
-										{t("share.channels")}
-									</span>
-									{isLoading ? (
-										<div className="h-4 w-10 rounded bg-muted animate-pulse" />
-									) : (
-										<span className="font-medium">{group.channelCount}</span>
-									)}
-								</div>
-								{/* <div className="flex justify-between">
-									<span className="text-sm text-muted-foreground">
-										{t("collaborators_label")}
-									</span>
-									<span className="font-medium">{collaborators.length}</span>
-								</div> */}
+							<div className="flex items-center justify-between px-4 py-3">
+								<dt className="text-muted-foreground">{t("share.channels")}</dt>
+								<dd className="font-medium tabular">
+									{isLoading ? <Skeleton className="h-4 w-8" /> : group.channelCount}
+								</dd>
 							</div>
-
-							<Separator />
-
-							<div className="space-y-2">
-								<h4 className="text-sm font-medium">
-									{t("share_settings_title")}
-								</h4>
-								<p className="text-xs text-muted-foreground">
+							<div className="space-y-1 px-4 py-3">
+								<dt className="text-xs font-medium">{t("share_settings_title")}</dt>
+								<dd className="text-xs text-muted-foreground">
 									{activeTab === "collaborate"
 										? t("share_settings_collab", {
 												permission: sharePermission,
 											})
 										: t("share_settings_copy", {
-												destination: copyDestination,
+												destination: t(`destination_${copyDestination}`),
 											})}
-								</p>
+								</dd>
 							</div>
-						</CardContent>
-					</Card>
-				</div>
+						</dl>
+					</section>
+				</aside>
 			</div>
 		</div>
 	);

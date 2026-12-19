@@ -2,39 +2,40 @@
 
 import { Link } from "@tanstack/react-router";
 import {
-	Calendar,
 	Copy,
-	Edit,
 	ExternalLink,
 	Eye,
+	FolderKanban,
 	Loader2,
 	MoreHorizontal,
+	Pencil,
+	SearchX,
 	Share2,
+	ShieldCheck,
 	Trash2,
 	Users,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { toast } from "sonner";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import {
+	TableAdRow,
+	TableMessageRow,
+	TablePaginationFooter,
+	TableSearch,
+	TableSection,
+	TableSkeletonRows,
+} from "@/components/library-table-kit";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-	Pagination,
-	PaginationContent,
-	PaginationEllipsis,
-	PaginationItem,
-	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
-} from "@/components/ui/pagination";
 import {
 	Table,
 	TableBody,
@@ -50,42 +51,22 @@ import {
 import { ConfirmDialog } from "./confirm-dialog";
 import { IconViewer } from "./icon-picker";
 
-const AdRow: React.FC<{ colSpan: number }> = ({ colSpan }) => {
-	const adRef = useRef<any>(null);
-	useEffect(() => {
-		const w: any = typeof window !== "undefined" ? (window as any) : null;
-		if (
-			w &&
-			w.adsbygoogle &&
-			adRef.current &&
-			!adRef.current.getAttribute("data-adsbygoogle-status")
-		) {
-			try {
-				w.adsbygoogle.push({});
-			} catch (_) {}
-		}
-	}, []);
-	return (
-		<TableRow>
-			<TableCell colSpan={colSpan}>
-				<div className="flex justify-center">
-					<div>
-						<ins
-							className="adsbygoogle"
-							style={{ display: "inline-block", width: 1200, height: 69 }}
-							data-ad-client="ca-pub-4077364511521347"
-							data-ad-slot="2439256813"
-							ref={adRef}
-						></ins>
-					</div>
-				</div>
-			</TableCell>
-		</TableRow>
-	);
-};
+const COLUMNS = [
+	"",
+	"hidden sm:table-cell",
+	"hidden md:table-cell",
+	"hidden lg:table-cell",
+	"hidden lg:table-cell",
+	"w-12",
+];
 
-export function ShareLinksTable() {
-	const { t } = useLanguage();
+function shareUrl(linkType: string, linkCode: string) {
+	const origin = typeof window !== "undefined" ? window.location.origin : "";
+	return `${origin}/share/${linkType}/${linkCode}`;
+}
+
+export function ShareLinksTable({ onCreate }: { onCreate?: () => void } = {}) {
+	const { t, language } = useLanguage();
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemsPerPage, setItemsPerPage] = useState(25);
 	const [searchTerm, setSearchTerm] = useState("");
@@ -118,10 +99,9 @@ export function ShareLinksTable() {
 
 	// Handle copy link to clipboard
 	const handleCopyLink = (linkCode: string, linkType: string) => {
-		const shareUrl = `${window.location.origin}/share/${linkType}/${linkCode}`;
-		navigator.clipboard.writeText(shareUrl);
-		toast.success("Link copied to clipboard", {
-			description: "Share link has been copied to your clipboard.",
+		navigator.clipboard.writeText(shareUrl(linkType, linkCode));
+		toast.success(t("lib2.sharelinks.copied"), {
+			description: t("lib2.sharelinks.copied.desc"),
 		});
 	};
 
@@ -147,356 +127,270 @@ export function ShareLinksTable() {
 		}
 	}, [data]);
 
-	const handleSearchChange = (newSearchTerm: string) => {
-		setSearchTerm(newSearchTerm);
+	const formatDate = (dateString?: string) =>
+		new Date(dateString as string).toLocaleDateString(language, {
+			day: "numeric",
+			month: "short",
+			year: "numeric",
+		});
+
+	const links = data?.data ?? [];
+
+	const permissionBadge = (permission?: string) => {
+		if (!permission) return null;
+		if (permission === "admin")
+			return (
+				<Badge variant="warning">
+					<ShieldCheck /> {t("lib2.sharelinks.perm.admin")}
+				</Badge>
+			);
+		if (permission === "edit")
+			return (
+				<Badge variant="secondary">
+					<Pencil /> {t("lib2.sharelinks.perm.edit")}
+				</Badge>
+			);
+		return (
+			<Badge variant="outline">
+				<Eye /> {t("lib2.sharelinks.perm.view")}
+			</Badge>
+		);
 	};
 
-	const getPaginationPages = (): (number | string)[] => {
-		if (!data?.pagination) return [];
-
-		const totalPages = Math.ceil(data.pagination.total / itemsPerPage);
-		const pages: (number | string)[] = [];
-		const maxVisiblePages = 5;
-
-		if (totalPages <= maxVisiblePages) {
-			// Show all pages if there are few pages
-			for (let i = 1; i <= totalPages; i++) {
-				pages.push(i);
-			}
-		} else {
-			// Show first page
-			pages.push(1);
-
-			if (currentPage > 3) {
-				pages.push("...");
-			}
-
-			// Show pages around current page
-			const startPage = Math.max(2, currentPage - 1);
-			const endPage = Math.min(totalPages - 1, currentPage + 1);
-
-			for (let i = startPage; i <= endPage; i++) {
-				pages.push(i);
-			}
-
-			if (currentPage < totalPages - 2) {
-				pages.push("...");
-			}
-
-			// Show last page
-			pages.push(totalPages);
-		}
-
-		return pages;
-	};
-
-	const formatDate = (dateString?: string) => {
-		if (!dateString) return t("sharelinks.noexpiration");
-		return new Date(dateString).toLocaleDateString();
-	};
-
-	const getPermissionBadgeVariant = (permission?: string) => {
-		switch (permission) {
-			case "admin":
-				return "destructive";
-			case "edit":
-				return "default";
-			case "view":
-			default:
-				return "secondary";
-		}
-	};
-
-	const getLinkTypeBadgeVariant = (linkType: string) => {
-		switch (linkType) {
-			case "copy":
-				return "outline";
-			case "collaborate":
-				return "default";
-			default:
-				return "secondary";
-		}
-	};
+	const typeBadge = (linkType: string) =>
+		linkType === "collaborate" ? (
+			<Badge variant="secondary">
+				<Users /> {t("lib2.sharelinks.type.collaborate")}
+			</Badge>
+		) : (
+			<Badge variant="outline">
+				<Copy /> {t("lib2.sharelinks.type.copy")}
+			</Badge>
+		);
 
 	return (
 		<>
-			<div className="space-y-4">
-				<div className="flex items-center gap-2">
-					<Input
-						placeholder="Search share links, groups, or permissions..."
-						value={searchTerm}
-						onChange={(e) => handleSearchChange(e.target.value)}
-						className="max-w-sm"
-					/>
-				</div>
-
+			<div className="space-y-3">
 				{error && (
-					<div className="text-destructive text-sm">
-						Error loading share links: {error.message}
+					<div
+						role="alert"
+						className="rounded-lg border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+					>
+						{t("lib2.sharelinks.error", { message: error.message })}
 					</div>
 				)}
 
-				<div className="rounded-md border bg-card">
+				<TableSection
+					toolbar={
+						<TableSearch
+							value={searchTerm}
+							onChange={setSearchTerm}
+							placeholder={t("lib2.sharelinks.search")}
+						/>
+					}
+					footer={
+						data && links.length > 0 ? (
+							<TablePaginationFooter
+								page={currentPage}
+								pageSize={itemsPerPage}
+								total={data.pagination.total}
+								onPageChange={setCurrentPage}
+								onPageSizeChange={(size) => {
+									setItemsPerPage(size);
+									setCurrentPage(1); // Reset to first page when changing items per page
+								}}
+							/>
+						) : null
+					}
+				>
 					<Table>
 						<TableHeader>
 							<TableRow>
-								<TableHead>Link Code</TableHead>
-								<TableHead>Group</TableHead>
-								<TableHead>Type</TableHead>
-								<TableHead>Permission</TableHead>
-								<TableHead>Created</TableHead>
-								<TableHead>Expires</TableHead>
-								<TableHead className="text-right">Actions</TableHead>
+								<TableHead className="pl-4">
+									{t("lib2.sharelinks.col.link")}
+								</TableHead>
+								<TableHead className={COLUMNS[1]}>
+									{t("lib2.sharelinks.col.group")}
+								</TableHead>
+								<TableHead className={COLUMNS[2]}>
+									{t("lib2.sharelinks.col.access")}
+								</TableHead>
+								<TableHead className={COLUMNS[3]}>
+									{t("lib2.sharelinks.col.created")}
+								</TableHead>
+								<TableHead className={COLUMNS[4]}>
+									{t("lib2.sharelinks.col.expires")}
+								</TableHead>
+								<TableHead className="w-12 pr-4">
+									<span className="sr-only">
+										{t("lib2.sharelinks.col.actions")}
+									</span>
+								</TableHead>
 							</TableRow>
 						</TableHeader>
 						<TableBody>
 							{isLoading ? (
-								<TableRow>
-									<TableCell colSpan={7} className="h-24 text-center">
-										Loading share links...
-									</TableCell>
-								</TableRow>
-							) : data?.data?.length === 0 ? (
-								<TableRow>
-									<TableCell colSpan={7} className="h-24 text-center">
-										No share links found.
-									</TableCell>
-								</TableRow>
+								<TableSkeletonRows columns={COLUMNS} avatar="rounded-md" />
+							) : links.length === 0 ? (
+								<TableMessageRow colSpan={6}>
+									{debouncedSearchTerm ? (
+										<EmptyState
+											icon={SearchX}
+											title={t("common.empty.search", {
+												query: debouncedSearchTerm,
+											})}
+											description={t("common.empty.search.desc")}
+										/>
+									) : (
+										<EmptyState
+											icon={Share2}
+											title={t("lib2.sharelinks.empty.title")}
+											description={t("lib2.sharelinks.empty.desc")}
+											action={
+												onCreate ? (
+													<Button
+														size="sm"
+														variant="outline"
+														onClick={onCreate}
+													>
+														<Share2 /> {t("sharelinks.create")}
+													</Button>
+												) : undefined
+											}
+										/>
+									)}
+								</TableMessageRow>
 							) : (
-								data?.data?.map?.((link, idx) => (
-									<>
-										{adIndices.includes(idx) && (
-											<AdRow colSpan={7} key={`ad-${link.id}-${idx}`} />
-										)}
-										<TableRow key={link.id}>
-											<TableCell>
-												<div className="flex items-center gap-2">
-													<Badge variant="outline">{link.linkCode}</Badge>
+								links.map((link, idx) => (
+									<Fragment key={link.id}>
+										{adIndices.includes(idx) && <TableAdRow colSpan={6} />}
+										<TableRow>
+											<TableCell className="pl-4">
+												<div className="flex min-w-0 items-center gap-2">
+													<code className="max-w-[10rem] truncate rounded-md border bg-muted/50 px-1.5 py-0.5 font-mono text-xs">
+														{link.linkCode}
+													</code>
 													<Button
 														variant="ghost"
-														size="icon"
-														className="h-6 w-6 p-0"
+														size="icon-sm"
+														className="size-7"
 														onClick={() =>
 															handleCopyLink(link.linkCode, link.linkType)
 														}
+														aria-label={t("lib2.sharelinks.copy")}
 													>
-														<Copy className="h-3 w-3" />
-														<span className="sr-only">Copy link</span>
+														<Copy className="size-3.5 text-muted-foreground" />
 													</Button>
 												</div>
-											</TableCell>
-											<TableCell>
-												<div className="flex items-center gap-2">
-													<Avatar className="h-6 w-6">
-														<IconViewer
-															icon={link.groupIcon || "/placeholder.svg"}
-														/>
-														<AvatarFallback>
-															<Users className="h-3 w-3" />
-														</AvatarFallback>
-													</Avatar>
-													<Link
-														to={`/dashboard/groups/$id`}
-														params={{ id: link.group_id }}
-														className="hover:underline"
-													>
+												{link.groupName && (
+													<p className="mt-1 max-w-[14rem] truncate text-xs text-muted-foreground sm:hidden">
 														{link.groupName}
-													</Link>
-												</div>
-											</TableCell>
-											<TableCell>
-												<Badge variant={getLinkTypeBadgeVariant(link.linkType)}>
-													{link.linkType === "collaborate" ? (
-														<>
-															<Users className="mr-1 h-3 w-3" />
-															Collaborate
-														</>
-													) : (
-														<>
-															<Copy className="mr-1 h-3 w-3" />
-															Copy
-														</>
-													)}
-												</Badge>
-											</TableCell>
-											<TableCell>
-												{link.permission && (
-													<Badge
-														variant={getPermissionBadgeVariant(link.permission)}
-													>
-														{link.permission === "admin" ? (
-															<>
-																<Edit className="mr-1 h-3 w-3" />
-																Admin
-															</>
-														) : link.permission === "edit" ? (
-															<>
-																<Edit className="mr-1 h-3 w-3" />
-																Edit
-															</>
-														) : (
-															<>
-																<Eye className="mr-1 h-3 w-3" />
-																View
-															</>
-														)}
-													</Badge>
+													</p>
 												)}
 											</TableCell>
-											<TableCell>
-												<div className="flex items-center gap-1">
-													<Calendar className="h-3 w-3 text-muted-foreground" />
-													<span className="text-sm">
-														{link.createdAt
-															? new Date(link.createdAt).toLocaleDateString()
-															: t("sharelinks.unknown")}
+											<TableCell className={COLUMNS[1]}>
+												<Link
+													to="/dashboard/groups/$id"
+													params={{ id: link.group_id }}
+													className="inline-flex max-w-[14rem] items-center gap-2 hover:underline hover:underline-offset-4"
+												>
+													{link.groupIcon ? (
+														<IconViewer icon={link.groupIcon} size={16} />
+													) : (
+														<FolderKanban className="size-4 text-muted-foreground" />
+													)}
+													<span className="truncate">
+														{link.groupName || t("sharelinks.unknown")}
 													</span>
+												</Link>
+											</TableCell>
+											<TableCell className={COLUMNS[2]}>
+												<div className="flex flex-wrap items-center gap-1.5">
+													{typeBadge(link.linkType)}
+													{permissionBadge(link.permission)}
 												</div>
 											</TableCell>
-											<TableCell>
-												<div className="flex items-center gap-1">
-													<Calendar className="h-3 w-3 text-muted-foreground" />
-													<span className="text-sm">
-														{formatDate(link.expiresAt)}
-													</span>
-												</div>
+											<TableCell
+												className={`${COLUMNS[3]} text-muted-foreground`}
+											>
+												{link.createdAt
+													? formatDate(link.createdAt)
+													: t("sharelinks.unknown")}
 											</TableCell>
-											<TableCell className="text-right">
+											<TableCell
+												className={`${COLUMNS[4]} text-muted-foreground`}
+											>
+												{link.expiresAt
+													? formatDate(link.expiresAt)
+													: t("sharelinks.noexpiration")}
+											</TableCell>
+											<TableCell className="pr-4 text-right">
 												<DropdownMenu>
 													<DropdownMenuTrigger asChild>
-														<Button variant="ghost" size="icon">
-															<MoreHorizontal className="h-4 w-4" />
-															<span className="sr-only">Open menu</span>
+														<Button
+															variant="ghost"
+															size="icon-sm"
+															aria-label={t("lib2.sharelinks.menu")}
+														>
+															<MoreHorizontal className="text-muted-foreground" />
 														</Button>
 													</DropdownMenuTrigger>
-													<DropdownMenuContent align="end">
+													<DropdownMenuContent align="end" className="w-44">
 														<DropdownMenuItem
 															onClick={() =>
 																handleCopyLink(link.linkCode, link.linkType)
 															}
 														>
-															<Copy className="mr-2 h-4 w-4" />
-															Copy link
+															<Copy />
+															{t("lib2.sharelinks.copy")}
 														</DropdownMenuItem>
 														<DropdownMenuItem asChild>
 															<a
-																href={`${window.location.origin}/share/${link.linkType}/${link.linkCode}`}
+																href={shareUrl(link.linkType, link.linkCode)}
 																target="_blank"
 																rel="noopener noreferrer"
 															>
-																<ExternalLink className="mr-2 h-4 w-4" />
-																Test link
+																<ExternalLink />
+																{t("lib2.sharelinks.open")}
 															</a>
 														</DropdownMenuItem>
-														<DropdownMenuItem
-															onClick={() =>
-																handleCopyLink(link.linkCode, link.linkType)
-															}
-														>
-															<Share2 className="mr-2 h-4 w-4" />
-															Share
-														</DropdownMenuItem>
+														<DropdownMenuSeparator />
 														<DropdownMenuItem
 															onClick={() =>
 																handleDeleteShareLink(link.id, link.linkCode)
 															}
-															className="text-destructive"
+															variant="destructive"
 															disabled={isDeletingLink}
 														>
 															{isDeletingLink ? (
-																<Loader2 className="animate-spin mr-2 h-4 w-4" />
+																<Loader2 className="animate-spin" />
 															) : (
-																<Trash2 className="mr-2 h-4 w-4" />
+																<Trash2 />
 															)}
-															Delete link
+															{t("lib2.sharelinks.delete")}
 														</DropdownMenuItem>
 													</DropdownMenuContent>
 												</DropdownMenu>
 											</TableCell>
 										</TableRow>
-									</>
+									</Fragment>
 								))
 							)}
 						</TableBody>
 					</Table>
-				</div>
-
-				{data && data.data?.length > 0 && (
-					<div className="flex items-center justify-between">
-						<div className="flex items-center gap-2 text-sm text-muted-foreground">
-							<span className="whitespace-nowrap">Items per page:</span>
-							<select
-								value={itemsPerPage}
-								onChange={(e) => {
-									setItemsPerPage(Number(e.target.value));
-									setCurrentPage(1); // Reset to first page when changing items per page
-								}}
-								className="border rounded px-2 py-1 h-8"
-							>
-								<option value="10">10</option>
-								<option value="25">25</option>
-								<option value="50">50</option>
-								<option value="100">100</option>
-							</select>
-						</div>
-						<Pagination>
-							<PaginationContent>
-								<PaginationItem>
-									<PaginationPrevious
-										size={"sm"}
-										onClick={() =>
-											setCurrentPage((prev) => Math.max(prev - 1, 1))
-										}
-										isActive={currentPage === 1}
-									/>
-								</PaginationItem>
-
-								{getPaginationPages().map((page) => (
-									<PaginationItem key={`page-${page}`}>
-										{page === "..." ? (
-											<PaginationEllipsis />
-										) : (
-											<PaginationLink
-												size={"sm"}
-												onClick={() => setCurrentPage(page as number)}
-												isActive={currentPage === page}
-											>
-												{page}
-											</PaginationLink>
-										)}
-									</PaginationItem>
-								))}
-
-								<PaginationItem>
-									<PaginationNext
-										size={"sm"}
-										onClick={() =>
-											setCurrentPage((prev) =>
-												Math.min(
-													prev + 1,
-													Math.ceil(data.pagination.total / itemsPerPage),
-												),
-											)
-										}
-										isActive={
-											currentPage >=
-											Math.ceil(data.pagination.total / itemsPerPage)
-										}
-									/>
-								</PaginationItem>
-							</PaginationContent>
-						</Pagination>
-					</div>
-				)}
+				</TableSection>
 			</div>
 
 			<ConfirmDialog
 				open={!!deleteConfirm}
 				onOpenChange={(open) => !open && setDeleteConfirm(null)}
-				title="Delete Share Link"
-				description={`Are you sure you want to delete share link "${deleteConfirm?.linkCode}"? This action cannot be undone.`}
+				title={t("lib2.sharelinks.delete.title")}
+				description={t("lib2.sharelinks.delete.desc", {
+					code: deleteConfirm?.linkCode ?? "",
+				})}
 				onConfirm={handleConfirmDeleteShareLink}
-				confirmText="Delete"
+				cancelText={t("lib2.cancel")}
+				confirmText={t("lib2.delete")}
 				variant="destructive"
 			/>
 		</>

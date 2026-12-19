@@ -6,17 +6,9 @@ import { ArrowLeft } from "lucide-react";
 import type React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { CompactHeader } from "@/components/compact-header";
 import { useLanguage } from "@/components/language-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardFooter,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import {
 	Form,
 	FormControl,
@@ -30,6 +22,7 @@ import {
 	type ForgotPasswordRequest,
 	useForgotPasswordMutation,
 } from "@/hooks/mutations/useAuthMutations";
+import { AuthShell } from "../-auth-shell";
 
 export const Route = createFileRoute("/_auth/forgot-password/")({
 	component: ForgotPasswordPage,
@@ -38,7 +31,7 @@ export const Route = createFileRoute("/_auth/forgot-password/")({
 function ForgotPasswordPage() {
 	const { t } = useLanguage();
 	const forgotPasswordSchema = z.object({
-		email: z.email(),
+		email: z.email(t("login.validation.email.invalid")),
 	});
 
 	type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
@@ -73,68 +66,63 @@ function ForgotPasswordPage() {
 	};
 
 	return (
-		<div className="min-h-screen bg-background flex flex-col">
-			<CompactHeader />
-			<div className="flex-1 flex items-center justify-center px-4 py-12">
-				<div className="w-full max-w-md space-y-8">
-					<Card>
-						<CardHeader className="space-y-1">
-							<CardTitle className="text-2xl font-bold text-center">
-								{t("forgot.title")}
-							</CardTitle>
-						</CardHeader>
-						<Form {...form}>
-							<form onSubmit={form.handleSubmit(onSubmit)}>
-								<CardContent className="space-y-4">
-									{form.formState.errors.root && (
-										<Alert variant="destructive">
-											<AlertDescription>
-												{form.formState.errors.root.message}
-											</AlertDescription>
-										</Alert>
-									)}
+		<AuthShell
+			title={t("forgot.title")}
+			description={t("forgot.description")}
+			footer={
+				<Link
+					to="/login"
+					className="inline-flex items-center gap-1.5 rounded-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+				>
+					<ArrowLeft className="size-4" />
+					{t("forgot.backsignin")}
+				</Link>
+			}
+		>
+			<Form {...form}>
+				<form
+					onSubmit={form.handleSubmit(onSubmit)}
+					className="space-y-4"
+					noValidate
+				>
+					{form.formState.errors.root && (
+						<Alert variant="destructive" className="text-sm">
+							<AlertDescription>
+								{form.formState.errors.root.message}
+							</AlertDescription>
+						</Alert>
+					)}
 
-									<FormField
-										control={form.control}
-										name="email"
-										render={({ field }) => (
-											<FormItem>
-												<FormLabel>{t("forgot.email")}</FormLabel>
-												<FormControl>
-													<Input
-														type="email"
-														placeholder={t("forgot.email.placeholder")}
-														{...field}
-													/>
-												</FormControl>
-												<FormMessage />
-											</FormItem>
-										)}
+					<FormField
+						control={form.control}
+						name="email"
+						render={({ field }) => (
+							<FormItem className="space-y-1.5">
+								<FormLabel>{t("forgot.email")}</FormLabel>
+								<FormControl>
+									<Input
+										type="email"
+										autoComplete="email"
+										placeholder={t("forgot.email.placeholder")}
+										{...field}
 									/>
-								</CardContent>
-								<CardFooter className="flex flex-col space-y-4">
-									<Button
-										type="submit"
-										variant="outline"
-										className="w-full mt-4"
-										disabled={forgotPasswordMutation.isPending}
-									>
-										{forgotPasswordMutation.isPending
-											? t("forgot.sending")
-											: t("forgot.send")}
-									</Button>
-									<Button variant="ghost" className="w-full" asChild>
-										<Link to="/login">
-											<ArrowLeft className="mr-2 h-4 w-4" />
-											{t("forgot.backsignin")}
-										</Link>
-									</Button>
-								</CardFooter>
-							</form>
-						</Form>
-					</Card>
-				</div>
-			</div>
-		</div>
+								</FormControl>
+								<FormMessage />
+							</FormItem>
+						)}
+					/>
+
+					<Button
+						type="submit"
+						className="w-full"
+						disabled={forgotPasswordMutation.isPending}
+					>
+						{forgotPasswordMutation.isPending
+							? t("forgot.sending")
+							: t("forgot.send")}
+					</Button>
+				</form>
+			</Form>
+		</AuthShell>
 	);
 }

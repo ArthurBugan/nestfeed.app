@@ -27,7 +27,14 @@ export interface User {
 // Query function to fetch the current user
 const getUser = async (): Promise<User> => {
 	const response = await apiClient.get<ApiResponse<User>>("api/v3/me");
-	await Clarity.identify(response.data.id, "", "", response.data.username);
+	// Analytics must never break the user query (ad-blockers stub/ block Clarity).
+	try {
+		void Promise.resolve(
+			Clarity.identify(response.data.id, "", "", response.data.username),
+		).catch(() => {});
+	} catch {
+		// ignore
+	}
 	return response.data;
 };
 

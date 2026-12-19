@@ -1,16 +1,37 @@
 "use client";
 
 import { Link } from "@tanstack/react-router";
-import { Menu, X } from "lucide-react";
-import { useState } from "react";
-import { YoutubeIcon } from "@/components/brand-icons";
+import { Menu, Moon, Sun, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
+import { Logo } from "@/components/logo";
+import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { LanguageSelector } from "./language-selector";
 
 interface CompactHeaderProps {
 	homeLink?: string;
 	showGetStarted?: boolean;
+}
+
+export function ThemeToggle({ className }: { className?: string }) {
+	const { resolvedTheme, setTheme } = useTheme();
+	const [mounted, setMounted] = useState(false);
+	useEffect(() => setMounted(true), []);
+	const isDark = mounted && resolvedTheme === "dark";
+
+	return (
+		<Button
+			variant="ghost"
+			size="icon-sm"
+			className={cn("text-muted-foreground hover:text-foreground", className)}
+			aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+			onClick={() => setTheme(isDark ? "light" : "dark")}
+		>
+			{isDark ? <Sun /> : <Moon />}
+		</Button>
+	);
 }
 
 export function CompactHeader({
@@ -20,128 +41,103 @@ export function CompactHeader({
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const { t } = useLanguage();
 
-	return (
-		<header className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-			<div className="container mx-auto px-4 h-12 flex items-center justify-between">
-				<Link to={homeLink} className="flex items-center gap-2">
-					<YoutubeIcon className="h-5 w-5 text-primary" />
-					<span className="font-semibold">Groupify</span>
-				</Link>
+	const links = [
+		{ href: "/#features", label: t("nav.features") },
+		{ href: "/#how-it-works", label: t("landing.how.nav") },
+		{ href: "/#pricing", label: t("nav.pricing") },
+		{ href: "/blog", label: t("nav.blog") },
+	];
 
-				<div className="hidden md:flex items-center gap-6">
+	return (
+		<header className="sticky top-0 z-50 border-b border-border/70 bg-background/85 backdrop-blur-md supports-[backdrop-filter]:bg-background/70">
+			<div className="container mx-auto flex h-14 items-center justify-between gap-6 px-4">
+				<div className="flex items-center gap-8">
 					<Link
-						to="/dashboard"
-						className="text-sm hover:text-foreground/80 transition-colors"
+						to={homeLink}
+						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+						aria-label="NestFeed home"
 					>
-						{t("nav.dashboard")}
+						<Logo />
 					</Link>
-					<a
-						href="#features"
-						className="text-sm hover:text-foreground/80 transition-colors"
-					>
-						{t("nav.features")}
-					</a>
-					<a
-						href="#integrations"
-						className="text-sm hover:text-foreground/80 transition-colors"
-					>
-						{t("nav.integrations")}
-					</a>
-					<a
-						href="#pricing"
-						className="text-sm hover:text-foreground/80 transition-colors"
-					>
-						{t("nav.pricing")}
-					</a>
-					<a
-						href="#testimonials"
-						className="text-sm hover:text-foreground/80 transition-colors"
-					>
-						{t("nav.reviews")}
-					</a>
-					<Link
-						to="/blog"
-						className="text-sm hover:text-foreground/80 transition-colors"
-					>
-						{t("nav.blog")}
-					</Link>
+
+					<nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+						{links.map((link) => (
+							<a
+								key={link.href}
+								href={link.href}
+								className="rounded-md px-2.5 py-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
+							>
+								{link.label}
+							</a>
+						))}
+					</nav>
 				</div>
 
-				<div className="hidden md:flex items-center gap-2">
+				<div className="hidden items-center gap-1 md:flex">
 					<LanguageSelector />
+					<ThemeToggle />
+					<div className="mx-2 h-5 w-px bg-border" />
 					<Button size="sm" variant="ghost" asChild>
 						<Link to="/login">{t("nav.signin")}</Link>
 					</Button>
-					<Button size="sm" variant="ghost" asChild>
-						<Link to="/register">{t("nav.getstarted")}</Link>
-					</Button>
+					{showGetStarted ? (
+						<Button size="sm" asChild>
+							<Link to="/register">{t("nav.getstarted")}</Link>
+						</Button>
+					) : (
+						<Button size="sm" variant="outline" asChild>
+							<Link to="/dashboard">{t("nav.dashboard")}</Link>
+						</Button>
+					)}
 				</div>
 
-				<Button
-					variant="ghost"
-					size="icon"
-					className="md:hidden"
-					aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-					onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-				>
-					{mobileMenuOpen ? (
-						<X className="h-5 w-5" />
-					) : (
-						<Menu className="h-5 w-5" />
-					)}
-				</Button>
+				<div className="flex items-center gap-1 md:hidden">
+					<ThemeToggle />
+					<Button
+						variant="ghost"
+						size="icon-sm"
+						aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+						aria-expanded={mobileMenuOpen}
+						onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+					>
+						{mobileMenuOpen ? <X /> : <Menu />}
+					</Button>
+				</div>
 			</div>
 
 			{mobileMenuOpen && (
-				<div className="md:hidden border-t py-4">
-					<div className="flex flex-col gap-2 px-4">
-						<LanguageSelector />
+				<div className="border-t bg-background md:hidden">
+					<nav className="container mx-auto flex flex-col px-4 py-3" aria-label="Mobile">
+						{links.map((link) => (
+							<a
+								key={link.href}
+								href={link.href}
+								onClick={() => setMobileMenuOpen(false)}
+								className="rounded-md px-2 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
+							>
+								{link.label}
+							</a>
+						))}
 						<Link
 							to="/dashboard"
-							className="text-sm hover:text-foreground/80 transition-colors"
+							className="rounded-md px-2 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
 						>
 							{t("nav.dashboard")}
 						</Link>
-						<a
-							href="#features"
-							className="text-sm hover:text-foreground/80 transition-colors"
-						>
-							{t("nav.features")}
-						</a>
-						<a
-							href="#integrations"
-							className="text-sm hover:text-foreground/80 transition-colors"
-						>
-							{t("nav.integrations")}
-						</a>
-						<a
-							href="#pricing"
-							className="text-sm hover:text-foreground/80 transition-colors"
-						>
-							{t("nav.pricing")}
-						</a>
-						<a
-							href="#testimonials"
-							className="text-sm hover:text-foreground/80 transition-colors"
-						>
-							{t("nav.reviews")}
-						</a>
-						<Link
-							to="/blog"
-							className="text-sm hover:text-foreground/80 transition-colors"
-						>
-							{t("nav.blog")}
-						</Link>
-						{showGetStarted && (
-							<Button
-								size="sm"
-								asChild
-								className="bg-primary hover:bg-primary/90 mt-2"
-							>
-								<Link to="/register">{t("nav.getstarted")}</Link>
-							</Button>
-						)}
-					</div>
+						<div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
+							<LanguageSelector />
+							<div className="flex gap-2">
+								<Button size="sm" variant="outline" asChild>
+									<Link to="/login">{t("nav.signin")}</Link>
+								</Button>
+								{showGetStarted && (
+									<Button size="sm" asChild>
+										<Link to="/register">{t("nav.getstarted")}</Link>
+									</Button>
+								)}
+							</div>
+						</div>
+					</nav>
 				</div>
 			)}
 		</header>

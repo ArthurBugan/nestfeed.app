@@ -13,6 +13,8 @@ export interface ShareLink {
 	permission?: string;
 	createdAt?: string;
 	expiresAt?: string;
+	groupName?: string;
+	groupIcon?: string;
 }
 
 export interface ConsumedShareLinkResponse {

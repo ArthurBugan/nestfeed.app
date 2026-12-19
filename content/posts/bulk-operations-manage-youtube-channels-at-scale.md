@@ -2,11 +2,11 @@
 id: guide-bulk-operations
 slug: bulk-operations-manage-youtube-channels-at-scale
 title: "Bulk Operations: Managing YouTube Channels at Scale"
-description: "When you inherit 80 subscriptions or restructure a workspace, one-channel-at-a-time operations die. How to move, remove, merge, and categorize many channels at once in Groupify."
+description: "When you inherit 80 subscriptions or restructure a workspace, one-channel-at-a-time operations die. How to move, remove, merge, and categorize many channels at once in NestFeed."
 date: "2026-10-05"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
@@ -15,7 +15,7 @@ featured: false
 
 The difference between a channel organizer you actually use and one you abandon is rarely the features on day one. It is the features you need on **move-out day** — the day you inherited someone else's 80-channel subscriptions list, or decided your "Technology" group had become an unsortable heap, or took over a team collection from a departed teammate. That day, one-channel-at-a-time operations die.
 
-Groupify's bulk operations exist for exactly those days. Here are the patterns we see most often, so you can plan your restructuring instead of surviving it.
+NestFeed's bulk operations exist for exactly those days. Here are the patterns we see most often, so you can plan your restructuring instead of surviving it.
 
 ## Pattern 1: The inheritance (moving in someone else's chaos)
 
@@ -42,7 +42,7 @@ Merging workspaces or teams? Merging one team's groups into another's is a super
 
 - Decide on the canonical names before touching anything (two "Research" groups will confuse everybody tomorrow).
 - Move channels group-by-group; you'll preserve structure.
-- Remove duplicate channels. Groupify makes this visible and quickly handled in bulk.
+- Remove duplicate channels. NestFeed makes this visible and quickly handled in bulk.
 - Re-authorize share links — old links should be updated or retired deliberately rather than accidentally left pointing at retired collections.
 
 ## Pattern 4: The sweep (removing stale channels)
@@ -59,4 +59,4 @@ Removing in bulk at a set rhythm is a small ritual — but it is what keeps a 20
 
 Bulk operations are not a "power user" novelty — they are the response of the tool to a simple observation: reorganizing is a project, maintaining it is a habit, and both are impossible at scale one channel at a time. If you have a restructure on deck, block 30 minutes and design it for multi-select from the first click.
 
-If you're new to this, read "Getting Started With Groupify: Your First 10 Minutes" first and build the flat version of your system before you plan the big restructure. Then, when the split day arrives, bulk operations are there to make it last an afternoon — not a weekend.
+If you're new to this, read "Getting Started With NestFeed: Your First 10 Minutes" first and build the flat version of your system before you plan the big restructure. Then, when the split day arrives, bulk operations are there to make it last an afternoon — not a weekend.

@@ -1,35 +1,33 @@
 "use client";
 
-import { Link } from "@tanstack/react-router";
 import {
 	ExternalLink,
-	FolderKanban,
 	Globe,
 	Loader2,
 	MoreHorizontal,
-	Pencil,
+	SearchX,
 	Trash2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
+import {
+	TableAdRow,
+	TableMessageRow,
+	TablePaginationFooter,
+	TableSearch,
+	TableSection,
+	TableSkeletonRows,
+} from "@/components/library-table-kit";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
+	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-	Pagination,
-	PaginationContent,
-	PaginationEllipsis,
-	PaginationItem,
-	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
-} from "@/components/ui/pagination";
 import {
 	Table,
 	TableBody,
@@ -44,39 +42,15 @@ import {
 } from "@/hooks/useQuery/useWebsites";
 import { getChannelUrl } from "@/lib/utils";
 
-const AdRow: React.FC<{ colSpan: number }> = ({ colSpan }) => {
-	const adRef = useRef<any>(null);
-	useEffect(() => {
-		const w: any = typeof window !== "undefined" ? (window as any) : null;
-		if (
-			w &&
-			w.adsbygoogle &&
-			adRef.current &&
-			!adRef.current.getAttribute("data-adsbygoogle-status")
-		) {
-			try {
-				w.adsbygoogle.push({});
-			} catch (_) {}
-		}
-	}, []);
-	return (
-		<TableRow>
-			<TableCell colSpan={colSpan}>
-				<div className="flex justify-center">
-					<div>
-						<ins
-							className="adsbygoogle"
-							style={{ display: "inline-block", width: 1200, height: 69 }}
-							data-ad-client="ca-pub-4077364511521347"
-							data-ad-slot="2439256813"
-							ref={adRef}
-						></ins>
-					</div>
-				</div>
-			</TableCell>
-		</TableRow>
-	);
-};
+const COLUMNS = ["", "hidden md:table-cell", "hidden sm:table-cell", "w-12"];
+
+function displayHost(url: string) {
+	try {
+		return new URL(getChannelUrl("website", url)).host.replace(/^www\./, "");
+	} catch {
+		return url;
+	}
+}
 
 export function AllWebsitesTable() {
 	const { t } = useLanguage();
@@ -99,10 +73,6 @@ export function AllWebsitesTable() {
 		deleteWebsite({ websiteId });
 	};
 
-	const totalPages = data?.pagination?.total
-		? Math.ceil(data.pagination.total / itemsPerPage)
-		: 1;
-
 	useEffect(() => {
 		const timer = setTimeout(() => {
 			setDebouncedSearchTerm(searchTerm);
@@ -123,115 +93,161 @@ export function AllWebsitesTable() {
 		}
 	}, [data?.pagination?.total, itemsPerPage]);
 
+	const websites = data?.data || [];
+	const shouldShowAd = adIndices.includes(currentPage * itemsPerPage);
+
 	if (error) {
 		return (
-			<div className="text-center py-4 text-destructive">
+			<div
+				role="alert"
+				className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-destructive"
+			>
 				{t("all.websites.error")}
 			</div>
 		);
 	}
 
-	const websites = data?.data || [];
-	const shouldShowAd = adIndices.includes(currentPage * itemsPerPage);
-
 	return (
-		<div className="space-y-4">
-			<div className="flex items-center gap-2">
-				<Input
-					placeholder={t("all.websites.search")}
+		<TableSection
+			toolbar={
+				<TableSearch
 					value={searchTerm}
-					onChange={(e) => setSearchTerm(e.target.value)}
-					className="max-w-sm"
+					onChange={setSearchTerm}
+					placeholder={t("all.websites.search")}
 				/>
-			</div>
-
-			<div className="rounded-md border bg-card">
-				<Table>
-					<TableHeader>
-						<TableRow>
-							<TableHead>{t("all.websites.website")}</TableHead>
-							<TableHead>{t("all.websites.url")}</TableHead>
-							<TableHead>{t("all.websites.group")}</TableHead>
-							<TableHead className="text-right">
-								{t("all.websites.actions")}
-							</TableHead>
-						</TableRow>
-					</TableHeader>
-					<TableBody>
-						{isLoading ? (
-							<TableRow>
-								<TableCell colSpan={4} className="h-24 text-center">
-									<Loader2 className="h-6 w-6 animate-spin mx-auto" />
-								</TableCell>
-							</TableRow>
-						) : websites.length === 0 ? (
-							<TableRow>
-								<TableCell colSpan={4} className="h-24 text-center">
-									{t("all.websites.empty")}
-								</TableCell>
-							</TableRow>
-						) : (
-							websites.map((website, index) => (
-								<>
-									<TableRow key={website.id}>
-										<TableCell>
-											<div className="flex items-center gap-3">
-												<Avatar className="h-10 w-10">
+			}
+			footer={
+				websites.length > 0 ? (
+					<TablePaginationFooter
+						page={currentPage}
+						pageSize={itemsPerPage}
+						total={data?.pagination?.total ?? websites.length}
+						onPageChange={setCurrentPage}
+						onPageSizeChange={(size) => {
+							setItemsPerPage(size);
+							setCurrentPage(1);
+						}}
+					/>
+				) : null
+			}
+		>
+			<Table>
+				<TableHeader>
+					<TableRow>
+						<TableHead className="pl-4">{t("all.websites.website")}</TableHead>
+						<TableHead className={COLUMNS[1]}>
+							{t("all.websites.url")}
+						</TableHead>
+						<TableHead className={COLUMNS[2]}>
+							{t("all.websites.group")}
+						</TableHead>
+						<TableHead className="w-12 pr-4">
+							<span className="sr-only">{t("all.websites.actions")}</span>
+						</TableHead>
+					</TableRow>
+				</TableHeader>
+				<TableBody>
+					{isLoading ? (
+						<TableSkeletonRows columns={COLUMNS} avatar="rounded-md" />
+					) : websites.length === 0 ? (
+						<TableMessageRow colSpan={4}>
+							{debouncedSearchTerm ? (
+								<EmptyState
+									icon={SearchX}
+									title={t("common.empty.search", {
+										query: debouncedSearchTerm,
+									})}
+									description={t("common.empty.search.desc")}
+								/>
+							) : (
+								<EmptyState
+									icon={Globe}
+									title={t("all.websites.empty")}
+									description={t("lib2.websites.empty.desc")}
+								/>
+							)}
+						</TableMessageRow>
+					) : (
+						websites.map((website, index) => {
+							const href = getChannelUrl("website", website.url);
+							return (
+								<Fragment key={website.id}>
+									<TableRow>
+										<TableCell className="pl-4">
+											<div className="flex min-w-0 items-center gap-3">
+												<Avatar className="size-8 shrink-0 rounded-md border">
 													<AvatarImage
 														src={website.thumbnail || "/placeholder.svg"}
-														alt={website.name}
+														alt=""
+														className="object-cover"
 													/>
-													<AvatarFallback>
-														<Globe className="h-5 w-5" />
+													<AvatarFallback className="rounded-md bg-muted">
+														<Globe className="size-4 text-muted-foreground" />
 													</AvatarFallback>
 												</Avatar>
-												<div>
-													<p className="font-medium">{website.name}</p>
+												<div className="min-w-0">
+													<p className="max-w-[14rem] truncate font-medium sm:max-w-xs">
+														{website.name}
+													</p>
+													<p className="max-w-[14rem] truncate text-xs text-muted-foreground md:hidden">
+														{displayHost(website.url)}
+														{website.groupName ? (
+															<span className="sm:hidden">
+																{` · ${website.groupName}`}
+															</span>
+														) : null}
+													</p>
 												</div>
 											</div>
 										</TableCell>
-										<TableCell>
+										<TableCell className={COLUMNS[1]}>
 											<a
-												href={getChannelUrl("website", website.url)}
+												href={href}
 												target="_blank"
 												rel="noopener noreferrer"
-												className="text-sm text-muted-foreground hover:underline"
+												className="block max-w-xs truncate text-muted-foreground hover:text-foreground hover:underline hover:underline-offset-4"
 											>
 												{website.url}
 											</a>
 										</TableCell>
-										<TableCell>{website.groupName || "-"}</TableCell>
-										<TableCell className="text-right">
+										<TableCell
+											className={`${COLUMNS[2]} text-muted-foreground`}
+										>
+											{website.groupName || "—"}
+										</TableCell>
+										<TableCell className="pr-4 text-right">
 											<DropdownMenu>
 												<DropdownMenuTrigger asChild>
 													<Button
 														variant="ghost"
-														size="icon"
-														className="h-8 w-8"
+														size="icon-sm"
+														aria-label={t("all.websites.openmenu")}
 													>
-														<MoreHorizontal className="h-4 w-4" />
-														<span className="sr-only">
-															{t("all.websites.openMenu")}
-														</span>
+														<MoreHorizontal className="text-muted-foreground" />
 													</Button>
 												</DropdownMenuTrigger>
-												<DropdownMenuContent align="end">
+												<DropdownMenuContent align="end" className="w-44">
 													<DropdownMenuItem asChild>
 														<a
-															href={getChannelUrl("website", website.url)}
+															href={href}
 															target="_blank"
 															rel="noopener noreferrer"
 														>
-															<ExternalLink className="mr-2 h-4 w-4" />
+															<ExternalLink />
 															{t("all.websites.visit")}
 														</a>
 													</DropdownMenuItem>
+													<DropdownMenuSeparator />
 													<DropdownMenuItem
-														className="text-destructive"
+														variant="destructive"
 														onClick={() => handleDeleteWebsite(website.id)}
 														disabled={isDeletingWebsite}
 													>
-														<Trash2 className="mr-2 h-4 w-4" />
+														{isDeletingWebsite ? (
+															<Loader2 className="animate-spin" />
+														) : (
+															<Trash2 />
+														)}
 														{t("all.websites.delete")}
 													</DropdownMenuItem>
 												</DropdownMenuContent>
@@ -239,93 +255,14 @@ export function AllWebsitesTable() {
 										</TableCell>
 									</TableRow>
 									{index === itemsPerPage - 1 && shouldShowAd && (
-										<AdRow colSpan={4} />
+										<TableAdRow colSpan={4} />
 									)}
-								</>
-							))
-						)}
-					</TableBody>
-				</Table>
-			</div>
-
-			<Pagination>
-				<PaginationContent>
-					<PaginationItem>
-						<PaginationPrevious
-							href="#"
-							onClick={(e) => {
-								e.preventDefault();
-								setCurrentPage((p) => Math.max(1, p - 1));
-							}}
-							className={currentPage === 1 ? "pointer-events-none" : ""}
-						/>
-					</PaginationItem>
-					{currentPage > 2 && (
-						<>
-							<PaginationItem>
-								<PaginationLink
-									href="#"
-									onClick={(e) => {
-										e.preventDefault();
-										setCurrentPage(1);
-									}}
-								>
-									1
-								</PaginationLink>
-							</PaginationItem>
-							{currentPage > 3 && <PaginationEllipsis />}
-						</>
-					)}
-					{[-1, 0, 1].map((offset) => {
-						const page = currentPage + offset;
-						if (page > 0 && page <= totalPages) {
-							return (
-								<PaginationItem key={page}>
-									<PaginationLink
-										href="#"
-										onClick={(e) => {
-											e.preventDefault();
-											setCurrentPage(page);
-										}}
-										className={page === currentPage ? "" : ""}
-									>
-										{page}
-									</PaginationLink>
-								</PaginationItem>
+								</Fragment>
 							);
-						}
-						return null;
-					})}
-					{currentPage < totalPages - 1 && totalPages > 2 && (
-						<>
-							{currentPage < totalPages - 2 && <PaginationEllipsis />}
-							<PaginationItem>
-								<PaginationLink
-									href="#"
-									onClick={(e) => {
-										e.preventDefault();
-										setCurrentPage(totalPages);
-									}}
-								>
-									{totalPages}
-								</PaginationLink>
-							</PaginationItem>
-						</>
+						})
 					)}
-					<PaginationItem>
-						<PaginationNext
-							href="#"
-							onClick={(e) => {
-								e.preventDefault();
-								setCurrentPage((p) => Math.min(totalPages, p + 1));
-							}}
-							className={
-								currentPage === totalPages ? "pointer-events-none" : ""
-							}
-						/>
-					</PaginationItem>
-				</PaginationContent>
-			</Pagination>
-		</div>
+				</TableBody>
+			</Table>
+		</TableSection>
 	);
 }

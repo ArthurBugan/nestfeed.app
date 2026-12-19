@@ -1,5 +1,5 @@
 export const SITE_URL = "https://nestfeed.app";
-export const SITE_NAME = "Groupify";
+export const SITE_NAME = "NestFeed";
 
 export function absoluteUrl(path: string): string {
 	return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;

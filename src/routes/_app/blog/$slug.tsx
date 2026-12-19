@@ -1,20 +1,20 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { ArrowLeft, Clock, Share2 } from "lucide-react";
+import { ArrowLeft, Link2 } from "lucide-react";
+import { toast } from "sonner";
 import { LinkedinIcon, TwitterIcon } from "@/components/brand-icons";
-import { CompactHeader } from "@/components/compact-header";
 import { useLanguage } from "@/components/language-provider";
 import { MarkdownHtml } from "@/components/mardown";
-import { SiteFooter } from "@/components/site-footer";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import {
 	findLocalGuide,
 	formatPostDate,
+	type GuidePost,
+	localGuides,
 	SHOW_LEGACY_POSTS,
 } from "@/lib/blog-guides";
 import { renderMarkdown } from "@/lib/markdown";
 import { absoluteUrl, articleJsonLd } from "@/lib/seo";
+import { MarketingLayout } from "../-marketing";
 
 export const Route = createFileRoute("/_app/blog/$slug")({
 	component: BlogPostComponent,
@@ -58,7 +58,7 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 		const url = absoluteUrl(`/blog/${post?.slug ?? ""}`);
 		return {
 			meta: [
-				{ title: post?.title || "Groupify Blog" },
+				{ title: post?.title || "NestFeed Blog" },
 				{ name: "description", content: description },
 				{ property: "og:title", content: post?.title || "" },
 				{ property: "og:description", content: description },
@@ -72,16 +72,6 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 			],
 			links: [
 				{ rel: "canonical", href: url },
-				...(image
-					? [
-							{
-								rel: "preload",
-								as: "image",
-								href: image,
-								fetchPriority: "high",
-							},
-						]
-					: []),
 			],
 		};
 	},
@@ -89,7 +79,10 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 
 function BlogPostComponent() {
 	const { t } = useLanguage();
-	const { post, markup } = Route.useLoaderData();
+	const { post, markup } = Route.useLoaderData() as unknown as {
+		post: GuidePost;
+		markup: string;
+	};
 
 	const jsonLd = articleJsonLd({
 		title: post.title,
@@ -112,8 +105,22 @@ function BlogPostComponent() {
 		})
 		.slice(0, 3);
 
+	const url = absoluteUrl(`/blog/${post.slug}`);
+	const share = {
+		x: `https://twitter.com/intent/tweet?url=${encodeURIComponent(url)}&text=${encodeURIComponent(post.title)}`,
+		linkedin: `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
+	};
+	const copyLink = async () => {
+		try {
+			await navigator.clipboard.writeText(url);
+			toast.success(t("pages2.blog.linkcopied"));
+		} catch {
+			toast.error(url);
+		}
+	};
+
 	return (
-		<div className="min-h-screen bg-background">
+		<MarketingLayout>
 			<script
 				type="application/ld+json"
 				// biome-ignore lint/security/noDangerouslySetInnerHtml: static JSON-LD built locally from trusted post metadata
@@ -121,132 +128,130 @@ function BlogPostComponent() {
 				// text-children scripts mismatch and force a full client re-render.
 				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
 			/>
-			<CompactHeader />
 
-			<article className="container mx-auto px-4 py-8 max-w-3xl">
-				{/* Back */}
-				<Link
-					to="/blog"
-					className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-primary mb-6 transition-colors"
-				>
-					<ArrowLeft className="h-3.5 w-3.5" /> {t("blog.post.back")}
-				</Link>
+			<article className="container mx-auto px-4 py-10 sm:py-14">
+				<div className="mx-auto max-w-[68ch]">
+					<Link
+						to="/blog"
+						className="inline-flex items-center gap-1.5 rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+					>
+						<ArrowLeft className="size-3.5" /> {t("blog.post.back")}
+					</Link>
 
-				{/* Header */}
-				<header className="space-y-4 mb-8">
-					<div className="flex items-center gap-2 flex-wrap">
-						<Badge
-							variant="outline"
-							className="text-red-700 dark:text-red-400 border-red-700/30 dark:border-red-400/30 bg-red-500/5 text-xs uppercase tracking-wider"
-						>
-							{post.category}
-						</Badge>
-						<span className="text-xs text-muted-foreground flex items-center gap-1">
-							<Clock className="h-3 w-3" /> {post.readTime}
-						</span>
-					</div>
-
-					<h1 className="text-3xl md:text-4xl font-bold leading-tight">
-						{post.title}
-					</h1>
-
-					<div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-						<div className="flex items-center gap-3">
-							<div className="w-10 h-10 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold uppercase">
-								{post.author?.[0] || "A"}
-							</div>
-							<div>
-								<p className="font-medium text-sm">{post.author}</p>
-								<p className="text-xs text-muted-foreground">
-									{formatPostDate(post.date_created)}
-								</p>
-							</div>
+					{/* Header */}
+					<header className="mt-8 border-b pb-8">
+						<div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
+							{post.category && (
+								<span className="uppercase tracking-[0.14em] text-primary">
+									{post.category}
+								</span>
+							)}
+							{post.category && <span aria-hidden="true">·</span>}
+							<time dateTime={String(post.date_created ?? "")}>
+								{formatPostDate(post.date_created)}
+							</time>
+							{post.readTime && (
+								<>
+									<span aria-hidden="true">·</span>
+									<span>{post.readTime}</span>
+								</>
+							)}
 						</div>
 
-						<div className="flex gap-2">
-							<Button
-								variant="outline"
-								size="icon"
-								className="h-8 w-8 rounded-full"
-								aria-label="Share on X (Twitter)"
-							>
-								<TwitterIcon className="h-3.5 w-3.5" />
-							</Button>
-							<Button
-								variant="outline"
-								size="icon"
-								className="h-8 w-8 rounded-full"
-								aria-label="Share on LinkedIn"
-							>
-								<LinkedinIcon className="h-3.5 w-3.5" />
-							</Button>
-							<Button
-								variant="outline"
-								size="icon"
-								className="h-8 w-8 rounded-full"
-								aria-label="Copy article link"
-							>
-								<Share2 className="h-3.5 w-3.5" />
-							</Button>
-						</div>
-					</div>
-				</header>
+						<h1 className="mt-4 text-balance text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+							{post.title}
+						</h1>
+						{post.description && (
+							<p className="mt-4 text-pretty text-lg leading-relaxed text-muted-foreground">
+								{post.description}
+							</p>
+						)}
 
-				{/* Hero Image */}
-				<div className="mb-10 rounded-xl overflow-hidden shadow-lg">
-					<img
-						src={post.image}
-						alt={post.title}
-						className="w-full aspect-[21/9] object-cover"
-						fetchPriority="high"
+						<div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+							{post.author && (
+								<div className="flex items-center gap-2.5">
+									<span className="grid size-8 place-items-center rounded-full border bg-muted text-xs font-medium uppercase text-muted-foreground">
+										{post.author[0]}
+									</span>
+									<span className="text-sm font-medium">{post.author}</span>
+								</div>
+							)}
+
+							<div className="flex gap-1">
+								<Button variant="ghost" size="icon-sm" asChild>
+									<a
+										href={share.x}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label="Share on X (Twitter)"
+									>
+										<TwitterIcon className="size-3.5" />
+									</a>
+								</Button>
+								<Button variant="ghost" size="icon-sm" asChild>
+									<a
+										href={share.linkedin}
+										target="_blank"
+										rel="noopener noreferrer"
+										aria-label="Share on LinkedIn"
+									>
+										<LinkedinIcon className="size-3.5" />
+									</a>
+								</Button>
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label="Copy article link"
+									onClick={copyLink}
+								>
+									<Link2 />
+								</Button>
+							</div>
+						</div>
+					</header>
+
+					{/* Content */}
+					<MarkdownHtml
+						markup={markup}
+						className="typography mt-10 max-w-none text-[17px] leading-[1.75]"
 					/>
-				</div>
 
-				{/* Content */}
-				<div className="prose prose-slate dark:prose-invert max-w-none mb-10">
-					<MarkdownHtml markup={markup} className="prose" />
-				</div>
-
-				<Separator className="my-8" />
-
-				{/* Author Bio */}
-				<div className="bg-card/50 backdrop-blur-sm p-6 rounded-xl border space-y-4">
-					<h3 className="font-semibold text-sm mb-2">
-						{t("blog.post.written", { author: post.author })}
-					</h3>
-					<p className="text-sm text-muted-foreground">
-						{t("blog.post.author.desc")}
-					</p>
+					{/* Author */}
+					<aside className="mt-14 rounded-xl border bg-card p-5 shadow-xs">
+						<h2 className="text-sm font-semibold">
+							{t("blog.post.written", { author: post.author })}
+						</h2>
+						<p className="mt-1.5 text-sm text-muted-foreground">
+							{t("blog.post.author.desc")}
+						</p>
+					</aside>
 				</div>
 
 				{/* Related guides — same category first, fill with newest */}
-				<section className="mt-8 space-y-3">
-					<h3 className="font-semibold">{t("blog.post.related")}</h3>
-					<ul className="grid sm:grid-cols-3 gap-3">
-						{related.map((rel) => (
-							<li key={rel.slug}>
-								<Link
-									to="/blog/$slug"
-									params={{ slug: rel.slug }}
-									className="block h-full p-4 rounded-xl border bg-card/50 hover:bg-card transition-colors"
-								>
-									<Badge
-										variant="outline"
-										className="text-xs uppercase tracking-wider mb-2"
+				{related.length > 0 && (
+					<section className="mx-auto mt-16 max-w-5xl border-t pt-10">
+						<h2 className="text-sm font-semibold">{t("blog.post.related")}</h2>
+						<ul className="mt-4 grid gap-3 sm:grid-cols-3">
+							{related.map((rel) => (
+								<li key={rel.slug}>
+									<Link
+										to="/blog/$slug"
+										params={{ slug: rel.slug }}
+										className="block h-full rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 									>
-										{rel.category}
-									</Badge>
-									<p className="text-sm font-medium leading-snug">
-										{rel.title}
-									</p>
-								</Link>
-							</li>
-						))}
-					</ul>
-				</section>
+										<p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+											{rel.category}
+										</p>
+										<p className="mt-2 text-sm font-medium leading-snug">
+											{rel.title}
+										</p>
+									</Link>
+								</li>
+							))}
+						</ul>
+					</section>
+				)}
 			</article>
-
-			<SiteFooter />
-		</div>
+		</MarketingLayout>
 	);
 }

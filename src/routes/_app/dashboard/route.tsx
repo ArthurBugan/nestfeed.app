@@ -5,6 +5,7 @@ import {
 	useRouterState,
 } from "@tanstack/react-router";
 import React from "react";
+import { useLanguage } from "@/components/language-provider";
 import { OnboardingTour } from "@/components/onboarding-tour";
 import { AppSidebar } from "@/components/ui/app-sidebar";
 import {
@@ -27,52 +28,54 @@ export const Route = createFileRoute("/_app/dashboard")({
 	component: DashboardLayout,
 });
 
+// Path segments that are ids (uuid, numeric, long slugs) are not linkable
+// pages on their own; they render as a generic label.
+const ID_SEGMENT = /^([0-9a-f]{8}-[0-9a-f-]{27,}|\d+|[A-Za-z0-9_-]{20,})$/i;
+
 function DashboardBreadcrumb() {
-	const router = useRouterState();
-	const pathname = router.location.pathname;
+	const { t } = useLanguage();
+	const pathname = useRouterState({ select: (s) => s.location.pathname });
+	const segments = pathname.split("/").filter(Boolean);
 
-	// Generate breadcrumb items from current path
-	const pathSegments = pathname.split("/").filter(Boolean);
-	const breadcrumbItems = pathSegments.map((segment, index) => {
-		const path = "/" + pathSegments.slice(0, index + 1).join("/");
-		const isLast = index === pathSegments.length - 1;
-
-		// Format segment name (capitalize and replace hyphens with spaces)
-		const formattedName = segment
-			.replace(/-/g, " ")
-			.replace(/\b\w/g, (l) => l.toUpperCase());
-
-		return {
-			name: formattedName,
-			path: path,
-			isLast: isLast,
-		};
+	const items = segments.map((segment, index) => {
+		const path = `/${segments.slice(0, index + 1).join("/")}`;
+		const isId = ID_SEGMENT.test(segment);
+		const key = `crumb.${isId ? "group" : segment}`;
+		const translated = t(key);
+		const name =
+			translated !== key
+				? translated
+				: segment.replace(/-/g, " ").replace(/\b\w/g, (l) => l.toUpperCase());
+		// Intermediate segments without their own page (e.g. /channels/edit)
+		const linkable = !["edit", "change-group", "settings"].includes(segment);
+		return { name, path, isLast: index === segments.length - 1, linkable };
 	});
-
-	// Add dashboard as root if not already there
-	if (breadcrumbItems.length === 0 || breadcrumbItems[0].name !== "Dashboard") {
-		breadcrumbItems.unshift({
-			name: "Dashboard",
-			path: "/dashboard",
-			isLast: breadcrumbItems.length === 0,
-		});
-	}
 
 	return (
 		<Breadcrumb>
-			<BreadcrumbList>
-				{breadcrumbItems.map((item, index) => (
+			<BreadcrumbList className="flex-nowrap text-[13px]">
+				{items.map((item, index) => (
 					<React.Fragment key={item.path}>
-						<BreadcrumbItem>
+						<BreadcrumbItem
+							className={index < items.length - 2 ? "hidden md:inline-flex" : undefined}
+						>
 							{item.isLast ? (
-								<BreadcrumbPage>{item.name}</BreadcrumbPage>
-							) : (
+								<BreadcrumbPage className="truncate font-medium">
+									{item.name}
+								</BreadcrumbPage>
+							) : item.linkable ? (
 								<BreadcrumbLink asChild>
 									<Link to={item.path}>{item.name}</Link>
 								</BreadcrumbLink>
+							) : (
+								<span>{item.name}</span>
 							)}
 						</BreadcrumbItem>
-						{index < breadcrumbItems.length - 1 && <BreadcrumbSeparator />}
+						{index < items.length - 1 && (
+							<BreadcrumbSeparator
+								className={index < items.length - 2 ? "hidden md:block" : undefined}
+							/>
+						)}
 					</React.Fragment>
 				))}
 			</BreadcrumbList>
@@ -84,18 +87,17 @@ function DashboardLayout() {
 	return (
 		<TourProvider>
 			<SidebarProvider defaultOpen={true}>
-				<div className="flex min-h-screen w-full">
-					<AppSidebar />
-					<SidebarInset className="flex-1 overflow-hidden">
-						<header className="flex h-16 shrink-0 items-center gap-2 border-b px-4">
-							<SidebarTrigger className="-ml-1" />
-							<Separator orientation="vertical" className="mr-2 h-4" />
-						</header>
-						<main className="flex-1 overflow-auto p-6">
-							<Outlet />
-						</main>
-					</SidebarInset>
-				</div>
+				<AppSidebar />
+				<SidebarInset className="min-w-0">
+					<header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md">
+						<SidebarTrigger className="-ml-1 text-muted-foreground" />
+						<Separator orientation="vertical" className="mr-1 h-4!" />
+						<DashboardBreadcrumb />
+					</header>
+					<div className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-6 md:px-8 md:py-8">
+						<Outlet />
+					</div>
+				</SidebarInset>
 				<OnboardingTour />
 			</SidebarProvider>
 		</TourProvider>

@@ -6,7 +6,7 @@ description: "Why unmanaged YouTube subscriptions become unusable, and a practic
 date: "2026-09-15"
 readTime: "9 minutes"
 category: "Product"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
@@ -15,7 +15,7 @@ featured: false
 
 Every YouTube account drifts toward the same destination: a subscriptions page you never open, thirty browser tabs of "watch later", and the feeling that channels you actively want to watch are buried under channels you subscribed to once in 2021 and forgot about.
 
-The instinctive responses are deleting subscriptions in bulk or ignoring the problem. A better response is to restructure. This is a practical guide to doing exactly that — and it works whether you use Groupify, a spreadsheet, or a paper notebook.
+The instinctive responses are deleting subscriptions in bulk or ignoring the problem. A better response is to restructure. This is a practical guide to doing exactly that — and it works whether you use NestFeed, a spreadsheet, or a paper notebook.
 
 Think of the "subscription page" methodology carefully, and you will find it is not designed to be used. It is a mixed bag of content: hobby channels, channels run by friends and coworkers, big corporate channels, and channels that stopped uploading years ago. Every video in this stream lives in the same place and has two things in common: the channels are "subscribed" to and were uploaded "recently". The other questions — "will this be interesting to me", "in what state am I right now" — are yours to remember. When your subscriptions list is organized, the stream is again arranged, but the questions remain.
 
@@ -59,8 +59,8 @@ Dedicate a few minutes once a week to sweep through new finds. The group checkli
 
 This weekly upkeep is a much smaller task than the first full reorganization, and the payoff is that the system stays accurate.
 
-## Where Groupify comes in
+## Where NestFeed comes in
 
-Every structure above is possible with plain lists; what the tool makes sustainable is keeping it alive as you browse. Groupify is built for that structure: groups with nested categories, one-click add via the browser extension (so you don't break your browse flow), bulk operations for moving many channels at once, and a share-link mechanism if others want to see what you aggregate. The core appeal is that your organization system lives in **one**, standalone place — not scattered across mental notes, temporary browser folders, and half-updated spreadsheets — and stays in sync across the web app, the browser extension, and your exports.
+Every structure above is possible with plain lists; what the tool makes sustainable is keeping it alive as you browse. NestFeed is built for that structure: groups with nested categories, one-click add via the browser extension (so you don't break your browse flow), bulk operations for moving many channels at once, and a share-link mechanism if others want to see what you aggregate. The core appeal is that your organization system lives in **one**, standalone place — not scattered across mental notes, temporary browser folders, and half-updated spreadsheets — and stays in sync across the web app, the browser extension, and your exports.
 
-If you want to try the same classification on your own subscriptions list, [Groupify is free to try](https://nestfeed.app/register) — and no, you don't have to clean up your folders perfectly on the first sitting. Get the first four groups built; the rest can wait.
+If you want to try the same classification on your own subscriptions list, [NestFeed is free to try](https://nestfeed.app/register) — and no, you don't have to clean up your folders perfectly on the first sitting. Get the first four groups built; the rest can wait.

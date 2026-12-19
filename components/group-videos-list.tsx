@@ -1,6 +1,7 @@
 "use client";
 
 import {
+	AlertCircle,
 	AlignJustify,
 	ChevronLeft,
 	ChevronRight,
@@ -9,14 +10,16 @@ import {
 	LayoutGrid,
 	List,
 	Play,
+	RotateCw,
 	Search,
 	Trash2,
+	X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
+import { ConfirmDialog } from "@/components/confirm-dialog";
+import { EmptyState } from "@/components/empty-state";
 import { useLanguage } from "@/components/language-provider";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import {
 	Select,
@@ -25,13 +28,13 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useGroup as useGroupDetail } from "@/hooks/useQuery/useGroups";
 import {
 	useDeleteAllGroupVideos,
 	useGroupVideos,
 } from "@/hooks/useQuery/useGroupVideos";
 import { cn } from "@/lib/utils";
-import { ConfirmDialog } from "./confirm-dialog";
 
 interface GroupVideosListProps {
 	groupId: string;
@@ -105,6 +108,8 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 		data: videosData,
 		isLoading,
 		error,
+		refetch,
+		isFetching,
 	} = useGroupVideos(groupId, {
 		page: currentPage,
 		limit: itemsPerPage,
@@ -117,6 +122,8 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 	const allVideos = videosData?.data || [];
 	const pagination = videosData?.pagination;
 
+	// Instant client-side filter of the current page while the debounced
+	// server search catches up.
 	const filteredVideos = useMemo(() => {
 		if (!searchQuery.trim()) return allVideos;
 
@@ -182,146 +189,81 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 		window.scrollTo({ top: 0, behavior: "smooth" });
 	};
 
-	const totalPages = pagination?.totalPages || 1;
-	const totalVideos = pagination?.total || 0;
-	const hasFilters = searchQuery.trim() !== "";
-
-	const renderPagination = () => {
-		// Don't show pagination if we're filtering (since filtering is client-side on current page)
-		if (hasFilters || totalPages <= 1) return null;
-
-		const getPageNumbers = () => {
-			const pages: (number | string)[] = [];
-			const maxVisible = 5;
-
-			if (totalPages <= maxVisible) {
-				for (let i = 1; i <= totalPages; i++) pages.push(i);
-			} else {
-				pages.push(1);
-				if (currentPage > 3) pages.push("...");
-
-				const start = Math.max(2, currentPage - 1);
-				const end = Math.min(totalPages - 1, currentPage + 1);
-				for (let i = start; i <= end; i++) pages.push(i);
-
-				if (currentPage < totalPages - 2) pages.push("...");
-				pages.push(totalPages);
-			}
-			return pages;
-		};
-
-		return (
-			<div className="flex items-center justify-between pt-4 border-t">
-				<div className="flex items-center gap-2 text-xs text-muted-foreground">
-					<span>Show:</span>
-					<Select
-						value={String(itemsPerPage)}
-						onValueChange={handleItemsPerPageChange}
-					>
-						<SelectTrigger className="h-7 w-16 text-xs">
-							<SelectValue />
-						</SelectTrigger>
-						<SelectContent>
-							<SelectItem value="6">6</SelectItem>
-							<SelectItem value="12">12</SelectItem>
-							<SelectItem value="24">24</SelectItem>
-							<SelectItem value="48">48</SelectItem>
-						</SelectContent>
-					</Select>
-					<span>per page</span>
-				</div>
-
-				<div className="flex items-center gap-1">
-					<Button
-						variant="outline"
-						size="icon"
-						className="h-7 w-7"
-						onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
-						disabled={currentPage === 1 || isLoading}
-					>
-						<ChevronLeft className="h-4 w-4" />
-					</Button>
-
-					{getPageNumbers().map((page) =>
-						page === "..." ? (
-							<span key="ellipsis" className="px-2 text-muted-foreground">
-								...
-							</span>
-						) : (
-							<Button
-								key={`page-${page}`}
-								variant={currentPage === page ? "default" : "outline"}
-								size="icon"
-								className={cn(
-									"h-7 w-7 text-xs",
-									currentPage === page && "bg-primary",
-								)}
-								onClick={() => handlePageChange(page as number)}
-								disabled={isLoading}
-							>
-								{page}
-							</Button>
-						),
-					)}
-
-					<Button
-						variant="outline"
-						size="icon"
-						className="h-7 w-7"
-						aria-label="Next page"
-						onClick={() =>
-							handlePageChange(Math.min(totalPages, currentPage + 1))
-						}
-						disabled={currentPage === totalPages || isLoading}
-					>
-						<ChevronRight className="h-4 w-4" />
-					</Button>
-				</div>
-
-				<div className="text-xs text-muted-foreground">
-					Page {currentPage} of {totalPages}
-				</div>
-			</div>
-		);
+	const clearFilters = () => {
+		setSearchQuery("");
+		setSelectedChannel("all");
+		setCurrentPage(1);
 	};
 
+	const totalPages = pagination?.totalPages || 1;
+	const totalVideos = pagination?.total || 0;
+	const hasFilters = searchQuery.trim() !== "" || selectedChannel !== "all";
+	const rangeFrom = totalVideos === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+	const rangeTo = Math.min(currentPage * itemsPerPage, totalVideos);
+
+	const getPageNumbers = () => {
+		const pages: (number | string)[] = [];
+		const maxVisible = 5;
+
+		if (totalPages <= maxVisible) {
+			for (let i = 1; i <= totalPages; i++) pages.push(i);
+		} else {
+			pages.push(1);
+			if (currentPage > 3) pages.push("...");
+
+			const start = Math.max(2, currentPage - 1);
+			const end = Math.min(totalPages - 1, currentPage + 1);
+			for (let i = start; i <= end; i++) pages.push(i);
+
+			if (currentPage < totalPages - 2) pages.push("...");
+			pages.push(totalPages);
+		}
+		return pages;
+	};
+
+	const durationChip = (seconds?: number, small?: boolean) =>
+		seconds ? (
+			<span
+				className={cn(
+					"absolute right-1 bottom-1 rounded-sm bg-foreground/85 px-1 font-medium text-background tabular",
+					small ? "text-[10px] leading-4" : "text-[11px] leading-4",
+				)}
+			>
+				{formatDuration(seconds)}
+			</span>
+		) : null;
+
+	const thumb = (src: string, alt: string) => (
+		<img
+			src={src}
+			alt={alt}
+			loading="lazy"
+			className="size-full object-cover transition-opacity group-hover:opacity-90"
+		/>
+	);
+
 	const renderGridView = () => (
-		<div className="grid gap-2 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4">
+		<div className="grid grid-cols-2 gap-x-3 gap-y-4 p-4 sm:grid-cols-3 lg:grid-cols-4">
 			{sortedVideos.map((video) => (
 				<a
 					key={video.id}
 					href={video.url}
 					target="_blank"
 					rel="noopener noreferrer"
-					className="group block"
+					className="group block min-w-0 rounded-md focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
 				>
-					<div className="space-y-1">
-						<div className="relative aspect-video rounded overflow-hidden bg-muted">
-							<img
-								src={video.thumbnail}
-								alt={video.title}
-								className="object-cover w-full h-full group-hover:scale-105 transition-transform duration-200"
-							/>
-							{video.durationSeconds && (
-								<div className="absolute bottom-0.5 right-0.5 bg-black/80 text-white text-[10px] px-1 py-0 rounded">
-									{formatDuration(video.durationSeconds)}
-								</div>
-							)}
-							<div className="absolute inset-0 bg-black/30 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-								<Play className="h-6 w-6 text-white fill-white" />
-							</div>
-						</div>
-						<h3 className="text-xs font-medium line-clamp-2 group-hover:text-primary transition-colors leading-snug">
-							{video.title}
-						</h3>
-						<div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-							<span className="flex items-center gap-0.5">
-								<Eye className="h-2.5 w-2.5" />
-								{formatViewCount(video.viewsCount)}
-							</span>
-							<span>•</span>
-							<span>{formatPublishedDate(video.publishedAt)}</span>
-						</div>
+					<div className="relative aspect-video overflow-hidden rounded-md border bg-muted">
+						{thumb(video.thumbnail, video.title)}
+						{durationChip(video.durationSeconds)}
+					</div>
+					<h3 className="mt-2 line-clamp-2 text-[13px] leading-snug font-medium group-hover:underline group-hover:underline-offset-2">
+						{video.title}
+					</h3>
+					<div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular">
+						<Eye className="size-3" />
+						{formatViewCount(video.viewsCount)}
+						<span aria-hidden="true">·</span>
+						{formatPublishedDate(video.publishedAt)}
 					</div>
 				</a>
 			))}
@@ -329,292 +271,365 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 	);
 
 	const renderListView = () => (
-		<div className="space-y-2">
+		<ul className="divide-y">
 			{sortedVideos.map((video) => (
-				<a
-					key={video.id}
-					href={video.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="group flex items-center gap-3 p-2 border rounded-lg hover:bg-accent/50 transition-colors"
-				>
-					<div className="relative w-32 h-18 shrink-0 rounded overflow-hidden bg-muted">
-						<img
-							src={video.thumbnail}
-							alt={video.title}
-							className="object-cover w-full h-full"
-						/>
-						{video.durationSeconds && (
-							<div className="absolute bottom-0.5 right-0.5 bg-black/80 text-white text-[9px] px-1 rounded">
-								{formatDuration(video.durationSeconds)}
+				<li key={video.id}>
+					<a
+						href={video.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="group flex items-center gap-3 px-4 py-3 transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none"
+					>
+						<div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-md border bg-muted sm:w-32">
+							{thumb(video.thumbnail, video.title)}
+							{durationChip(video.durationSeconds, true)}
+						</div>
+						<div className="min-w-0 flex-1">
+							<h3 className="line-clamp-2 text-sm font-medium">{video.title}</h3>
+							<div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground tabular">
+								<span className="flex items-center gap-1">
+									<Eye className="size-3" />
+									{formatViewCount(video.viewsCount)}
+								</span>
+								<span aria-hidden="true">·</span>
+								<span className="flex items-center gap-1">
+									<Clock className="size-3" />
+									{formatPublishedDate(video.publishedAt)}
+								</span>
 							</div>
-						)}
-						<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-							<Play className="h-5 w-5 text-white fill-white" />
 						</div>
-					</div>
-					<div className="flex-1 min-w-0">
-						<h3 className="text-sm font-medium line-clamp-2 group-hover:text-primary transition-colors">
-							{video.title}
-						</h3>
-						<div className="flex items-center gap-2 text-xs text-muted-foreground mt-1">
-							<span className="flex items-center gap-1">
-								<Eye className="h-3 w-3" />
-								{formatViewCount(video.viewsCount)}
-							</span>
-							<span>•</span>
-							<span className="flex items-center gap-1">
-								<Clock className="h-3 w-3" />
-								{formatPublishedDate(video.publishedAt)}
-							</span>
-						</div>
-					</div>
-				</a>
+					</a>
+				</li>
 			))}
-		</div>
+		</ul>
 	);
 
 	const renderCompactView = () => (
-		<div className="space-y-1">
+		<ul className="divide-y">
 			{sortedVideos.map((video) => (
-				<a
-					key={video.id}
-					href={video.url}
-					target="_blank"
-					rel="noopener noreferrer"
-					className="group flex items-center gap-2 p-1.5 border rounded hover:bg-accent/50 transition-colors"
-				>
-					<div className="relative w-16 h-9 shrink-0 rounded overflow-hidden bg-muted">
-						<img
-							src={video.thumbnail}
-							alt={video.title}
-							className="object-cover w-full h-full"
-						/>
-						<div className="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-							<Play className="h-3 w-3 text-white fill-white" />
+				<li key={video.id}>
+					<a
+						href={video.url}
+						target="_blank"
+						rel="noopener noreferrer"
+						className="group flex items-center gap-3 px-4 py-2 transition-colors hover:bg-accent/40 focus-visible:bg-accent/40 focus-visible:outline-none"
+					>
+						<div className="relative h-9 w-16 shrink-0 overflow-hidden rounded-sm bg-muted">
+							{thumb(video.thumbnail, video.title)}
 						</div>
-					</div>
-					<div className="flex-1 min-w-0">
-						<h3 className="text-xs font-medium line-clamp-1 group-hover:text-primary transition-colors">
+						<h3 className="min-w-0 flex-1 truncate text-[13px] font-medium">
 							{video.title}
 						</h3>
-						<div className="flex items-center gap-1.5 text-[10px] text-muted-foreground">
-							<span>{formatViewCount(video.viewsCount)}</span>
-							<span>•</span>
-							<span>{formatPublishedDate(video.publishedAt)}</span>
-						</div>
-					</div>
-				</a>
+						<span className="hidden shrink-0 text-xs text-muted-foreground tabular sm:inline">
+							{formatViewCount(video.viewsCount)} ·{" "}
+							{formatPublishedDate(video.publishedAt)}
+						</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	);
+
+	const renderSkeleton = () => (
+		<div
+			className="grid grid-cols-2 gap-x-3 gap-y-4 p-4 sm:grid-cols-3 lg:grid-cols-4"
+			aria-busy="true"
+		>
+			{Array.from({ length: 8 }).map((_, i) => (
+				// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton tiles
+				<div key={i} className="space-y-2">
+					<Skeleton className="aspect-video w-full" />
+					<Skeleton className="h-3.5 w-full" />
+					<Skeleton className="h-3 w-1/2" />
+				</div>
 			))}
 		</div>
 	);
 
-	if (isLoading) {
-		return (
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-base flex items-center gap-2">
-						<Play className="h-4 w-4 text-primary" />
-						Latest Videos
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="pt-0">
-					<div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-						{["a", "b", "c", "d", "e", "f"].map((key) => (
-							<div key={`skeleton-${key}`} className="animate-pulse space-y-2">
-								<div className="aspect-video bg-muted rounded-lg" />
-								<div className="h-3 bg-muted rounded w-full" />
+	const viewModes = [
+		{ mode: "grid" as const, icon: LayoutGrid, label: t("groups2.videos.view.grid") },
+		{ mode: "list" as const, icon: List, label: t("groups2.videos.view.list") },
+		{
+			mode: "compact" as const,
+			icon: AlignJustify,
+			label: t("groups2.videos.view.compact"),
+		},
+	];
+
+	const renderBody = () => {
+		if (error) {
+			return (
+				<div className="p-4">
+					<div
+						role="alert"
+						className="flex flex-col gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4 sm:flex-row sm:items-center sm:justify-between"
+					>
+						<div className="flex items-start gap-3">
+							<AlertCircle className="mt-0.5 size-4 shrink-0 text-destructive" />
+							<div>
+								<p className="text-sm font-medium text-destructive">
+									{t("groups2.videos.error")}
+								</p>
+								{error.message && (
+									<p className="text-sm text-muted-foreground">{error.message}</p>
+								)}
 							</div>
-						))}
+						</div>
+						<Button
+							variant="outline"
+							size="sm"
+							onClick={() => refetch()}
+							disabled={isFetching}
+						>
+							<RotateCw /> {t("common.retry")}
+						</Button>
 					</div>
-				</CardContent>
-			</Card>
-		);
-	}
-
-	if (error) {
+				</div>
+			);
+		}
+		if (isLoading) return renderSkeleton();
+		if (sortedVideos.length === 0) {
+			return hasFilters ? (
+				<EmptyState
+					icon={Search}
+					title={
+						searchQuery.trim()
+							? t("common.empty.search", { query: searchQuery.trim() })
+							: t("groups2.videos.nomatch")
+					}
+					description={t("common.empty.search.desc")}
+					action={
+						<Button variant="outline" size="sm" onClick={clearFilters}>
+							<X /> {t("groups2.filters.clear")}
+						</Button>
+					}
+				/>
+			) : (
+				<EmptyState
+					icon={Play}
+					title={t("groups2.videos.empty.title")}
+					description={t("groups2.videos.empty.desc")}
+				/>
+			);
+		}
 		return (
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-base flex items-center gap-2">
-						<Play className="h-4 w-4 text-primary" />
-						Latest Videos
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="pt-0">
-					<div className="text-center py-4 text-muted-foreground text-sm">
-						Failed to load videos
-					</div>
-				</CardContent>
-			</Card>
+			<>
+				{viewMode === "grid" && renderGridView()}
+				{viewMode === "list" && renderListView()}
+				{viewMode === "compact" && renderCompactView()}
+			</>
 		);
-	}
-
-	if (allVideos.length === 0) {
-		return (
-			<Card>
-				<CardHeader className="pb-2">
-					<CardTitle className="text-base flex items-center gap-2">
-						<Play className="h-4 w-4 text-primary" />
-						Latest Videos
-					</CardTitle>
-				</CardHeader>
-				<CardContent className="pt-0">
-					<div className="text-center py-4 text-muted-foreground text-sm">
-						No videos found
-					</div>
-				</CardContent>
-			</Card>
-		);
-	}
+	};
 
 	return (
-		<div>
-			<Card>
-				<CardHeader className="pb-3">
-					<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-						<CardTitle className="text-base flex items-center gap-2">
-							<Play className="h-4 w-4 text-primary" />
-							Latest Videos
-							<Badge variant="secondary" className="text-xs px-1.5 py-0 h-5">
-								{hasFilters
-									? `${sortedVideos.length} of ${totalVideos}`
-									: totalVideos}
-							</Badge>
-							{hasFilters && (
-								<span className="text-xs text-muted-foreground font-normal">
-									(filtered)
-								</span>
-							)}
-						</CardTitle>
+		<>
+			<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
+				<header className="flex flex-col gap-3 border-b px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
+					<div className="flex items-center gap-2">
+						<h2 className="text-sm font-semibold">{t("groups2.videos.title")}</h2>
+						{!isLoading && !error && (
+							<span className="text-xs text-muted-foreground tabular">
+								{totalVideos}
+							</span>
+						)}
+					</div>
 
-						<div className="flex items-center gap-2">
-							{/* Channel Filter */}
-							{channels.length > 0 && (
-								<Select
-									value={selectedChannel}
-									onValueChange={(v) => {
-										setSelectedChannel(v);
-										setCurrentPage(1);
-									}}
-								>
-									<SelectTrigger className="h-8 w-32 text-xs">
-										<SelectValue placeholder={t("videos.all.channels")} />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="all">
-											{t("videos.all.channels")}
-										</SelectItem>
-										{channels.map((channel) => (
-											<SelectItem key={channel.id} value={channel.id}>
-												{channel.name}
-											</SelectItem>
-										))}
-									</SelectContent>
-								</Select>
-							)}
+					<div className="flex flex-wrap items-center gap-2">
+						<div className="relative w-full sm:w-56">
+							<Search className="pointer-events-none absolute top-1/2 left-2.5 size-4 -translate-y-1/2 text-muted-foreground" />
+							<Input
+								type="search"
+								placeholder={t("groups2.videos.search")}
+								aria-label={t("groups2.videos.search")}
+								value={searchQuery}
+								onChange={(e) => setSearchQuery(e.target.value)}
+								className="h-8 pl-8"
+							/>
+						</div>
 
-							{/* Search */}
-							<div className="relative">
-								<Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-								<Input
-									placeholder="Search videos..."
-									value={searchQuery}
-									onChange={(e) => setSearchQuery(e.target.value)}
-									className="pl-7 h-8 text-sm w-40 sm:w-48"
-								/>
-							</div>
-
-							{/* Sort */}
+						{channels.length > 0 && (
 							<Select
-								value={sortOrder}
-								onValueChange={(v) => setSortOrder(v as typeof sortOrder)}
+								value={selectedChannel}
+								onValueChange={(v) => {
+									setSelectedChannel(v);
+									setCurrentPage(1);
+								}}
 							>
-								<SelectTrigger className="h-8 w-28 text-xs">
-									<SelectValue />
+								<SelectTrigger
+									className="h-8 w-36 text-xs"
+									aria-label={t("videos.all.channels")}
+								>
+									<SelectValue placeholder={t("videos.all.channels")} />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="recent">Recent</SelectItem>
-									<SelectItem value="oldest">Oldest</SelectItem>
-									<SelectItem value="views">Views</SelectItem>
+									<SelectItem value="all">{t("videos.all.channels")}</SelectItem>
+									{channels.map((channel) => (
+										<SelectItem key={channel.id} value={channel.id}>
+											{channel.name}
+										</SelectItem>
+									))}
 								</SelectContent>
 							</Select>
+						)}
 
-							{/* View Mode Toggle */}
-							<div className="flex border rounded-md overflow-hidden">
-								<Button
-									variant={viewMode === "grid" ? "secondary" : "ghost"}
-									size="icon"
-									className="h-8 w-8 rounded-none"
-									aria-label="Grid view"
-									onClick={() => handleViewModeChange("grid")}
+						<Select
+							value={sortOrder}
+							onValueChange={(v) => setSortOrder(v as typeof sortOrder)}
+						>
+							<SelectTrigger
+								className="h-8 w-28 text-xs"
+								aria-label={t("groups2.videos.sort")}
+							>
+								<SelectValue />
+							</SelectTrigger>
+							<SelectContent>
+								<SelectItem value="recent">{t("groups2.videos.sort.recent")}</SelectItem>
+								<SelectItem value="oldest">{t("groups2.videos.sort.oldest")}</SelectItem>
+								<SelectItem value="views">{t("groups2.videos.sort.views")}</SelectItem>
+							</SelectContent>
+						</Select>
+
+						<div
+							role="group"
+							aria-label={t("groups2.videos.view")}
+							className="flex h-8 items-center rounded-md border bg-background p-0.5"
+						>
+							{viewModes.map(({ mode, icon: Icon, label }) => (
+								<button
+									key={mode}
+									type="button"
+									aria-label={label}
+									aria-pressed={viewMode === mode}
+									title={label}
+									onClick={() => handleViewModeChange(mode)}
+									className={cn(
+										"grid h-full w-7 place-items-center rounded-sm text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+										viewMode === mode && "bg-accent text-foreground",
+									)}
 								>
-									<LayoutGrid className="h-3.5 w-3.5" />
-								</Button>
-								<Button
-									variant={viewMode === "list" ? "secondary" : "ghost"}
-									size="icon"
-									className="h-8 w-8 rounded-none"
-									aria-label="List view"
-									onClick={() => handleViewModeChange("list")}
+									<Icon className="size-3.5" />
+								</button>
+							))}
+						</div>
+
+						{allVideos.length > 0 && (
+							<Button
+								variant="ghost"
+								size="sm"
+								className="text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
+								onClick={() => setClearAllConfirm(true)}
+								disabled={deleteAllVideos.isPending}
+							>
+								<Trash2 />
+								{deleteAllVideos.isPending
+									? t("groups2.videos.clearing")
+									: t("groups2.videos.clear")}
+							</Button>
+						)}
+					</div>
+				</header>
+
+				{renderBody()}
+
+				{!error && !isLoading && totalVideos > 0 && sortedVideos.length > 0 && (
+					<footer className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3">
+						<p className="text-xs text-muted-foreground tabular">
+							{t("groups2.range", {
+								from: String(rangeFrom),
+								to: String(rangeTo),
+								total: String(totalVideos),
+							})}
+						</p>
+						<div className="flex items-center gap-3">
+							<div className="hidden items-center gap-2 text-xs text-muted-foreground sm:flex">
+								<span>{t("groups2.rowsperpage")}</span>
+								<Select
+									value={String(itemsPerPage)}
+									onValueChange={handleItemsPerPageChange}
 								>
-									<List className="h-3.5 w-3.5" />
-								</Button>
-								<Button
-									variant={viewMode === "compact" ? "secondary" : "ghost"}
-									size="icon"
-									className="h-8 w-8 rounded-none"
-									aria-label="Compact view"
-									onClick={() => handleViewModeChange("compact")}
-								>
-									<AlignJustify className="h-3.5 w-3.5" />
-								</Button>
+									<SelectTrigger
+										className="h-8 w-16 text-xs"
+										aria-label={t("groups2.rowsperpage")}
+									>
+										<SelectValue />
+									</SelectTrigger>
+									<SelectContent>
+										<SelectItem value="6">6</SelectItem>
+										<SelectItem value="8">8</SelectItem>
+										<SelectItem value="12">12</SelectItem>
+										<SelectItem value="24">24</SelectItem>
+										<SelectItem value="48">48</SelectItem>
+									</SelectContent>
+								</Select>
 							</div>
-
-							{/* Clear All Videos */}
-							{allVideos.length > 0 && (
-								<Button
-									variant="ghost"
-									size="sm"
-									className="h-8 text-xs text-red-600 hover:text-red-700 hover:bg-red-50"
-									onClick={() => setClearAllConfirm(true)}
-									disabled={deleteAllVideos.isPending}
-								>
-									<Trash2 className="h-3.5 w-3.5 mr-1" />
-									{deleteAllVideos.isPending ? "Clearing..." : "Clear All"}
-								</Button>
+							{totalPages > 1 && (
+								<div className="flex items-center gap-1">
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={t("groups2.page.prev")}
+										onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+										disabled={currentPage === 1 || isFetching}
+									>
+										<ChevronLeft />
+									</Button>
+									{getPageNumbers().map((page, i) =>
+										page === "..." ? (
+											<span
+												// biome-ignore lint/suspicious/noArrayIndexKey: ellipses have no identity
+												key={`ellipsis-${i}`}
+												className="hidden w-6 text-center text-xs text-muted-foreground sm:inline"
+											>
+												…
+											</span>
+										) : (
+											<Button
+												key={`page-${page}`}
+												variant={currentPage === page ? "outline" : "ghost"}
+												size="icon-sm"
+												className="hidden text-xs tabular sm:inline-flex"
+												aria-current={currentPage === page ? "page" : undefined}
+												onClick={() => handlePageChange(page as number)}
+												disabled={isFetching}
+											>
+												{page}
+											</Button>
+										),
+									)}
+									<span className="px-1 text-xs text-muted-foreground tabular sm:hidden">
+										{currentPage} / {totalPages}
+									</span>
+									<Button
+										variant="ghost"
+										size="icon-sm"
+										aria-label={t("groups2.page.next")}
+										onClick={() =>
+											handlePageChange(Math.min(totalPages, currentPage + 1))
+										}
+										disabled={currentPage === totalPages || isFetching}
+									>
+										<ChevronRight />
+									</Button>
+								</div>
 							)}
 						</div>
-					</div>
-				</CardHeader>
-				<CardContent className="pt-0 space-y-4">
-					{sortedVideos.length === 0 ? (
-						<div className="text-center py-8 text-muted-foreground">
-							<p>No videos match your search</p>
-						</div>
-					) : (
-						<>
-							{viewMode === "grid" && renderGridView()}
-							{viewMode === "list" && renderListView()}
-							{viewMode === "compact" && renderCompactView()}
-							{renderPagination()}
-						</>
-					)}
-				</CardContent>
-			</Card>
+					</footer>
+				)}
+			</section>
 
 			<ConfirmDialog
 				open={clearAllConfirm}
 				onOpenChange={(open) => !open && setClearAllConfirm(false)}
-				title="Clear All Videos"
-				description="Are you sure you want to clear all videos from this group? This will resync all videos from YouTube and force a new collection."
+				title={t("groups2.videos.clear.title")}
+				description={t("groups2.videos.clear.desc")}
 				onConfirm={() => {
 					deleteAllVideos.mutate(groupId);
 					setClearAllConfirm(false);
 				}}
-				confirmText="Clear All"
+				cancelText={t("group.form.cancel")}
+				confirmText={t("groups2.videos.clear")}
 				variant="destructive"
 			/>
-		</div>
+		</>
 	);
 }

@@ -6,14 +6,14 @@ description: "For anime and serialized-content trackers: shelf-style organizatio
 date: "2026-10-25"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "Groupify Team"
+author: "NestFeed Team"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
 
 # Tracking Anime and Series Channel Shelves Without a Second Notebook
 
-Part of Groupify's community watches serialized content — anime, web-series reviews, seasonal discussion channels. For these users the organizing challenge is different from generic subscriptions: the "unit" is often a **coverage source** (a review channel, a tracker that explains what aired), and decisions are seasonal: what do I follow this quarter, what did I drop, what am I waiting on.
+Part of NestFeed's community watches serialized content — anime, web-series reviews, seasonal discussion channels. For these users the organizing challenge is different from generic subscriptions: the "unit" is often a **coverage source** (a review channel, a tracker that explains what aired), and decisions are seasonal: what do I follow this quarter, what did I drop, what am I waiting on.
 
 If that is you, here's a shelf system that does the job inside one tool, instead of a notes app plus memory.
 
@@ -45,7 +45,7 @@ Two mitigations:
 
 ## Sharing a shelf with your watch circle
 
-Genre communities often maintain *collective* recommendations. The same mechanics as any Groupify group apply: one maintainer (or a couple of editors) runs the shelves; a **share link** goes to the watch circle; members see the live list — or copy the shelf collection into their own workspace and track their own seasons individually.
+Genre communities often maintain *collective* recommendations. The same mechanics as any NestFeed group apply: one maintainer (or a couple of editors) runs the shelves; a **share link** goes to the watch circle; members see the live list — or copy the shelf collection into their own workspace and track their own seasons individually.
 
 If you're the person everyone asks "what should I watch this season?", this turns that role into a link instead of a text block you rewrite every three months — and your recommendations keep their structure (by genre, by studio, by "start with this one").
 

@@ -1,54 +1,107 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Copy, Loader2, MoreHorizontal } from "lucide-react";
-import { useState } from "react";
+import { Copy, Library, Loader2, SearchX } from "lucide-react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { DashboardHeader } from "@/components/dashboard-header";
+import { EmptyState } from "@/components/empty-state";
 import { IconViewer } from "@/components/icon-picker";
 import { useLanguage } from "@/components/language-provider";
+import {
+	TablePaginationFooter,
+	TableSearch,
+} from "@/components/library-table-kit";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
-	DropdownMenu,
-	DropdownMenuContent,
-	DropdownMenuItem,
-	DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Input } from "@/components/ui/input";
-import {
-	Pagination,
-	PaginationContent,
-	PaginationEllipsis,
-	PaginationItem,
-	PaginationLink,
-	PaginationNext,
-	PaginationPrevious,
-} from "@/components/ui/pagination";
-import {
-	Select,
-	SelectContent,
-	SelectItem,
-	SelectTrigger,
-	SelectValue,
-} from "@/components/ui/select";
-import {
-	Table,
-	TableBody,
-	TableCell,
-	TableHead,
-	TableHeader,
-	TableRow,
-} from "@/components/ui/table";
-import { useCopyShelf, useGroupShelves } from "@/hooks/useQuery/useGroupShelf";
+	type GroupShelf,
+	useCopyShelf,
+	useGroupShelves,
+} from "@/hooks/useQuery/useGroupShelf";
 
 export const Route = createFileRoute("/_app/dashboard/groupshelf/")({
 	component: GroupShelfPage,
 });
 
+function useRelativeTime() {
+	const { language } = useLanguage();
+	return (date: string) => {
+		const then = new Date(date).getTime();
+		if (Number.isNaN(then)) return "";
+		const diff = (then - Date.now()) / 1000;
+		const rtf = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+		const units: [Intl.RelativeTimeFormatUnit, number][] = [
+			["year", 31536000],
+			["month", 2592000],
+			["week", 604800],
+			["day", 86400],
+			["hour", 3600],
+			["minute", 60],
+		];
+		for (const [unit, secs] of units) {
+			if (Math.abs(diff) >= secs)
+				return rtf.format(Math.round(diff / secs), unit);
+		}
+		return rtf.format(0, "minute");
+	};
+}
+
+function ShelfCard({
+	shelf,
+	onCopy,
+	copying,
+}: {
+	shelf: GroupShelf;
+	onCopy: () => void;
+	copying: boolean;
+}) {
+	const { t } = useLanguage();
+	const relative = useRelativeTime();
+	return (
+		<li className="flex flex-col overflow-hidden rounded-xl border bg-card shadow-xs transition-colors hover:border-foreground/15">
+			<div className="relative grid aspect-video place-items-center border-b bg-muted/40">
+				<span className="grid size-14 place-items-center rounded-xl border bg-background shadow-xs">
+					<IconViewer icon={shelf.icon || "lucide:library"} size={28} />
+				</span>
+			</div>
+			<div className="flex flex-1 flex-col gap-1 p-4">
+				<h3 className="line-clamp-2 text-sm font-medium leading-snug">
+					{shelf.name}
+				</h3>
+				{shelf.description && (
+					<p className="line-clamp-2 text-xs text-muted-foreground">
+						{shelf.description}
+					</p>
+				)}
+				<div className="mt-auto flex items-center justify-between gap-2 pt-3">
+					<p className="truncate text-xs text-muted-foreground tabular">
+						{t("lib2.shelf.channels", {
+							count: String(shelf.channelCount ?? 0),
+						})}
+						{shelf.createdAt ? ` · ${relative(shelf.createdAt)}` : ""}
+					</p>
+					<Button
+						variant="outline"
+						size="sm"
+						className="h-7 shrink-0 px-2.5 text-xs"
+						onClick={onCopy}
+						disabled={copying}
+						aria-label={t("lib2.shelf.copy.aria", { name: shelf.name })}
+					>
+						{copying ? <Loader2 className="animate-spin" /> : <Copy />}
+						{t("lib2.shelf.copy")}
+					</Button>
+				</div>
+			</div>
+		</li>
+	);
+}
+
 function GroupShelfPage() {
 	const [currentPage, setCurrentPage] = useState(1);
-	const [itemsPerPage, setItemsPerPage] = useState(25);
+	const [itemsPerPage, setItemsPerPage] = useState(24);
 	const [searchTerm, setSearchTerm] = useState("");
 	const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
+	const [copyingId, setCopyingId] = useState<string | null>(null);
 
 	const { t } = useLanguage();
 	const { data, isLoading, error } = useGroupShelves({
@@ -59,259 +112,130 @@ function GroupShelfPage() {
 	const copyShelf = useCopyShelf();
 
 	const handleCopy = (shelfId: string, shelfName: string) => {
+		setCopyingId(shelfId);
 		copyShelf.mutate(shelfId, {
 			onSuccess: () => {
 				toast.success(t("copied"), {
-					description: `"${shelfName}" has been copied.`,
+					description: t("lib2.shelf.copied.desc", { name: shelfName }),
 				});
 			},
+			onSettled: () => setCopyingId(null),
 		});
 	};
 
-	const handleSearchChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-		setSearchTerm(e.target.value);
+	// Debounce search (the previous inline timer was never cleared).
+	useEffect(() => {
 		const timer = setTimeout(() => {
-			setDebouncedSearchTerm(e.target.value);
+			setDebouncedSearchTerm(searchTerm);
 			setCurrentPage(1);
 		}, 300);
 		return () => clearTimeout(timer);
-	};
+	}, [searchTerm]);
 
-	const getPaginationPages = (): (number | string)[] => {
-		if (!data?.pagination) return [];
+	const shelves = data?.data ?? [];
 
-		const totalPages = data.pagination.totalPages;
-		const pages: (number | string)[] = [];
-		const maxVisiblePages = 5;
-
-		if (totalPages <= maxVisiblePages) {
-			for (let i = 1; i <= totalPages; i++) {
-				pages.push(i);
-			}
-		} else {
-			pages.push(1);
-
-			if (currentPage > 3) {
-				pages.push("...");
-			}
-
-			const startPage = Math.max(2, currentPage - 1);
-			const endPage = Math.min(totalPages - 1, currentPage + 1);
-
-			for (let i = startPage; i <= endPage; i++) {
-				pages.push(i);
-			}
-
-			if (currentPage < totalPages - 2) {
-				pages.push("...");
-			}
-
-			pages.push(totalPages);
-		}
-
-		return pages;
-	};
+	const header = (
+		<DashboardHeader
+			title={t("groupshelf.title")}
+			description={t("lib2.shelf.desc")}
+		/>
+	);
 
 	if (error) {
 		return (
 			<div className="space-y-6">
-				<DashboardHeader
-					title={t("groupshelf.title")}
-					description="Copy groups from other users"
-				/>
-				<Card>
-					<CardHeader>
-						<CardTitle className="text-red-600">
-							Error Loading Groupshelf
-						</CardTitle>
-						<p className="text-sm text-muted-foreground">
-							{error.message || "Failed to load groupshelf. Please try again."}
-						</p>
-					</CardHeader>
-				</Card>
+				{header}
+				<div
+					role="alert"
+					className="rounded-xl border border-destructive/30 bg-destructive/10 px-4 py-3"
+				>
+					<p className="text-sm font-medium text-destructive">
+						{t("lib2.shelf.error.title")}
+					</p>
+					<p className="mt-0.5 text-sm text-destructive/80">
+						{error.message || t("lib2.shelf.error.desc")}
+					</p>
+				</div>
 			</div>
 		);
 	}
 
 	return (
 		<div className="space-y-6">
-			<DashboardHeader
-				title={t("groupshelf.title")}
-				description="Copy groups from other users"
-			/>
-			<Card>
-				<CardContent className="pt-6">
-					<div className="flex items-center gap-2 mb-4">
-						<Input
-							placeholder="Search groupshelf..."
-							value={searchTerm}
-							onChange={handleSearchChange}
-							className="max-w-sm"
-						/>
-					</div>
-					<div className="rounded-md border bg-card">
-						<Table>
-							<TableHeader>
-								<TableRow>
-									<TableHead className="w-[50px]"></TableHead>
-									<TableHead>Name</TableHead>
-									<TableHead>Description</TableHead>
-									<TableHead>Created</TableHead>
-									<TableHead className="text-right">Actions</TableHead>
-								</TableRow>
-							</TableHeader>
-							<TableBody>
-								{isLoading ? (
-									<TableRow>
-										<TableCell colSpan={5} className="h-24 text-center">
-											<div className="flex flex-col items-center justify-center space-y-2">
-												<Loader2 className="h-6 w-6 animate-spin" />
-												<p className="text-sm text-muted-foreground">
-													Loading groupshelf...
-												</p>
-											</div>
-										</TableCell>
-									</TableRow>
-								) : data?.data.length === 0 ? (
-									<TableRow>
-										<TableCell colSpan={5} className="h-24 text-center">
-											<div className="flex flex-col items-center justify-center space-y-2">
-												{debouncedSearchTerm ? (
-													<>
-														<p className="text-sm text-muted-foreground">
-															No groupshelf match "{debouncedSearchTerm}"
-														</p>
-														<p className="text-xs text-muted-foreground">
-															Try adjusting your search terms
-														</p>
-													</>
-												) : (
-													<p className="text-sm text-muted-foreground">
-														No groupshelf found
-													</p>
-												)}
-											</div>
-										</TableCell>
-									</TableRow>
-								) : (
-									data?.data.map((shelf) => (
-										<TableRow key={shelf.id}>
-											<TableCell>
-												<IconViewer
-													icon={shelf.icon || "Library"}
-													className="h-5 w-5 text-muted-foreground"
-												/>
-											</TableCell>
-											<TableCell className="font-medium">
-												{shelf.name}
-											</TableCell>
-											<TableCell>
-												{shelf.description ? (
-													<span className="text-muted-foreground">
-														{shelf.description}
-													</span>
-												) : (
-													<span className="text-muted-foreground italic">
-														No description
-													</span>
-												)}
-											</TableCell>
-											<TableCell>
-												{new Date(shelf.createdAt).toLocaleDateString()}
-											</TableCell>
-											<TableCell className="text-right">
-												<DropdownMenu>
-													<DropdownMenuTrigger asChild>
-														<Button variant="ghost" size="icon">
-															<MoreHorizontal className="h-4 w-4" />
-															<span className="sr-only">Open menu</span>
-														</Button>
-													</DropdownMenuTrigger>
-													<DropdownMenuContent align="end">
-														<DropdownMenuItem
-															onClick={() => handleCopy(shelf.id, shelf.name)}
-															disabled={copyShelf.isPending}
-														>
-															<Copy className="mr-2 h-4 w-4" />
-															Copy
-														</DropdownMenuItem>
-													</DropdownMenuContent>
-												</DropdownMenu>
-											</TableCell>
-										</TableRow>
-									))
-								)}
-							</TableBody>
-						</Table>
-					</div>
+			{header}
 
-					{data?.pagination && data.pagination.total > 0 && (
-						<div className="flex items-center justify-between mt-4">
-							<div className="flex items-center gap-2 text-sm text-muted-foreground">
-								<span>Items per page:</span>
-								<Select
-									value={itemsPerPage.toString()}
-									onValueChange={(value) => {
-										setItemsPerPage(Number(value));
-										setCurrentPage(1);
-									}}
-								>
-									<SelectTrigger className="w-[70px] h-8">
-										<SelectValue />
-									</SelectTrigger>
-									<SelectContent>
-										<SelectItem value="10">10</SelectItem>
-										<SelectItem value="25">25</SelectItem>
-										<SelectItem value="50">50</SelectItem>
-										<SelectItem value="100">100</SelectItem>
-									</SelectContent>
-								</Select>
+			<div className="flex items-center justify-between gap-3">
+				<TableSearch
+					value={searchTerm}
+					onChange={setSearchTerm}
+					placeholder={t("lib2.shelf.search")}
+				/>
+				{data?.pagination && data.pagination.total > 0 && (
+					<p className="hidden shrink-0 text-xs text-muted-foreground tabular sm:block">
+						{t("lib2.shelf.count", { count: String(data.pagination.total) })}
+					</p>
+				)}
+			</div>
+
+			{isLoading ? (
+				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					{Array.from({ length: 8 }).map((_, i) => (
+						// biome-ignore lint/suspicious/noArrayIndexKey: static skeletons
+						<li key={i} className="overflow-hidden rounded-xl border bg-card">
+							<Skeleton className="aspect-video rounded-none" />
+							<div className="space-y-2 p-4">
+								<Skeleton className="h-3.5 w-3/4" />
+								<Skeleton className="h-3 w-1/2" />
+								<Skeleton className="mt-4 h-3 w-1/3" />
 							</div>
-							<Pagination>
-								<PaginationContent>
-									<PaginationItem>
-										<PaginationPrevious
-											size={"sm"}
-											onClick={() =>
-												setCurrentPage((prev) => Math.max(prev - 1, 1))
-											}
-											isActive={currentPage === 1}
-										/>
-									</PaginationItem>
-
-									{getPaginationPages().map((page) => (
-										<PaginationItem key={`page-${page}`}>
-											{page === "..." ? (
-												<PaginationEllipsis />
-											) : (
-												<PaginationLink
-													size={"sm"}
-													onClick={() => setCurrentPage(page as number)}
-													isActive={currentPage === page}
-												>
-													{page}
-												</PaginationLink>
-											)}
-										</PaginationItem>
-									))}
-
-									<PaginationItem>
-										<PaginationNext
-											size={"sm"}
-											onClick={() =>
-												setCurrentPage((prev) =>
-													Math.min(prev + 1, data.pagination.totalPages),
-												)
-											}
-											isActive={currentPage >= data.pagination.totalPages}
-										/>
-									</PaginationItem>
-								</PaginationContent>
-							</Pagination>
-						</div>
+						</li>
+					))}
+				</ul>
+			) : shelves.length === 0 ? (
+				<div className="rounded-xl border bg-card shadow-xs">
+					{debouncedSearchTerm ? (
+						<EmptyState
+							icon={SearchX}
+							title={t("common.empty.search", { query: debouncedSearchTerm })}
+							description={t("common.empty.search.desc")}
+						/>
+					) : (
+						<EmptyState
+							icon={Library}
+							title={t("lib2.shelf.empty.title")}
+							description={t("lib2.shelf.empty.desc")}
+						/>
 					)}
-				</CardContent>
-			</Card>
+				</div>
+			) : (
+				<ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+					{shelves.map((shelf) => (
+						<ShelfCard
+							key={shelf.id}
+							shelf={shelf}
+							onCopy={() => handleCopy(shelf.id, shelf.name)}
+							copying={copyShelf.isPending && copyingId === shelf.id}
+						/>
+					))}
+				</ul>
+			)}
+
+			{data?.pagination && data.pagination.total > 0 && (
+				<div className="overflow-hidden rounded-xl border bg-card shadow-xs [&>div]:border-t-0">
+					<TablePaginationFooter
+						page={currentPage}
+						pageSize={itemsPerPage}
+						total={data.pagination.total}
+						totalPages={data.pagination.totalPages}
+						onPageChange={setCurrentPage}
+						onPageSizeChange={(size) => {
+							setItemsPerPage(size);
+							setCurrentPage(1);
+						}}
+						pageSizeOptions={[12, 24, 48, 96]}
+					/>
+				</div>
+			)}
 		</div>
 	);
 }
