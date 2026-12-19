@@ -1,19 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/privacy")({
 	component: RouteComponent,
-	head: () => ({
-		meta: [
-			{ title: "Privacy Policy – NestFeed" },
-			{
-				name: "description",
-				content:
-					"How NestFeed collects, uses and protects your data, including cookies, analytics and third-party advertising disclosures.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/privacy" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "Privacy Policy – NestFeed",
+			path: "/privacy",
+			description:
+				"How NestFeed collects, uses and protects your data, including cookies, analytics, Google sign-in and third-party advertising disclosures.",
+		}),
 });
 
 function RouteComponent() {
@@ -23,7 +20,9 @@ function RouteComponent() {
 				eyebrow="Legal"
 				title="Privacy Policy"
 				lead={
-					<span className="font-mono text-sm">Last updated: August 22, 2026</span>
+					<span className="font-mono text-sm">
+						Last updated: December 19, 2026
+					</span>
 				}
 			/>
 			<div className="container mx-auto px-4 py-12 sm:py-16">
@@ -125,11 +124,11 @@ function RouteComponent() {
 							<p>
 								<strong>Website</strong> refers to NestFeed, accessible from{" "}
 								<a
-									href="https://groupify.dev"
+									href="https://nestfeed.app"
 									rel="external nofollow noopener"
 									target="_blank"
 								>
-									https://groupify.dev
+									https://nestfeed.app
 								</a>
 							</p>
 						</li>
@@ -601,7 +600,7 @@ function RouteComponent() {
 						</li>
 						<li>
 							Via our contact page:{" "}
-							<a href="https://groupify.dev/contact">groupify.dev/contact</a>
+							<a href="https://nestfeed.app/contact">nestfeed.app/contact</a>
 						</li>
 					</ul>
 				</article>

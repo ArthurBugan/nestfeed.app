@@ -29,6 +29,7 @@ import {
 	GooglePlayIcon,
 } from "@/components/store-icons";
 import { Button } from "@/components/ui/button";
+import type { GuideSummary } from "@/lib/latest-guides";
 import { cn } from "@/lib/utils";
 import { CompactHeader } from "./compact-header";
 import { useLanguage } from "./language-provider";
@@ -98,10 +99,34 @@ const PREVIEW_TREE = [
 ];
 
 const PREVIEW_VIDEOS = [
-	{ title: "Why the sky is blue (it's not scattering alone)", channel: "Small Numbers", age: "2h", len: "14:08", tone: "bg-chart-1/25" },
-	{ title: "Building a tiny ray tracer in one weekend", channel: "Field Notes", age: "5h", len: "22:41", tone: "bg-chart-3/25" },
-	{ title: "The geometry of a perfect bounce", channel: "Small Numbers", age: "1d", len: "9:57", tone: "bg-chart-2/25" },
-	{ title: "Entropy, explained with a deck of cards", channel: "Lab Hours", age: "2d", len: "18:20", tone: "bg-chart-4/30" },
+	{
+		title: "Why the sky is blue (it's not scattering alone)",
+		channel: "Small Numbers",
+		age: "2h",
+		len: "14:08",
+		tone: "bg-chart-1/25",
+	},
+	{
+		title: "Building a tiny ray tracer in one weekend",
+		channel: "Field Notes",
+		age: "5h",
+		len: "22:41",
+		tone: "bg-chart-3/25",
+	},
+	{
+		title: "The geometry of a perfect bounce",
+		channel: "Small Numbers",
+		age: "1d",
+		len: "9:57",
+		tone: "bg-chart-2/25",
+	},
+	{
+		title: "Entropy, explained with a deck of cards",
+		channel: "Lab Hours",
+		age: "2d",
+		len: "18:20",
+		tone: "bg-chart-4/30",
+	},
 ];
 
 function ProductPreview() {
@@ -201,7 +226,9 @@ function ProductPreview() {
 										</span>
 									</div>
 									<div className="min-w-0">
-										<p className="truncate text-[13px] font-medium">{v.title}</p>
+										<p className="truncate text-[13px] font-medium">
+											{v.title}
+										</p>
 										<p className="text-[11px] text-muted-foreground">
 											{v.channel} · {v.age}
 										</p>
@@ -239,7 +266,12 @@ function NestedMock() {
 					)}
 					style={{ marginLeft: r.d * 18 }}
 				>
-					<Folder className={cn("size-3.5", r.a ? "text-primary" : "text-muted-foreground")} />
+					<Folder
+						className={cn(
+							"size-3.5",
+							r.a ? "text-primary" : "text-muted-foreground",
+						)}
+					/>
 					{r.n}
 				</li>
 			))}
@@ -252,7 +284,9 @@ function ShareMock() {
 		<div className="space-y-2">
 			<div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 font-mono text-xs">
 				<Link2 className="size-3.5 text-primary" />
-				<span className="truncate text-muted-foreground">nestfeed.app/share/g/</span>
+				<span className="truncate text-muted-foreground">
+					nestfeed.app/share/g/
+				</span>
 				<span className="truncate">cooking-weeknights</span>
 				<span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
 					Copied
@@ -276,27 +310,36 @@ function ExtensionMock() {
 	return (
 		<div className="rounded-md border bg-background p-2.5 text-xs">
 			<div className="flex items-center gap-2">
-				<span className="grid size-7 place-items-center rounded-full bg-muted font-medium">LH</span>
+				<span className="grid size-7 place-items-center rounded-full bg-muted font-medium">
+					LH
+				</span>
 				<div className="min-w-0">
 					<div className="font-medium">Low Heat Kitchen</div>
-					<div className="text-[11px] text-muted-foreground">412K subscribers</div>
+					<div className="text-[11px] text-muted-foreground">
+						412K subscribers
+					</div>
 				</div>
 				<span className="ml-auto inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground">
 					<Plus className="size-3" /> Add to group
 				</span>
 			</div>
 			<div className="mt-2 flex items-center gap-1.5 rounded border border-primary/30 bg-primary/5 px-2 py-1 text-[11px]">
-				<Check className="size-3 text-primary" /> Added to <b className="font-medium">Cooking</b>
+				<Check className="size-3 text-primary" /> Added to{" "}
+				<b className="font-medium">Cooking</b>
 			</div>
 		</div>
 	);
 }
 
-export function LandingPage() {
+export function LandingPage({ guides = [] }: { guides?: GuideSummary[] }) {
 	const { t } = useLanguage();
 
 	const smallFeatures = [
-		{ icon: Library, title: t("lp.f.library.title"), desc: t("lp.f.library.desc") },
+		{
+			icon: Library,
+			title: t("lp.f.library.title"),
+			desc: t("lp.f.library.desc"),
+		},
 		{ icon: RefreshCw, title: t("lp.f.sync.title"), desc: t("lp.f.sync.desc") },
 		{ icon: Tv, title: t("lp.f.shelf.title"), desc: t("lp.f.shelf.desc") },
 		{ icon: Languages, title: t("lp.f.i18n.title"), desc: t("lp.f.i18n.desc") },
@@ -311,8 +354,16 @@ export function LandingPage() {
 	const repos = [
 		{ name: t("lp.oss.web"), desc: t("lp.oss.web.desc"), slug: "nestfeed.app" },
 		{ name: t("lp.oss.api"), desc: t("lp.oss.api.desc"), slug: "api.nestfeed" },
-		{ name: t("lp.oss.ext"), desc: t("lp.oss.ext.desc"), slug: "nestfeed.extension" },
-		{ name: t("lp.oss.app"), desc: t("lp.oss.app.desc"), slug: "nestfeed.application" },
+		{
+			name: t("lp.oss.ext"),
+			desc: t("lp.oss.ext.desc"),
+			slug: "nestfeed.extension",
+		},
+		{
+			name: t("lp.oss.app"),
+			desc: t("lp.oss.app.desc"),
+			slug: "nestfeed.application",
+		},
 	];
 
 	const pricing = [
@@ -321,7 +372,11 @@ export function LandingPage() {
 			price: "$0",
 			period: t("lp.pricing.forever"),
 			desc: t("pricing.free.desc"),
-			features: [t("lp.pricing.free.f1"), t("lp.pricing.free.f2"), t("lp.pricing.free.f3")],
+			features: [
+				t("lp.pricing.free.f1"),
+				t("lp.pricing.free.f2"),
+				t("lp.pricing.free.f3"),
+			],
 			cta: t("landing.pricing.cta.free"),
 		},
 		{
@@ -448,9 +503,21 @@ export function LandingPage() {
 
 						<div className="reveal-view mt-12 grid gap-4 lg:grid-cols-3">
 							{[
-								{ title: t("lp.f.nested.title"), desc: t("lp.f.nested.desc"), mock: <NestedMock /> },
-								{ title: t("lp.f.share.title"), desc: t("lp.f.share.desc"), mock: <ShareMock /> },
-								{ title: t("lp.f.extension.title"), desc: t("lp.f.extension.desc"), mock: <ExtensionMock /> },
+								{
+									title: t("lp.f.nested.title"),
+									desc: t("lp.f.nested.desc"),
+									mock: <NestedMock />,
+								},
+								{
+									title: t("lp.f.share.title"),
+									desc: t("lp.f.share.desc"),
+									mock: <ShareMock />,
+								},
+								{
+									title: t("lp.f.extension.title"),
+									desc: t("lp.f.extension.desc"),
+									mock: <ExtensionMock />,
+								},
 							].map((f) => (
 								<article
 									key={f.title}
@@ -485,16 +552,27 @@ export function LandingPage() {
 				</section>
 
 				{/* How it works */}
-				<section id="how-it-works" className="scroll-mt-16 border-y bg-muted/30 py-20 lg:py-28">
+				<section
+					id="how-it-works"
+					className="scroll-mt-16 border-y bg-muted/30 py-20 lg:py-28"
+				>
 					<div className="container mx-auto px-4">
-						<SectionHeading eyebrow={t("lp.how.eyebrow")} title={t("lp.how.title")} />
+						<SectionHeading
+							eyebrow={t("lp.how.eyebrow")}
+							title={t("lp.how.title")}
+						/>
 						<ol className="reveal-view mt-12 grid gap-8 md:grid-cols-3 md:gap-6">
 							{steps.map((s, i) => (
-								<li key={s.title} className="relative border-t border-foreground/15 pt-6">
+								<li
+									key={s.title}
+									className="relative border-t border-foreground/15 pt-6"
+								>
 									<span className="font-mono text-xs text-primary">
 										0{i + 1}
 									</span>
-									<h3 className="mt-2 text-lg font-semibold tracking-tight">{s.title}</h3>
+									<h3 className="mt-2 text-lg font-semibold tracking-tight">
+										{s.title}
+									</h3>
 									<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
 										{s.desc}
 									</p>
@@ -507,14 +585,18 @@ export function LandingPage() {
 				{/* Pricing */}
 				<section id="pricing" className="scroll-mt-16 py-20 lg:py-28">
 					<div className="container mx-auto px-4">
-						<SectionHeading eyebrow={t("lp.pricing.eyebrow")} title={t("lp.pricing.title")} />
+						<SectionHeading
+							eyebrow={t("lp.pricing.eyebrow")}
+							title={t("lp.pricing.title")}
+						/>
 						<div className="reveal-view mt-12 grid gap-4 lg:grid-cols-3">
 							{pricing.map((p) => (
 								<div
 									key={p.name}
 									className={cn(
 										"relative flex flex-col rounded-xl border bg-card p-6 shadow-xs",
-										p.popular && "border-primary/50 shadow-md ring-1 ring-primary/20",
+										p.popular &&
+											"border-primary/50 shadow-md ring-1 ring-primary/20",
 									)}
 								>
 									<div className="flex items-center justify-between">
@@ -529,9 +611,13 @@ export function LandingPage() {
 										<span className="text-4xl font-semibold tracking-tight tabular">
 											{p.price}
 										</span>
-										<span className="text-sm text-muted-foreground">{p.period}</span>
+										<span className="text-sm text-muted-foreground">
+											{p.period}
+										</span>
 									</div>
-									<p className="mt-2 min-h-10 text-sm text-muted-foreground">{p.desc}</p>
+									<p className="mt-2 min-h-10 text-sm text-muted-foreground">
+										{p.desc}
+									</p>
 									<ul className="mt-6 flex-1 space-y-2.5 border-t pt-6">
 										{p.features.map((f) => (
 											<li key={f} className="flex items-center gap-2.5 text-sm">
@@ -552,6 +638,51 @@ export function LandingPage() {
 						</div>
 					</div>
 				</section>
+
+				{/* Latest guides */}
+				{guides.length > 0 && (
+					<section className="border-t py-20 lg:py-24">
+						<div className="container mx-auto px-4">
+							<div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+								<SectionHeading
+									eyebrow={t("lp.guides.eyebrow")}
+									title={t("lp.guides.title")}
+									subtitle={t("lp.guides.subtitle")}
+								/>
+								<Button variant="outline" asChild>
+									<Link to="/blog">
+										{t("lp.guides.all")} <ArrowRight />
+									</Link>
+								</Button>
+							</div>
+							<ul className="mt-10 grid gap-4 md:grid-cols-3">
+								{guides.map((g) => (
+									<li key={g.slug}>
+										<Link
+											to="/blog/$slug"
+											params={{ slug: g.slug }}
+											className="group flex h-full flex-col rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+										>
+											<p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+												<span className="text-primary">{g.category}</span>
+												{g.date ? ` · ${g.date}` : ""}
+											</p>
+											<h3 className="mt-3 text-balance font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4">
+												{g.title}
+											</h3>
+											<p className="mt-2 line-clamp-3 flex-1 text-sm leading-relaxed text-muted-foreground">
+												{g.description}
+											</p>
+											<p className="mt-4 text-xs text-muted-foreground">
+												{g.readTime}
+											</p>
+										</Link>
+									</li>
+								))}
+							</ul>
+						</div>
+					</section>
+				)}
 
 				{/* Open source */}
 				<section className="border-t py-20 lg:py-24">
@@ -596,7 +727,9 @@ export function LandingPage() {
 								<h2 className="text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
 									{t("lp.cta.title")}
 								</h2>
-								<p className="mt-3 text-background/70">{t("lp.cta.subtitle")}</p>
+								<p className="mt-3 text-background/70">
+									{t("lp.cta.subtitle")}
+								</p>
 								<div className="mt-8 flex flex-col gap-3 sm:flex-row">
 									<Button size="lg" asChild>
 										<Link to="/register">
@@ -624,9 +757,30 @@ export function LandingPage() {
 								viewBox="0 0 200 200"
 								className="pointer-events-none absolute -right-10 -top-10 hidden size-80 text-background/[0.06] md:block"
 							>
-								<rect x="20" y="40" width="160" height="22" rx="11" fill="currentColor" />
-								<rect x="60" y="90" width="120" height="22" rx="11" fill="currentColor" />
-								<rect x="100" y="140" width="80" height="22" rx="11" fill="currentColor" />
+								<rect
+									x="20"
+									y="40"
+									width="160"
+									height="22"
+									rx="11"
+									fill="currentColor"
+								/>
+								<rect
+									x="60"
+									y="90"
+									width="120"
+									height="22"
+									rx="11"
+									fill="currentColor"
+								/>
+								<rect
+									x="100"
+									y="140"
+									width="80"
+									height="22"
+									rx="11"
+									fill="currentColor"
+								/>
 							</svg>
 						</div>
 					</div>

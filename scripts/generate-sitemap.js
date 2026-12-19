@@ -63,6 +63,11 @@ function getStaticRoutes(dir, base = "") {
 	return [...new Set(routes)];
 }
 
+// Real publication dates per route; routes without one use the build date.
+const LASTMOD = {};
+// Feed entries for public/rss.xml, newest first.
+const FEED = [];
+
 // 2. Original guides shipped with the build (content/posts)
 function getLocalGuideSlugs() {
 	const dir = path.join(rootDir, "content", "posts");
@@ -74,7 +79,25 @@ function getLocalGuideSlugs() {
 		const frontmatter = source.match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
 		const slugMatch = frontmatter.match(/^slug:\s*(?:"([^"]+)"|(\S+))/m);
 		const slug = slugMatch?.[1] ?? slugMatch?.[2];
-		if (slug) slugs.push(`/blog/${slug}`);
+		const date = frontmatter.match(/^date:\s*"?(\d{4}-\d{2}-\d{2})/m)?.[1];
+		if (slug) {
+			slugs.push(`/blog/${slug}`);
+			if (date) LASTMOD[`/blog/${slug}`] = date;
+			const field = (k) => {
+				const m = frontmatter.match(
+					new RegExp(`^${k}:\\s*(?:"((?:[^"\\\\]|\\\\.)*)"|(.+))$`, "m"),
+				);
+				return (m?.[1] ?? m?.[2] ?? "").replace(/\\"/g, '"').trim();
+			};
+			FEED.push({
+				slug,
+				date,
+				title: field("title"),
+				description: field("description"),
+				category: field("category"),
+				author: field("author"),
+			});
+		}
 	}
 	return slugs;
 }
@@ -125,6 +148,8 @@ async function generate() {
 	const filteredStaticRoutes = staticRoutes.filter(
 		(route) =>
 			!EXCLUDED_PREFIXES.some((prefix) => route.startsWith(prefix)) &&
+			// "-" prefixed files are TanStack Router ignored helpers, not pages
+			!route.split("/").some((seg) => seg.startsWith("-")) &&
 			route !== "",
 	);
 
@@ -142,7 +167,7 @@ ${allRoutes
 	.map(
 		(route) => `  <url>
     <loc>${HOSTNAME}${route === "/" ? "" : route}</loc>
-    <lastmod>${new Date().toISOString().split("T")[0]}</lastmod>
+    <lastmod>${LASTMOD[route] ?? new Date().toISOString().split("T")[0]}</lastmod>
     <changefreq>${route === "/" ? "daily" : route.startsWith("/blog") ? "weekly" : "monthly"}</changefreq>
     <priority>${route === "/" ? "1.0" : route.startsWith("/blog") ? "0.8" : "0.5"}</priority>
   </url>`,
@@ -158,6 +183,47 @@ ${allRoutes
 		path.join(publicDir, "sitemap.txt"),
 		allRoutes.map((r) => `${HOSTNAME}${r === "/" ? "" : r}`).join("\n"),
 	);
+
+	const xml = (v) =>
+		String(v).replace(
+			/[&<>"']/g,
+			(c) =>
+				({
+					"&": "&amp;",
+					"<": "&lt;",
+					">": "&gt;",
+					'"': "&quot;",
+					"'": "&apos;",
+				})[c],
+		);
+	const items = FEED.filter((p) => p.date)
+		.sort((a, b) => b.date.localeCompare(a.date))
+		.map(
+			(p) => `    <item>
+      <title>${xml(p.title)}</title>
+      <link>${HOSTNAME}/blog/${p.slug}</link>
+      <guid isPermaLink="true">${HOSTNAME}/blog/${p.slug}</guid>
+      <description>${xml(p.description)}</description>
+      <category>${xml(p.category)}</category>
+      <dc:creator>${xml(p.author)}</dc:creator>
+      <pubDate>${new Date(`${p.date}T12:00:00Z`).toUTCString()}</pubDate>
+    </item>`,
+		);
+	const rss = `<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>NestFeed Blog</title>
+    <link>${HOSTNAME}/blog</link>
+    <atom:link href="${HOSTNAME}/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Practical guides on organizing YouTube subscriptions, curating channel watchlists and sharing collections.</description>
+    <language>en</language>
+    <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
+${items.join("\n")}
+  </channel>
+</rss>
+`;
+	fs.writeFileSync(path.join(publicDir, "rss.xml"), rss);
+	console.log(`📰 RSS feed with ${items.length} posts`);
 
 	console.log(`✅ Sitemap generated with ${allRoutes.length} routes!`);
 	console.log(`📍 Saved to: ${path.join(publicDir, "sitemap.xml")}`);

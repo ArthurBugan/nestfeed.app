@@ -1,21 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { SITE_NAME } from "@/lib/seo";
+import { pageHead, SITE_NAME } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/faq")({
 	component: FaqPage,
-	head: () => ({
-		meta: [
-			{ title: "FAQ – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Answers to common questions about NestFeed: what it is, pricing, how channel groups and share links work, supported languages and data privacy.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/faq" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "NestFeed FAQ – Plans, Sharing, Privacy and YouTube Access",
+			path: "/faq",
+			description:
+				"Answers about NestFeed: what it is, Free, Basic and Pro plan limits, how share links work, what it can do with your YouTube account and deleting your data.",
+		}),
 });
 
 const FAQS: Array<{ q: string; a: string }> = [
@@ -30,6 +26,14 @@ const FAQS: Array<{ q: string; a: string }> = [
 	{
 		q: "Do I need a YouTube account to use it?",
 		a: "You can browse shared links without any account. To build your own groups you create a NestFeed account; connecting Google lets us read your subscription list so organizing takes one click instead of manual entry.",
+	},
+	{
+		q: "What do the Free, Basic and Pro plans include?",
+		a: "Free: up to 3 groups and 20 channels. Basic ($3.99/month or $39.90/year): up to 10 groups and 1,000 channels, plus subgroups and share links. Pro ($9.99/month or $99.90/year): no practical limits on groups or channels. You can upgrade, downgrade or cancel from Settings → Billing at any time.",
+	},
+	{
+		q: "What can NestFeed do with my YouTube account?",
+		a: "Only read. When you connect Google, NestFeed asks for the youtube.readonly permission, which lets it list your subscriptions and the latest videos of those channels. It cannot subscribe, unsubscribe, like, comment or upload anything, and you can revoke access at any time from your Google account's security settings.",
 	},
 	{
 		q: "How do share links work?",

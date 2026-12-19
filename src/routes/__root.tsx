@@ -44,6 +44,12 @@ export const Route = createRootRoute({
 			},
 			{ property: "og:type", content: "website" },
 			{ property: "og:site_name", content: "NestFeed" },
+			// Default share card; pages with their own image (blog posts) override it.
+			{ property: "og:image", content: "https://nestfeed.app/og-image.png" },
+			{ property: "og:image:width", content: "1200" },
+			{ property: "og:image:height", content: "630" },
+			{ name: "twitter:card", content: "summary_large_image" },
+			{ name: "twitter:image", content: "https://nestfeed.app/og-image.png" },
 			{
 				name: "theme-color",
 				content: "#fbfbfa",
@@ -66,6 +72,13 @@ export const Route = createRootRoute({
 			{ rel: "stylesheet", href: appCss },
 			{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
 			{ rel: "alternate icon", href: "/favicon.ico" },
+			{ rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+			{
+				rel: "alternate",
+				type: "application/rss+xml",
+				title: "NestFeed Blog",
+				href: "https://nestfeed.app/rss.xml",
+			},
 		],
 	}),
 	search: {

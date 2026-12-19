@@ -6,7 +6,7 @@ description: "A walk-through of your first session with NestFeed: creating your 
 date: "2026-09-08"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: true
 ---

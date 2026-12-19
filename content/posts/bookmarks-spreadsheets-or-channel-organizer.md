@@ -6,7 +6,7 @@ description: "Three ways to manage YouTube channels — browser bookmarks, sprea
 date: "2026-10-21"
 readTime: "7 minutes"
 category: "Product"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

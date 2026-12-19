@@ -6,7 +6,7 @@ description: "The story behind NestFeed: a subscriptions sidebar that became unu
 date: "2026-10-24"
 readTime: "6 minutes"
 category: "Product"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

@@ -7,18 +7,6 @@
     <priority>1.0</priority>
   </url>
   <url>
-    <loc>https://nestfeed.app/-auth-shell</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
-    <loc>https://nestfeed.app/-marketing</loc>
-    <lastmod>2026-12-19</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.5</priority>
-  </url>
-  <url>
     <loc>https://nestfeed.app/about</loc>
     <lastmod>2026-12-19</lastmod>
     <changefreq>monthly</changefreq>
@@ -32,85 +20,85 @@
   </url>
   <url>
     <loc>https://nestfeed.app/blog/bookmarks-spreadsheets-or-channel-organizer</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-21</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/bulk-operations-manage-youtube-channels-at-scale</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-05</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/content-creator-curating-workflow-with-groupify</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-23</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/designing-clean-watchlist-system-nested-groups</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-12</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/exporting-and-backing-up-your-channel-collection-data</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-19</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/getting-started-with-groupify-your-first-10-minutes</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-09-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/groupify-browser-extension-save-youtube-channels-without-leaving-youtube</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-09-22</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/organizing-family-safe-youtube-channels</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/organizing-youtube-subscriptions-into-groups-practical-guide</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-09-15</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/share-youtube-channel-collections-with-your-team</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-09-29</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/team-permissions-for-shared-youtube-group-workspaces</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-08</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/tracking-anime-review-channel-shelves</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-25</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/video-playlists-vs-channel-groups-differences</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-17</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
     <loc>https://nestfeed.app/blog/why-we-built-groupify-subscriptions-notebook</loc>
-    <lastmod>2026-12-19</lastmod>
+    <lastmod>2026-10-24</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

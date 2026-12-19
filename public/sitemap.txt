@@ -1,6 +1,4 @@
 https://nestfeed.app
-https://nestfeed.app/-auth-shell
-https://nestfeed.app/-marketing
 https://nestfeed.app/about
 https://nestfeed.app/blog
 https://nestfeed.app/blog/bookmarks-spreadsheets-or-channel-organizer

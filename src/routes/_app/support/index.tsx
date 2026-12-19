@@ -10,10 +10,18 @@ import { GithubIcon } from "@/components/brand-icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Icons } from "@/components/ui/icons";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "../-marketing";
 
 export const Route = createFileRoute("/_app/support/")({
 	component: SupportPage,
+	head: () =>
+		pageHead({
+			title: "Help Center – NestFeed Support and Community",
+			path: "/support",
+			description:
+				"Get help with NestFeed: ask the community on Discord, email the developer, read the FAQ or report bugs and request features on GitHub.",
+		}),
 });
 
 const DISCORD_URL = "https://discord.gg/Hp4MvPanwr";

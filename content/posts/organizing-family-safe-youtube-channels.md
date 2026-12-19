@@ -6,7 +6,7 @@ description: "How to build a vetted, link-based channel collection for your hous
 date: "2026-10-15"
 readTime: "7 minutes"
 category: "Community"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---

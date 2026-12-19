@@ -6,7 +6,7 @@ description: "Information architecture for people who watch things: how to desig
 date: "2026-10-12"
 readTime: "8 minutes"
 category: "Design"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

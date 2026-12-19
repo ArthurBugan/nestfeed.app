@@ -2,21 +2,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { LifeBuoy, Mail, MessageCircle } from "lucide-react";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/contact")({
 	component: ContactPage,
-	head: () => ({
-		meta: [
-			{ title: "Contact – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Get in touch with the NestFeed team: email us, join our Discord community or browse the help center for support.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://groupify.dev/contact" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "Contact NestFeed – Email, Discord and Support",
+			path: "/contact",
+			description:
+				"Get in touch with NestFeed: email admin@nestfeed.app, join the Discord community or visit the help center. Every message is read by the developer.",
+		}),
 });
 
 const CHANNELS = [
