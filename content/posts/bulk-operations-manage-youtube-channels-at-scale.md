@@ -6,7 +6,7 @@ description: "When you inherit 80 subscriptions or restructure a workspace, one-
 date: "2026-10-05"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

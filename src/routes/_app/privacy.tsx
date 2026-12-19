@@ -23,7 +23,7 @@ function RouteComponent() {
 				eyebrow="Legal"
 				title="Privacy Policy"
 				lead={
-					<span className="font-mono text-sm">Last updated: August 22, 2026</span>
+					<span className="font-mono text-sm">Last updated: December 19, 2026</span>
 				}
 			/>
 			<div className="container mx-auto px-4 py-12 sm:py-16">

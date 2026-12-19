@@ -6,7 +6,7 @@ description: "View-only, editor, and admin roles explained for real curation wor
 date: "2026-10-08"
 readTime: "7 minutes"
 category: "Product"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---

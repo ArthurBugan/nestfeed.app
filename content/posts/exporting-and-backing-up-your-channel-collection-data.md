@@ -6,7 +6,7 @@ description: "Your group data should always be portable. What NestFeed's export 
 date: "2026-10-19"
 readTime: "5 minutes"
 category: "Engineering"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

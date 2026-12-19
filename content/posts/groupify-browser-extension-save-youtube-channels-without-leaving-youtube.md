@@ -6,7 +6,7 @@ description: "How the open-source NestFeed browser extension works, a realistic 
 date: "2026-09-22"
 readTime: "7 minutes"
 category: "Tutorials"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-extension.svg"
 featured: false
 ---

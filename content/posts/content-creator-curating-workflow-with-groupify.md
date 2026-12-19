@@ -6,7 +6,7 @@ description: "How creators who publish regularly can use channel groups as an in
 date: "2026-10-23"
 readTime: "7 minutes"
 category: "Product"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-extension.svg"
 featured: false
 ---

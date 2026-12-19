@@ -13,8 +13,15 @@ import {
 	SHOW_LEGACY_POSTS,
 } from "@/lib/blog-guides";
 import { renderMarkdown } from "@/lib/markdown";
+import { findAuthor } from "@/lib/authors";
 import { absoluteUrl, articleJsonLd } from "@/lib/seo";
 import { MarketingLayout } from "../-marketing";
+
+// Posts start with "# Title", which the page already renders as its <h1>;
+// drop it so the article has a single h1 and no repeated title.
+function stripLeadingTitle(markdown: string): string {
+	return markdown.replace(/^\s*#\s+[^\n]*\n+/, "");
+}
 
 export const Route = createFileRoute("/_app/blog/$slug")({
 	component: BlogPostComponent,
@@ -26,7 +33,7 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 				post: local,
 				// Rendered in the loader so server and client produce identical
 				// markup: no async skeleton, no layout shift on content load.
-				markup: (await renderMarkdown(local.content)).markup,
+				markup: (await renderMarkdown(stripLeadingTitle(local.content))).markup,
 			};
 		}
 
@@ -49,7 +56,10 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 				? candidate
 				: null;
 		if (!post?.slug) throw notFound();
-		return { post, markup: (await renderMarkdown(post.content)).markup };
+		return {
+			post,
+			markup: (await renderMarkdown(stripLeadingTitle(post.content ?? ""))).markup,
+		};
 	},
 	head: ({ loaderData }) => {
 		const post = loaderData?.post;
@@ -70,9 +80,7 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 				{ name: "twitter:description", content: description },
 				{ name: "twitter:image", content: image },
 			],
-			links: [
-				{ rel: "canonical", href: url },
-			],
+			links: [{ rel: "canonical", href: url }],
 		};
 	},
 });
@@ -84,6 +92,7 @@ function BlogPostComponent() {
 		markup: string;
 	};
 
+	const author = findAuthor(post.author);
 	const jsonLd = articleJsonLd({
 		title: post.title,
 		description: post.description,
@@ -170,10 +179,15 @@ function BlogPostComponent() {
 						<div className="mt-6 flex flex-wrap items-center justify-between gap-4">
 							{post.author && (
 								<div className="flex items-center gap-2.5">
-									<span className="grid size-8 place-items-center rounded-full border bg-muted text-xs font-medium uppercase text-muted-foreground">
-										{post.author[0]}
-									</span>
-									<span className="text-sm font-medium">{post.author}</span>
+									<AuthorAvatar name={post.author} src={author?.avatar} />
+									<div className="leading-tight">
+										<div className="text-sm font-medium">{post.author}</div>
+										{author && (
+											<div className="text-xs text-muted-foreground">
+												{t(author.roleKey)}
+											</div>
+										)}
+									</div>
 								</div>
 							)}
 
@@ -217,13 +231,39 @@ function BlogPostComponent() {
 					/>
 
 					{/* Author */}
-					<aside className="mt-14 rounded-xl border bg-card p-5 shadow-xs">
-						<h2 className="text-sm font-semibold">
-							{t("blog.post.written", { author: post.author })}
-						</h2>
-						<p className="mt-1.5 text-sm text-muted-foreground">
-							{t("blog.post.author.desc")}
-						</p>
+					<aside
+						aria-label={t("author.about")}
+						className="mt-14 flex gap-4 rounded-xl border bg-card p-5 shadow-xs"
+					>
+						<AuthorAvatar name={post.author} src={author?.avatar} size="lg" />
+						<div className="min-w-0">
+							<p className="text-xs text-muted-foreground">
+								{t("author.writtenby")}
+							</p>
+							<h2 className="text-sm font-semibold">{post.author}</h2>
+							<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+								{author ? t(author.bioKey) : t("blog.post.author.desc")}
+							</p>
+							<div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm">
+								<Link
+									to="/about"
+									className="font-medium text-primary hover:underline"
+								>
+									{t("author.more")}
+								</Link>
+								{author?.links.map((l) => (
+									<a
+										key={l.href}
+										href={l.href}
+										target="_blank"
+										rel="noopener noreferrer me"
+										className="text-muted-foreground hover:text-foreground"
+									>
+										{l.label}
+									</a>
+								))}
+							</div>
+						</div>
 					</aside>
 				</div>
 
@@ -253,5 +293,33 @@ function BlogPostComponent() {
 				)}
 			</article>
 		</MarketingLayout>
+	);
+}
+
+function AuthorAvatar({
+	name,
+	src,
+	size = "sm",
+}: {
+	name: string;
+	src?: string;
+	size?: "sm" | "lg";
+}) {
+	const cls = size === "lg" ? "size-12" : "size-8";
+	return src ? (
+		<img
+			src={src}
+			alt=""
+			width={size === "lg" ? 48 : 32}
+			height={size === "lg" ? 48 : 32}
+			loading="lazy"
+			className={`${cls} shrink-0 rounded-full border bg-muted object-cover`}
+		/>
+	) : (
+		<span
+			className={`${cls} grid shrink-0 place-items-center rounded-full border bg-muted text-xs font-medium uppercase text-muted-foreground`}
+		>
+			{name[0]}
+		</span>
 	);
 }

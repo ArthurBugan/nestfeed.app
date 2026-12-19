@@ -1,3 +1,5 @@
+import { findAuthor } from "@/lib/authors";
+
 export const SITE_URL = "https://nestfeed.app";
 export const SITE_NAME = "NestFeed";
 
@@ -26,10 +28,17 @@ export function articleJsonLd(post: ArticleJsonLdInput) {
 		dateModified: post.datePublished,
 		mainEntityOfPage: { "@type": "WebPage", "@id": url },
 		url,
-		author: {
-			"@type": "Organization",
-			name: post.author || SITE_NAME,
-		},
+		author: (() => {
+			const person = findAuthor(post.author);
+			return person
+				? {
+						"@type": "Person",
+						name: person.name,
+						url: absoluteUrl("/about"),
+						sameAs: person.links.map((l) => l.href),
+					}
+				: { "@type": "Organization", name: post.author || SITE_NAME };
+		})(),
 		publisher: {
 			"@type": "Organization",
 			name: SITE_NAME,

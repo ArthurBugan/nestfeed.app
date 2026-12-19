@@ -112,21 +112,21 @@ function buildParserOptions(): HTMLReactParserOptions {
 				// Headings
 				if (domNode.name === "h1") {
 					return (
-						<h1 className="text-4xl md:text-5xl font-extrabold tracking-tight mb-8 mt-12 scroll-m-20">
+						<h1 className="mb-6 mt-12 scroll-m-20 text-3xl font-semibold tracking-tight">
 							{domToReact(domNode.children, options)}
 						</h1>
 					);
 				}
 				if (domNode.name === "h2") {
 					return (
-						<h2 className="text-3xl font-bold tracking-tight mb-6 mt-10 scroll-m-20 border-b pb-2 transition-colors first:mt-0">
+						<h2 className="mb-4 mt-12 scroll-m-20 text-2xl font-semibold tracking-tight first:mt-0">
 							{domToReact(domNode.children, options)}
 						</h2>
 					);
 				}
 				if (domNode.name === "h3") {
 					return (
-						<h3 className="text-2xl font-semibold tracking-tight mb-4 mt-8 scroll-m-20">
+						<h3 className="mb-3 mt-8 scroll-m-20 text-xl font-semibold tracking-tight">
 							{domToReact(domNode.children, options)}
 						</h3>
 					);
@@ -250,7 +250,7 @@ function buildParserOptions(): HTMLReactParserOptions {
 				// Paragraphs
 				if (domNode.name === "p") {
 					return (
-						<p className="leading-7 [&:not(:first-child)]:mt-6 text-muted-foreground text-lg">
+						<p className="leading-[1.75] text-foreground/85 [&:not(:first-child)]:mt-5">
 							{domToReact(domNode.children, options)}
 						</p>
 					);
@@ -331,14 +331,16 @@ function buildParserOptions(): HTMLReactParserOptions {
 				// Images
 				if (domNode.name === "img") {
 					return (
-						<figure className="my-10 space-y-3">
+						<figure className="not-typography my-10 space-y-2.5">
 							<img
 								{...domNode.attribs}
+								alt={domNode.attribs.alt ?? ""}
 								loading="lazy"
-								className="rounded-2xl shadow-2xl border border-border w-full object-cover transition-transform hover:scale-[1.01] duration-500"
+								decoding="async"
+								className="w-full rounded-xl border bg-muted object-cover shadow-sm"
 							/>
 							{domNode.attribs.alt && (
-								<figcaption className="text-center text-sm text-muted-foreground italic">
+								<figcaption className="text-center text-sm text-muted-foreground">
 									{domNode.attribs.alt}
 								</figcaption>
 							)}

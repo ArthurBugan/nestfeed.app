@@ -6,7 +6,7 @@ description: "Why unmanaged YouTube subscriptions become unusable, and a practic
 date: "2026-09-15"
 readTime: "9 minutes"
 category: "Product"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

@@ -6,7 +6,7 @@ description: "For anime and serialized-content trackers: shelf-style organizatio
 date: "2026-10-25"
 readTime: "6 minutes"
 category: "Tutorials"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---

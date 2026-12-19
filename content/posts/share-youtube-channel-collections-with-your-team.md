@@ -6,7 +6,7 @@ description: "A practical workflow for teams that need to publish curated YouTub
 date: "2026-09-29"
 readTime: "8 minutes"
 category: "Community"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-sharing.svg"
 featured: false
 ---

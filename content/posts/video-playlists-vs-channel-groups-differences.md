@@ -6,7 +6,7 @@ description: "Playlists sort videos; groups sort channels. Where each tool is th
 date: "2026-10-17"
 readTime: "6 minutes"
 category: "Engineering"
-author: "NestFeed Team"
+author: "Arthur Bugan"
 image: "/images/guides/cover-organize.svg"
 featured: false
 ---
