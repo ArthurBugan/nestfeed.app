@@ -105,7 +105,10 @@ function GroupDetailPage() {
 				<div className="overflow-hidden rounded-xl border bg-card shadow-xs">
 					{Array.from({ length: 5 }).map((_, i) => (
 						// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows
-						<div key={i} className="flex items-center gap-3 border-b px-4 py-3 last:border-0">
+						<div
+							key={i}
+							className="flex items-center gap-3 border-b px-4 py-3 last:border-0"
+						>
 							<Skeleton className="size-8 rounded-full" />
 							<Skeleton className="h-3.5 w-48 max-w-[50%]" />
 						</div>
@@ -122,33 +125,37 @@ function GroupDetailPage() {
 
 	return (
 		<div className="space-y-6">
-			{parentTrail.length > 0 && (
-				<nav
-					aria-label={t("groups2.parents")}
-					className="-mb-3 flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
-				>
-					<Link
-						to="/dashboard/groups"
-						className="rounded-sm transition-colors hover:text-foreground"
+			{/* Trail and header share one block: a negative margin on the trail
+			    overlapped the header under Tailwind v4's space-y (margin-bottom). */}
+			<div className="space-y-2.5">
+				{parentTrail.length > 0 && (
+					<nav
+						aria-label={t("groups2.parents")}
+						className="flex min-w-0 flex-wrap items-center gap-1 text-xs text-muted-foreground"
 					>
-						{t("groups.title")}
-					</Link>
-					{parentTrail.map((crumb) => (
-						<Fragment key={crumb.id}>
-							<ChevronRight className="size-3 shrink-0" />
-							<Link
-								to="/dashboard/groups/$id"
-								params={{ id: crumb.id }}
-								className="max-w-[12rem] truncate rounded-sm transition-colors hover:text-foreground"
-							>
-								{crumb.name}
-							</Link>
-						</Fragment>
-					))}
-				</nav>
-			)}
+						<Link
+							to="/dashboard/groups"
+							className="rounded-sm transition-colors hover:text-foreground"
+						>
+							{t("groups.title")}
+						</Link>
+						{parentTrail.map((crumb) => (
+							<Fragment key={crumb.id}>
+								<ChevronRight className="size-3 shrink-0" />
+								<Link
+									to="/dashboard/groups/$id"
+									params={{ id: crumb.id }}
+									className="max-w-[12rem] truncate rounded-sm transition-colors hover:text-foreground"
+								>
+									{crumb.name}
+								</Link>
+							</Fragment>
+						))}
+					</nav>
+				)}
 
-			<GroupDetails id={id} />
+				<GroupDetails id={id} />
+			</div>
 
 			{childGroups.length > 0 && (
 				<section className="rounded-xl border bg-card shadow-xs">
