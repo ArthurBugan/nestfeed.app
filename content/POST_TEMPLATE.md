@@ -20,7 +20,9 @@ featured: false
   2. Put screenshots in public/images/blog/<slug>/ and reference them as
      /images/blog/<slug>/<file>.png. Use real screenshots of NestFeed with
      your own data; 1600px wide PNG/WebP, cropped to what matters.
-  3. Run `bun run sitemap` (or `bun run build`) so the post enters the sitemap.
+  3. Run `bun run sitemap` so the post enters the sitemap and the RSS feed,
+     and `bun run og` to render its share card (public/images/og/).
+     Keep `description` under ~160 characters: it is the Google snippet.
 
   What makes a post count as "valuable content" for Google/AdSense review:
   - It answers one concrete question a real user had. Say who it is for.

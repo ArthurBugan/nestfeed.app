@@ -14,24 +14,20 @@ import {
 	SHOW_LEGACY_POSTS,
 } from "@/lib/blog-format";
 import { getGuideList } from "@/lib/latest-guides";
+import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
 import { MarketingLayout, PageHero } from "../-marketing";
 
 export const Route = createFileRoute("/_app/blog/")({
 	component: BlogIndex,
 	loader: async () => ({ localGuides: await getGuideList() }),
-	head: () => ({
-		meta: [
-			{ title: "Blog – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Guides and insights on organizing YouTube channels, curating watchlists and getting the most out of your subscriptions with NestFeed.",
-			},
-			{ property: "og:type", content: "website" },
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/blog" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "YouTube Organization Guides & Tips – NestFeed Blog",
+			path: "/blog",
+			description:
+				"Practical guides on organizing YouTube subscriptions, curating channel watchlists, sharing collections and taming your feed with channel groups.",
+		}),
 });
 
 const CATEGORIES = [

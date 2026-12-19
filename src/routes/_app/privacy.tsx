@@ -1,19 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/privacy")({
 	component: RouteComponent,
-	head: () => ({
-		meta: [
-			{ title: "Privacy Policy – NestFeed" },
-			{
-				name: "description",
-				content:
-					"How NestFeed collects, uses and protects your data, including cookies, analytics and third-party advertising disclosures.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/privacy" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "Privacy Policy – NestFeed",
+			path: "/privacy",
+			description:
+				"How NestFeed collects, uses and protects your data, including cookies, analytics, Google sign-in and third-party advertising disclosures.",
+		}),
 });
 
 function RouteComponent() {
@@ -23,7 +20,9 @@ function RouteComponent() {
 				eyebrow="Legal"
 				title="Privacy Policy"
 				lead={
-					<span className="font-mono text-sm">Last updated: December 19, 2026</span>
+					<span className="font-mono text-sm">
+						Last updated: December 19, 2026
+					</span>
 				}
 			/>
 			<div className="container mx-auto px-4 py-12 sm:py-16">

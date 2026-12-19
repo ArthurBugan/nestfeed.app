@@ -1,21 +1,17 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
-import { SITE_NAME } from "@/lib/seo";
+import { pageHead, SITE_NAME } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/faq")({
 	component: FaqPage,
-	head: () => ({
-		meta: [
-			{ title: "FAQ – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Answers to common questions about NestFeed: what it is, pricing, how channel groups and share links work, supported languages and data privacy.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/faq" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "NestFeed FAQ – Plans, Sharing, Privacy and YouTube Access",
+			path: "/faq",
+			description:
+				"Answers about NestFeed: what it is, Free, Basic and Pro plan limits, how share links work, what it can do with your YouTube account and deleting your data.",
+		}),
 });
 
 const FAQS: Array<{ q: string; a: string }> = [

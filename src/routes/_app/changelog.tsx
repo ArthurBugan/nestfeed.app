@@ -1,19 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/changelog")({
 	component: ChangelogPage,
-	head: () => ({
-		meta: [
-			{ title: "Changelog – NestFeed" },
-			{
-				name: "description",
-				content:
-					"What's new in NestFeed: a running log of shipped features — groups, share links, groupshelf, video sync, i18n and more.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/changelog" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "NestFeed Changelog – New Features and Updates",
+			path: "/changelog",
+			description:
+				"Everything shipped in NestFeed, newest first: channel groups, share links, Group Shelf, video sync, onboarding, languages and billing.",
+		}),
 });
 
 const RELEASES: Array<{ date: string; title: string; items: string[] }> = [

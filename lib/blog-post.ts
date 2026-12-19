@@ -14,6 +14,8 @@ export interface BlogPostPayload {
 	markup: string;
 	/** Display date, formatted once on the server. */
 	date: string;
+	/** Share card (PNG) for link previews; site default when none exists. */
+	ogImage: string;
 	related: RelatedGuide[];
 }
 
@@ -34,6 +36,9 @@ export const getBlogPost = createServerFn({ method: "GET" })
 		const { findLocalGuide, formatPostDate, localGuides, SHOW_LEGACY_POSTS } =
 			await import("@/lib/blog-guides");
 		const { renderMarkdown } = await import("@/lib/markdown");
+		const { default: ogCards } = await import(
+			"../public/images/og/manifest.json"
+		);
 
 		let post: GuidePost | null = findLocalGuide(slug) ?? null;
 
@@ -83,6 +88,9 @@ export const getBlogPost = createServerFn({ method: "GET" })
 			post: { ...current, content: "" },
 			markup,
 			date: current.date_created ? formatPostDate(current.date_created) : "",
+			ogImage: (ogCards as string[]).includes(current.slug)
+				? `/images/og/${current.slug}.png`
+				: "/og-image.png",
 			related,
 		};
 	});

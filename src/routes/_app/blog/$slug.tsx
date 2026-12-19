@@ -2,13 +2,18 @@ import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { ArrowLeft, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { LinkedinIcon, TwitterIcon } from "@/components/brand-icons";
+import { JsonLd } from "@/components/json-ld";
 import { useLanguage } from "@/components/language-provider";
 import { MarkdownHtml } from "@/components/mardown";
 import { Button } from "@/components/ui/button";
-import { type BlogPostPayload, getBlogPost } from "@/lib/blog-post";
 import { findAuthor } from "@/lib/authors";
-import { JsonLd } from "@/components/json-ld";
-import { absoluteUrl, articleJsonLd, breadcrumbJsonLd } from "@/lib/seo";
+import { type BlogPostPayload, getBlogPost } from "@/lib/blog-post";
+import {
+	absoluteUrl,
+	articleJsonLd,
+	breadcrumbJsonLd,
+	pageHead,
+} from "@/lib/seo";
 import { MarketingLayout } from "../-marketing";
 
 export const Route = createFileRoute("/_app/blog/$slug")({
@@ -20,31 +25,32 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 	},
 	head: ({ loaderData }) => {
 		const post = loaderData?.post;
-		const description = post?.description || "";
-		const image = post?.image || "";
-		const url = absoluteUrl(`/blog/${post?.slug ?? ""}`);
-		return {
-			meta: [
-				{ title: post?.title || "NestFeed Blog" },
-				{ name: "description", content: description },
-				{ property: "og:title", content: post?.title || "" },
-				{ property: "og:description", content: description },
-				{ property: "og:image", content: image },
-				{ property: "og:url", content: url },
-				{ property: "og:type", content: "article" },
-				{ name: "twitter:card", content: "summary_large_image" },
-				{ name: "twitter:title", content: post?.title || "" },
-				{ name: "twitter:description", content: description },
-				{ name: "twitter:image", content: image },
+		if (!post) return {};
+		const author = findAuthor(post.author);
+		return pageHead({
+			title: post.title,
+			description: post.description || "",
+			path: `/blog/${post.slug}`,
+			image: loaderData.ogImage,
+			type: "article",
+			extra: [
+				{ property: "og:image:width", content: "1200" },
+				{ property: "og:image:height", content: "630" },
+				{ property: "og:image:alt", content: post.title },
+				...(post.date_created
+					? [{ property: "article:published_time", content: post.date_created }]
+					: []),
+				{ property: "article:section", content: post.category },
+				{ property: "article:author", content: author?.name ?? post.author },
+				{ name: "author", content: author?.name ?? post.author },
 			],
-			links: [{ rel: "canonical", href: url }],
-		};
+		});
 	},
 });
 
 function BlogPostComponent() {
 	const { t } = useLanguage();
-	const { post, markup, date, related } =
+	const { post, markup, date, related, ogImage } =
 		Route.useLoaderData() as unknown as BlogPostPayload;
 
 	const author = findAuthor(post.author);
@@ -52,7 +58,7 @@ function BlogPostComponent() {
 		title: post.title,
 		description: post.description,
 		slug: post.slug,
-		image: post.image,
+		image: ogImage,
 		datePublished: post.date_created,
 		author: post.author,
 	});

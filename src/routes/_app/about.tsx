@@ -7,26 +7,22 @@ import {
 	ShieldCheck,
 } from "lucide-react";
 import { GithubIcon } from "@/components/brand-icons";
+import { JsonLd } from "@/components/json-ld";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { JsonLd } from "@/components/json-ld";
 import { AUTHORS } from "@/lib/authors";
-import { aboutJsonLd } from "@/lib/seo";
+import { aboutJsonLd, pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/about")({
 	component: AboutPage,
-	head: () => ({
-		meta: [
-			{ title: "About – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Who builds NestFeed, why it exists, how it is funded and how it got here: an independent, open-source way to organize YouTube channels into groups.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/about" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "About NestFeed – Who Builds It and Why",
+			path: "/about",
+			description:
+				"Who builds NestFeed, why it exists and how it is funded: an independent, open-source tool for organizing YouTube channels into groups.",
+		}),
 });
 
 const VALUES = [

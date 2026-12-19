@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <channel>
+    <title>NestFeed Blog</title>
+    <link>https://nestfeed.app/blog</link>
+    <atom:link href="https://nestfeed.app/rss.xml" rel="self" type="application/rss+xml"/>
+    <description>Practical guides on organizing YouTube subscriptions, curating channel watchlists and sharing collections.</description>
+    <language>en</language>
+    <lastBuildDate>Sat, 19 Dec 2026 20:35:29 GMT</lastBuildDate>
+    <item>
+      <title>Tracking Anime and Series Channel Shelves Without a Second Notebook</title>
+      <link>https://nestfeed.app/blog/tracking-anime-review-channel-shelves</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/tracking-anime-review-channel-shelves</guid>
+      <description>For anime and serialized-content trackers: shelf-style organization of review channels, seasonal coverage tracking, and why a channel shelf beats a note app for deciding what to follow next.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 25 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Why We Built NestFeed: Notes From a Messy Subscriptions Page</title>
+      <link>https://nestfeed.app/blog/why-we-built-groupify-subscriptions-notebook</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/why-we-built-groupify-subscriptions-notebook</guid>
+      <description>The story behind NestFeed: a subscriptions sidebar that became unusable, a spreadsheet that became annoying, and the realization that channel curation is a distinct kind of work. Honest notes about what it is — and what it isn&apos;t.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sat, 24 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>A Content Creator&apos;s Curating Workflow With NestFeed</title>
+      <link>https://nestfeed.app/blog/content-creator-curating-workflow-with-groupify</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/content-creator-curating-workflow-with-groupify</guid>
+      <description>How creators who publish regularly can use channel groups as an inbox: research capture, competitions watch, collab scouting, and keeping the niche under observation without losing entire afternoons.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Fri, 23 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Bookmarks Folder, Spreadsheet, or Channel Organizer? Choosing Honestly</title>
+      <link>https://nestfeed.app/blog/bookmarks-spreadsheets-or-channel-organizer</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/bookmarks-spreadsheets-or-channel-organizer</guid>
+      <description>Three ways to manage YouTube channels — browser bookmarks, spreadsheets, and dedicated organizers — and an honest checklist of when each is the right answer.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Wed, 21 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Exporting and Backing Up Your Channel Collection Data</title>
+      <link>https://nestfeed.app/blog/exporting-and-backing-up-your-channel-collection-data</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/exporting-and-backing-up-your-channel-collection-data</guid>
+      <description>Your group data should always be portable. What NestFeed&apos;s export covers, a periodic backup ritual that takes two minutes, and how to migrate between workspaces or tools without losing structure.</description>
+      <category>Engineering</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Mon, 19 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Video Playlists vs. Channel Groups: They Organize Different Things</title>
+      <link>https://nestfeed.app/blog/video-playlists-vs-channel-groups-differences</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/video-playlists-vs-channel-groups-differences</guid>
+      <description>Playlists sort videos; groups sort channels. Where each tool is the right one, why complicated workflows stress playlists, and how the two approaches compose instead of compete.</description>
+      <category>Engineering</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sat, 17 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Organizing Family-Safe YouTube Channels: Curate What the Household Sees</title>
+      <link>https://nestfeed.app/blog/organizing-family-safe-youtube-channels</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/organizing-family-safe-youtube-channels</guid>
+      <description>How to build a vetted, link-based channel collection for your household — curation principles, what to verify before a channel earns a place, and how a live list beats screen-time arguments about what&apos;s actually available.</description>
+      <category>Community</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Thu, 15 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Designing a Clean Watchlist System With Nested Groups</title>
+      <link>https://nestfeed.app/blog/designing-clean-watchlist-system-nested-groups</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/designing-clean-watchlist-system-nested-groups</guid>
+      <description>Information architecture for people who watch things: how to design group hierarchies for your YouTube channels that stay understandable six months later — with naming rules, depth limits, and anti-patterns.</description>
+      <category>Design</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Mon, 12 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Team Permissions for Shared YouTube Group Workspaces</title>
+      <link>https://nestfeed.app/blog/team-permissions-for-shared-youtube-group-workspaces</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/team-permissions-for-shared-youtube-group-workspaces</guid>
+      <description>View-only, editor, and admin roles explained for real curation work: who should hold which role, how to structure groups as a team asset, and the mistakes that turn shared collections into conflict zones.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Thu, 08 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Bulk Operations: Managing YouTube Channels at Scale</title>
+      <link>https://nestfeed.app/blog/bulk-operations-manage-youtube-channels-at-scale</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/bulk-operations-manage-youtube-channels-at-scale</guid>
+      <description>When you inherit 80 subscriptions or restructure a workspace, one-channel-at-a-time operations die. How to move, remove, merge, and categorize many channels at once in NestFeed.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Mon, 05 Oct 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Share YouTube Channel Collections With Your Team</title>
+      <link>https://nestfeed.app/blog/share-youtube-channel-collections-with-your-team</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/share-youtube-channel-collections-with-your-team</guid>
+      <description>A practical workflow for teams that need to publish curated YouTube channel lists: share links, roles, keeping copies in sync, and patterns for research teams, agencies, and communities.</description>
+      <category>Community</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Tue, 29 Sep 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>The NestFeed Browser Extension: Save YouTube Channels Without Leaving YouTube</title>
+      <link>https://nestfeed.app/blog/groupify-browser-extension-save-youtube-channels-without-leaving-youtube</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/groupify-browser-extension-save-youtube-channels-without-leaving-youtube</guid>
+      <description>How the open-source NestFeed browser extension works, a realistic workflow for using it while browsing, and habits that keep your groups tidy instead of turning them into a second junk drawer.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Tue, 22 Sep 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Organizing Your YouTube Subscriptions Into Groups: A Practical Guide</title>
+      <link>https://nestfeed.app/blog/organizing-youtube-subscriptions-into-groups-practical-guide</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/organizing-youtube-subscriptions-into-groups-practical-guide</guid>
+      <description>Why unmanaged YouTube subscriptions become unusable, and a practical system for grouping channels by topic, mode, and audience so you always know what to watch and why.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Tue, 15 Sep 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Getting Started With NestFeed: Your First 10 Minutes</title>
+      <link>https://nestfeed.app/blog/getting-started-with-groupify-your-first-10-minutes</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/getting-started-with-groupify-your-first-10-minutes</guid>
+      <description>A walk-through of your first session with NestFeed: creating your workspace, building your first group of channels, adding channels three different ways, and preparing your workspace for sharing.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Tue, 08 Sep 2026 12:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

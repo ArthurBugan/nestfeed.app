@@ -1,19 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { pageHead } from "@/lib/seo";
 import { MarketingLayout, PageHero } from "./-marketing";
 
 export const Route = createFileRoute("/_app/terms")({
 	component: RouteComponent,
-	head: () => ({
-		meta: [
-			{ title: "Terms of Service – NestFeed" },
-			{
-				name: "description",
-				content:
-					"Terms of Service for NestFeed: the rules and guidelines for using our website, dashboard and shared group features.",
-			},
-		],
-		links: [{ rel: "canonical", href: "https://nestfeed.app/terms" }],
-	}),
+	head: () =>
+		pageHead({
+			title: "Terms of Service – NestFeed",
+			path: "/terms",
+			description:
+				"Terms of Service for NestFeed: the rules for using the website, dashboard, browser extension and shared group features.",
+		}),
 });
 
 function RouteComponent() {
@@ -23,7 +20,9 @@ function RouteComponent() {
 				eyebrow="Legal"
 				title="Terms of Service"
 				lead={
-					<span className="font-mono text-sm">Last updated: December 19, 2026</span>
+					<span className="font-mono text-sm">
+						Last updated: December 19, 2026
+					</span>
 				}
 			/>
 			<div className="container mx-auto px-4 py-12 sm:py-16">
