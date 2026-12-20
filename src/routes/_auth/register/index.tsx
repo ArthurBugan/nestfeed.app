@@ -23,6 +23,7 @@ import {
 	type RegisterCredentials,
 	useRegisterMutation,
 } from "@/hooks/mutations/useAuthMutations";
+import { apiPreconnectLinks } from "@/lib/api-origin";
 import {
 	AuthDivider,
 	AuthShell,
@@ -33,6 +34,7 @@ import {
 
 export const Route = createFileRoute("/_auth/register/")({
 	component: RegisterPage,
+	head: () => ({ links: apiPreconnectLinks() }),
 });
 
 const VITE_BASE_URL = import.meta.env.VITE_BASE_URL;

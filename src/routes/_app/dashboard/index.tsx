@@ -2,7 +2,6 @@
 
 import { sendToBackgroundViaRelay } from "@plasmohq/messaging";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { fallback, zodValidator } from "@tanstack/zod-adapter";
 import {
 	ArrowRight,
 	Check,
@@ -14,7 +13,6 @@ import {
 	Share2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { z } from "zod";
 import { YoutubeIcon } from "@/components/brand-icons";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { DashboardStats } from "@/components/dashboard-stats";
@@ -26,13 +24,20 @@ import { useDashboardTotal } from "@/hooks/useQuery/useDashboard";
 import { useUser } from "@/hooks/useQuery/useUser";
 import { cn } from "@/lib/utils";
 
-const dashboardParams = z.object({
-	origin: fallback(z.string(), "").default(""),
-});
-
 export const Route = createFileRoute("/_app/dashboard/")({
 	component: DashboardPage,
-	validateSearch: zodValidator(dashboardParams),
+	// Browser only: start the page's API requests while its code loads.
+	loader: () => {
+		if (typeof window !== "undefined") {
+			void import("@/hooks/prefetch").then((m) => m.prefetchDashboardHome());
+		}
+	},
+	// Hand-written on purpose: route options are not code-split, so a zod
+	// schema here would put zod (~20 KB gzip) in every page's main bundle.
+	validateSearch: (search: Record<string, unknown>): { origin?: string } =>
+		typeof search.origin === "string" && search.origin
+			? { origin: search.origin }
+			: {},
 });
 
 const EXTENSION_URL =
@@ -126,13 +131,17 @@ function SetupChecklist({ onCreateGroup }: { onCreateGroup: () => void }) {
 								<span
 									className={cn(
 										"block text-sm",
-										s.done ? "text-muted-foreground line-through" : "font-medium",
+										s.done
+											? "text-muted-foreground line-through"
+											: "font-medium",
 									)}
 								>
 									{s.title}
 								</span>
 								{!s.done && (
-									<span className="block text-xs text-muted-foreground">{s.desc}</span>
+									<span className="block text-xs text-muted-foreground">
+										{s.desc}
+									</span>
 								)}
 							</span>
 							{!s.done && (
@@ -145,7 +154,9 @@ function SetupChecklist({ onCreateGroup }: { onCreateGroup: () => void }) {
 					return (
 						<li key={s.title}>
 							{s.done ? (
-								<div className="flex items-start gap-3 px-2 py-2.5">{content}</div>
+								<div className="flex items-start gap-3 px-2 py-2.5">
+									{content}
+								</div>
 							) : s.onClick ? (
 								<button type="button" onClick={s.onClick} className={cls}>
 									{content}
@@ -166,14 +177,32 @@ function SetupChecklist({ onCreateGroup }: { onCreateGroup: () => void }) {
 function Shortcuts() {
 	const { t } = useLanguage();
 	const items = [
-		{ icon: YoutubeIcon, label: t("dash.shortcut.channels"), to: "/dashboard/channels" },
-		{ icon: Library, label: t("dash.shortcut.shelf"), to: "/dashboard/groupshelf" },
-		{ icon: Share2, label: t("dashboard.share.links"), to: "/dashboard/share-links" },
-		{ icon: CreditCard, label: t("dash.shortcut.billing"), to: "/dashboard/settings/billing" },
+		{
+			icon: YoutubeIcon,
+			label: t("dash.shortcut.channels"),
+			to: "/dashboard/channels",
+		},
+		{
+			icon: Library,
+			label: t("dash.shortcut.shelf"),
+			to: "/dashboard/groupshelf",
+		},
+		{
+			icon: Share2,
+			label: t("dashboard.share.links"),
+			to: "/dashboard/share-links",
+		},
+		{
+			icon: CreditCard,
+			label: t("dash.shortcut.billing"),
+			to: "/dashboard/settings/billing",
+		},
 	];
 	return (
 		<section className="rounded-xl border bg-card shadow-xs">
-			<h2 className="border-b px-4 py-3 text-sm font-semibold">{t("dash.shortcuts")}</h2>
+			<h2 className="border-b px-4 py-3 text-sm font-semibold">
+				{t("dash.shortcuts")}
+			</h2>
 			<ul className="p-2">
 				{items.map((i) => (
 					<li key={i.to}>
@@ -225,7 +254,7 @@ function DashboardPage() {
 					.find((c) => c.includes("auth-token"))
 					?.trim() || "";
 			sendToBackgroundViaRelay({
-				extensionId: process.env.NEXT_PUBLIC_EXTENSION_ID,
+				extensionId: import.meta.env.VITE_EXTENSION_ID,
 				name: "save-auth" as never,
 				body: { token },
 			});
@@ -236,7 +265,10 @@ function DashboardPage() {
 		if (user?.canAddGroup === false) {
 			setUpgradeModalOpen(true);
 		} else {
-			navigate({ to: "/dashboard/groups/new", search: { parentId: undefined } });
+			navigate({
+				to: "/dashboard/groups/new",
+				search: { parentId: undefined },
+			});
 		}
 	};
 
@@ -265,7 +297,11 @@ function DashboardPage() {
 									<Share2 /> {t("dashboard.share.links")}
 								</Link>
 							</Button>
-							<Button size="sm" onClick={handleNewGroup} data-tour="new-group-btn">
+							<Button
+								size="sm"
+								onClick={handleNewGroup}
+								data-tour="new-group-btn"
+							>
 								<Plus /> {t("groups.new")}
 							</Button>
 						</>

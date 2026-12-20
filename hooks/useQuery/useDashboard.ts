@@ -9,7 +9,7 @@ export type DashboardTotalResponse = {
 	animeChannels: number;
 };
 
-const getTotals = async (): Promise<DashboardTotalResponse> => {
+export const getTotals = async (): Promise<DashboardTotalResponse> => {
 	const response = await apiClient.get<ApiResponse<DashboardTotalResponse>>(
 		"/api/v2/dashboard/total",
 	);

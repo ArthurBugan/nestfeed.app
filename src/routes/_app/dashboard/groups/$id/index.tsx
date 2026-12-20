@@ -21,6 +21,12 @@ import { useGroupVideos } from "@/hooks/useQuery/useGroupVideos";
 
 export const Route = createFileRoute("/_app/dashboard/groups/$id/")({
 	component: GroupDetailPage,
+	// Browser only: start loading the group while the page's code loads.
+	loader: ({ params }) => {
+		if (typeof window !== "undefined") {
+			void import("@/hooks/prefetch").then((m) => m.prefetchGroup(params.id));
+		}
+	},
 });
 
 function GroupDetailPage() {

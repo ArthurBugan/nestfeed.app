@@ -4,9 +4,12 @@ import {
 	Outlet,
 	useRouterState,
 } from "@tanstack/react-router";
-import React from "react";
-import { useLanguage } from "@/components/language-provider";
-import { OnboardingTour } from "@/components/onboarding-tour";
+import React, { Suspense } from "react";
+import {
+	loadDashboardTranslations,
+	useDashboardTranslations,
+	useLanguage,
+} from "@/components/language-provider";
 import { AppSidebar } from "@/components/ui/app-sidebar";
 import {
 	Breadcrumb,
@@ -22,10 +25,20 @@ import {
 	SidebarProvider,
 	SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { TourProvider } from "@/hooks/useOnboardingTour";
+import { TourGate } from "@/hooks/tour-gate";
+import { apiPreconnectLinks } from "@/lib/api-origin";
 
 export const Route = createFileRoute("/_app/dashboard")({
 	component: DashboardLayout,
+	head: () => ({ links: apiPreconnectLinks() }),
+	// Dashboard-only strings are not in the main bundle; load them before
+	// the first dashboard render (and on link hover, via intent preloading).
+	loader: () => {
+		if (typeof window !== "undefined") {
+			void import("@/hooks/prefetch").then((m) => m.prefetchDashboardShell());
+		}
+		return loadDashboardTranslations();
+	},
 });
 
 // Path segments that are ids (uuid, numeric, long slugs) are not linkable
@@ -57,7 +70,9 @@ function DashboardBreadcrumb() {
 				{items.map((item, index) => (
 					<React.Fragment key={item.path}>
 						<BreadcrumbItem
-							className={index < items.length - 2 ? "hidden md:inline-flex" : undefined}
+							className={
+								index < items.length - 2 ? "hidden md:inline-flex" : undefined
+							}
 						>
 							{item.isLast ? (
 								<BreadcrumbPage className="truncate font-medium">
@@ -73,7 +88,9 @@ function DashboardBreadcrumb() {
 						</BreadcrumbItem>
 						{index < items.length - 1 && (
 							<BreadcrumbSeparator
-								className={index < items.length - 2 ? "hidden md:block" : undefined}
+								className={
+									index < items.length - 2 ? "hidden md:block" : undefined
+								}
 							/>
 						)}
 					</React.Fragment>
@@ -85,7 +102,17 @@ function DashboardBreadcrumb() {
 
 function DashboardLayout() {
 	return (
-		<TourProvider>
+		<Suspense fallback={null}>
+			<DashboardShell />
+		</Suspense>
+	);
+}
+
+function DashboardShell() {
+	// Loaders do not re-run while hydrating server HTML: wait here instead.
+	useDashboardTranslations();
+	return (
+		<TourGate>
 			<SidebarProvider defaultOpen={true}>
 				<AppSidebar />
 				<SidebarInset className="min-w-0">
@@ -98,8 +125,7 @@ function DashboardLayout() {
 						<Outlet />
 					</div>
 				</SidebarInset>
-				<OnboardingTour />
 			</SidebarProvider>
-		</TourProvider>
+		</TourGate>
 	);
 }

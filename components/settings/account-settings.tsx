@@ -12,7 +12,10 @@ import {
 } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { useLanguage } from "@/components/language-provider";
-import { useTourController } from "@/components/onboarding-tour";
+import {
+	SettingsRow,
+	SettingsSection,
+} from "@/components/settings/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -28,11 +31,11 @@ import {
 import { Icons } from "@/components/ui/icons";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { SettingsRow, SettingsSection } from "@/components/settings/settings-section";
 import {
 	useDeleteAccountMutation,
 	useUpdatePasswordMutation,
 } from "@/hooks/mutations/useAuthMutations";
+import { useTourController } from "@/hooks/tour-gate";
 import {
 	useCheckDiscordSession,
 	useCheckGoogleSession,
@@ -183,9 +186,7 @@ export function AccountSettings() {
 								? { "data-tour": "google-connect-btn" }
 								: {})}
 							onClick={() =>
-								p.state.connected
-									? handleDisconnect(p.id)
-									: handleConnect(p.id)
+								p.state.connected ? handleDisconnect(p.id) : handleConnect(p.id)
 							}
 						>
 							{p.state.connected ? (
@@ -316,8 +317,7 @@ export function AccountSettings() {
 									{t("account.delete.confirm")}
 								</DialogTitle>
 								<DialogDescription>
-									{t("account.delete.irreversible")}{" "}
-									{t("account.delete.body")}
+									{t("account.delete.irreversible")} {t("account.delete.body")}
 								</DialogDescription>
 							</DialogHeader>
 							<div className="space-y-3">
@@ -370,7 +370,9 @@ export function AccountSettings() {
 								<Button
 									variant="destructive"
 									size="sm"
-									disabled={!canDeleteAccount || deleteAccountMutation.isPending}
+									disabled={
+										!canDeleteAccount || deleteAccountMutation.isPending
+									}
 									onClick={() => deleteAccountMutation.mutateAsync()}
 								>
 									{t("account.delete.confirm.btn")}

@@ -6,7 +6,12 @@ import {
 	screen,
 	waitFor,
 } from "@testing-library/react";
-import { LanguageProvider, useLanguage } from "@/components/language-provider";
+import { Suspense } from "react";
+import {
+	LanguageProvider,
+	loadDashboardTranslations,
+	useLanguage,
+} from "@/components/language-provider";
 
 function Probe({ k, params }: { k: string; params?: Record<string, string> }) {
 	const { t, language, setLanguage } = useLanguage();
@@ -50,15 +55,13 @@ describe("LanguageProvider", () => {
 		expect(text()).toBe("does.not.exist");
 	});
 
-	it("fills {placeholders}, every occurrence", () => {
+	it("fills {placeholders}", () => {
 		render(
 			<LanguageProvider>
-				<Probe k="join_as" params={{ role: "editor" }} />
+				<Probe k="share.permission.alert" params={{ permission: "editor" }} />
 			</LanguageProvider>,
 		);
-		expect(text()).toBe(
-			"Anyone with this link will join as a editor permission.",
-		);
+		expect(text()).toBe("You will join as a editor permission.");
 	});
 
 	it("switches language, loads the locale and remembers the choice", async () => {
@@ -95,6 +98,73 @@ describe("LanguageProvider", () => {
 		);
 		expect(screen.getByTestId("lang").textContent).toBe("en");
 		expect(text()).toBe("Sign In");
+	});
+});
+
+describe("dashboard strings", () => {
+	beforeEach(() => {
+		window.localStorage.clear();
+	});
+
+	it("load on demand and fill placeholders", async () => {
+		await loadDashboardTranslations("en");
+		render(
+			<LanguageProvider>
+				<Probe k="join_as" params={{ role: "editor" }} />
+			</LanguageProvider>,
+		);
+		expect(text()).toBe(
+			"Anyone with this link will join as a editor permission.",
+		);
+	});
+
+	it("follow a language switch once the dashboard has asked for them", async () => {
+		await loadDashboardTranslations("en");
+		render(
+			<LanguageProvider>
+				<Probe k="join_as" params={{ role: "editor" }} />
+			</LanguageProvider>,
+		);
+		act(() => screen.getByText("pt").click());
+		await waitFor(() =>
+			expect(text()).toBe(
+				"Qualquer pessoa com este link entrará permissão de editor.",
+			),
+		);
+	});
+});
+
+describe("dashboard opened with a saved language", () => {
+	it("shows the dashboard in that language, not English", async () => {
+		// A fresh copy of the module: nothing loaded yet, like a first visit.
+		const freshPath = "../components/language-provider.tsx?saved-language";
+		const fresh = (await import(
+			freshPath
+		)) as typeof import("@/components/language-provider");
+		window.localStorage.setItem("language", "pt");
+
+		function DashboardProbe() {
+			fresh.useDashboardTranslations();
+			const { t } = fresh.useLanguage();
+			return <span data-testid="text">{t("join_as", { role: "editor" })}</span>;
+		}
+
+		// React only retries a suspended use() inside act() in tests.
+		await act(async () => {
+			render(
+				<fresh.LanguageProvider>
+					<Suspense fallback={<span data-testid="text">loading</span>}>
+						<DashboardProbe />
+					</Suspense>
+				</fresh.LanguageProvider>,
+			);
+		});
+		await act(async () => {
+			await new Promise((resolve) => setTimeout(resolve, 200));
+		});
+		expect(text()).toBe(
+			"Qualquer pessoa com este link entrará permissão de editor.",
+		);
 	});
 });
 
