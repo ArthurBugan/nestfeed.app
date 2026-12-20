@@ -1,7 +1,8 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
-import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { toast } from "sonner";
+import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
+import { resetSessionHint } from "@/lib/session";
 
 // Types
 export type LoginCredentials = {
@@ -104,6 +105,8 @@ export const useLoginMutation = () => {
 
 			void import("@/lib/openobserve").then((m) => m.setOpenObserveUser());
 
+			// The header asked for the session before login; ask again.
+			resetSessionHint();
 			navigate({ to: "/dashboard" });
 		},
 		onError: (error) => {
@@ -119,6 +122,7 @@ export const useRegisterMutation = () => {
 	return useMutation({
 		mutationFn: (credentials: RegisterCredentials) => registerUser(credentials),
 		onSuccess: (data) => {
+			resetSessionHint();
 			navigate({ to: "/dashboard" });
 		},
 		onError: (error) => {
@@ -171,9 +175,8 @@ export type DeleteAccountResponse = {
 };
 
 const deleteAccount = async (): Promise<DeleteAccountResponse> => {
-	const response = await apiClient.delete<ApiResponse<DeleteAccountResponse>>(
-		"/account",
-	);
+	const response =
+		await apiClient.delete<ApiResponse<DeleteAccountResponse>>("/account");
 	return response.data;
 };
 
@@ -236,4 +239,11 @@ export const useConfirmSubscriptionMutation = () => {
 	});
 };
 
-export { loginUser, registerUser, forgotPassword, confirmSubscription, deleteAccount, updatePassword };
+export {
+	confirmSubscription,
+	deleteAccount,
+	forgotPassword,
+	loginUser,
+	registerUser,
+	updatePassword,
+};

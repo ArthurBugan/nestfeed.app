@@ -45,7 +45,12 @@ export function BillingSettings() {
 	const { data: invoicesData, isLoading: invoicesLoading } = useInvoices();
 	const invoices = invoicesData || [];
 	useEffect(() => {
-		DodoPaymentsCheckout.Initialize({ mode: "test", displayType: "overlay" });
+		DodoPaymentsCheckout.Initialize({
+			// Live payments by default; set VITE_DODO_MODE=test locally to use
+			// Dodo's sandbox (the API must create test checkout sessions too).
+			mode: import.meta.env.VITE_DODO_MODE === "test" ? "test" : "live",
+			displayType: "overlay",
+		});
 	}, []);
 
 	const currentPlan = user?.planName || "Free";
@@ -215,7 +220,8 @@ export function BillingSettings() {
 						</div>
 					) : (
 						usageRows.map((r) => {
-							const pct = r.limit > 0 ? Math.min(100, (r.used / r.limit) * 100) : 0;
+							const pct =
+								r.limit > 0 ? Math.min(100, (r.used / r.limit) * 100) : 0;
 							return (
 								<div key={r.label} className="space-y-1.5">
 									<div className="flex justify-between text-sm">
@@ -273,12 +279,18 @@ export function BillingSettings() {
 								size="sm"
 								className="w-full"
 								variant={
-									plan.current || plan.rank < currentRank ? "outline" : "default"
+									plan.current || plan.rank < currentRank
+										? "outline"
+										: "default"
 								}
-								disabled={plan.current || createCheckoutSessionMutation.isPending}
+								disabled={
+									plan.current || createCheckoutSessionMutation.isPending
+								}
 								onClick={() => handleCheckout(plan.name)}
 							>
-								{plan.current ? t("billing.current.badge") : t("billing.change")}
+								{plan.current
+									? t("billing.current.badge")
+									: t("billing.change")}
 							</Button>
 						</div>
 					))}
@@ -305,12 +317,16 @@ export function BillingSettings() {
 						<Table>
 							<TableHeader>
 								<TableRow>
-									<TableHead className="pl-4">{t("pages2.billing.date")}</TableHead>
+									<TableHead className="pl-4">
+										{t("pages2.billing.date")}
+									</TableHead>
 									<TableHead>{t("pages2.billing.customer")}</TableHead>
 									<TableHead>{t("pages2.billing.amount")}</TableHead>
 									<TableHead>{t("pages2.billing.status")}</TableHead>
 									<TableHead className="pr-4 text-right">
-										<span className="sr-only">{t("pages2.billing.invoice")}</span>
+										<span className="sr-only">
+											{t("pages2.billing.invoice")}
+										</span>
 									</TableHead>
 								</TableRow>
 							</TableHeader>
@@ -390,7 +406,10 @@ export function BillingSettings() {
 						<DialogDescription>{t("billing.cancel.desc")}</DialogDescription>
 					</DialogHeader>
 					<DialogFooter className="gap-2">
-						<Button variant="outline" onClick={() => setShowCancelDialog(false)}>
+						<Button
+							variant="outline"
+							onClick={() => setShowCancelDialog(false)}
+						>
 							{t("billing.keep")}
 						</Button>
 						<Button

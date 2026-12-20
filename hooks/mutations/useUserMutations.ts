@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
-import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { useNavigate } from "@tanstack/react-router";
+import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
+import { resetSessionHint } from "@/lib/session";
 
 // Types for future user mutations
 export type UpdateProfileRequest = {
@@ -67,7 +68,8 @@ export const useDeleteAccountMutation = () => {
 };
 
 const logout = async (): Promise<{ message: string }> => {
-	const response = await apiClient.post<ApiResponse<{ message: string }>>("/logout");
+	const response =
+		await apiClient.post<ApiResponse<{ message: string }>>("/logout");
 	return response.data;
 };
 
@@ -76,6 +78,7 @@ export const useLogoutMutation = () => {
 	return useMutation({
 		mutationFn: () => logout(),
 		onSuccess: () => {
+			resetSessionHint();
 			navigate({ to: "/" });
 		},
 		onError: (error) => {
@@ -86,4 +89,4 @@ export const useLogoutMutation = () => {
 };
 
 // Export API functions for direct use if needed
-export { updateProfile, deleteAccount };
+export { deleteAccount, updateProfile };

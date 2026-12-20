@@ -7,6 +7,7 @@ import { useLanguage } from "@/components/language-provider";
 import { Logo } from "@/components/logo";
 import { useTheme } from "@/components/theme-provider";
 import { Button } from "@/components/ui/button";
+import { useSignedIn } from "@/lib/session";
 import { cn } from "@/lib/utils";
 import { LanguageSelector } from "./language-selector";
 
@@ -40,6 +41,7 @@ export function CompactHeader({
 }: CompactHeaderProps) {
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 	const { t } = useLanguage();
+	const signedIn = useSignedIn();
 
 	const links = [
 		{ href: "/#features", label: t("nav.features") },
@@ -77,17 +79,25 @@ export function CompactHeader({
 					<LanguageSelector />
 					<ThemeToggle />
 					<div className="mx-2 h-5 w-px bg-border" />
-					<Button size="sm" variant="ghost" asChild>
-						<Link to="/login">{t("nav.signin")}</Link>
-					</Button>
-					{showGetStarted ? (
+					{signedIn ? (
 						<Button size="sm" asChild>
-							<Link to="/register">{t("nav.getstarted")}</Link>
-						</Button>
-					) : (
-						<Button size="sm" variant="outline" asChild>
 							<Link to="/dashboard">{t("nav.dashboard")}</Link>
 						</Button>
+					) : (
+						<>
+							<Button size="sm" variant="ghost" asChild>
+								<Link to="/login">{t("nav.signin")}</Link>
+							</Button>
+							{showGetStarted ? (
+								<Button size="sm" asChild>
+									<Link to="/register">{t("nav.getstarted")}</Link>
+								</Button>
+							) : (
+								<Button size="sm" variant="outline" asChild>
+									<Link to="/dashboard">{t("nav.dashboard")}</Link>
+								</Button>
+							)}
+						</>
 					)}
 				</div>
 
@@ -107,7 +117,10 @@ export function CompactHeader({
 
 			{mobileMenuOpen && (
 				<div className="border-t bg-background md:hidden">
-					<nav className="container mx-auto flex flex-col px-4 py-3" aria-label="Mobile">
+					<nav
+						className="container mx-auto flex flex-col px-4 py-3"
+						aria-label="Mobile"
+					>
 						{links.map((link) => (
 							<a
 								key={link.href}
@@ -118,22 +131,24 @@ export function CompactHeader({
 								{link.label}
 							</a>
 						))}
-						<Link
-							to="/dashboard"
-							className="rounded-md px-2 py-2.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground"
-						>
-							{t("nav.dashboard")}
-						</Link>
 						<div className="mt-3 flex items-center justify-between gap-2 border-t pt-3">
 							<LanguageSelector />
 							<div className="flex gap-2">
-								<Button size="sm" variant="outline" asChild>
-									<Link to="/login">{t("nav.signin")}</Link>
-								</Button>
-								{showGetStarted && (
+								{signedIn ? (
 									<Button size="sm" asChild>
-										<Link to="/register">{t("nav.getstarted")}</Link>
+										<Link to="/dashboard">{t("nav.dashboard")}</Link>
 									</Button>
+								) : (
+									<>
+										<Button size="sm" variant="outline" asChild>
+											<Link to="/login">{t("nav.signin")}</Link>
+										</Button>
+										{showGetStarted && (
+											<Button size="sm" asChild>
+												<Link to="/register">{t("nav.getstarted")}</Link>
+											</Button>
+										)}
+									</>
 								)}
 							</div>
 						</div>
