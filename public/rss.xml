@@ -6,7 +6,52 @@
     <atom:link href="https://nestfeed.app/rss.xml" rel="self" type="application/rss+xml"/>
     <description>Practical guides on organizing YouTube subscriptions, curating channel watchlists and sharing collections.</description>
     <language>en</language>
-    <lastBuildDate>Sat, 19 Dec 2026 20:35:29 GMT</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 03:31:05 GMT</lastBuildDate>
+    <item>
+      <title>Intentional YouTube: Using Channel Groups to Stop Endless Scrolling</title>
+      <link>https://nestfeed.app/blog/intentional-youtube-use-with-channel-groups</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/intentional-youtube-use-with-channel-groups</guid>
+      <description>Habits for watching YouTube on purpose: start from a small group of chosen channels, set a stopping point and keep the recommendation feed out of the way.</description>
+      <category>Product</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Audit a Large YouTube Subscriptions List and Decide What to Keep</title>
+      <link>https://nestfeed.app/blog/audit-and-clean-up-youtube-subscriptions-list</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/audit-and-clean-up-youtube-subscriptions-list</guid>
+      <description>A step-by-step audit for an overgrown subscriptions list: spot inactive channels, sort the rest by why you follow them and decide what to unsubscribe from.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Build a Study System From Educational YouTube Channels</title>
+      <link>https://nestfeed.app/blog/build-a-study-system-with-educational-youtube-channels</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/build-a-study-system-with-educational-youtube-channels</guid>
+      <description>Turn scattered educational channels into a study system: one group per subject, nested by stage, with a weekly routine that keeps learning ahead of browsing.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Organizing YouTube Channels for Language Learning, Level by Level</title>
+      <link>https://nestfeed.app/blog/organize-youtube-channels-for-language-learning</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/organize-youtube-channels-for-language-learning</guid>
+      <description>How to sort language-learning channels by level and by skill, so every session starts with input you can follow instead of a search through a mixed feed.</description>
+      <category>Community</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Organize News and Podcast Channels on YouTube</title>
+      <link>https://nestfeed.app/blog/organize-news-and-podcast-channels-on-youtube</link>
+      <guid isPermaLink="true">https://nestfeed.app/blog/organize-news-and-podcast-channels-on-youtube</guid>
+      <description>News and podcast channels upload more than you can watch. Group them by how you consume them, keep high-volume sources apart and catch up calmly.</description>
+      <category>Tutorials</category>
+      <dc:creator>Arthur Bugan</dc:creator>
+      <pubDate>Sun, 20 Dec 2026 12:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Tracking Anime and Series Channel Shelves Without a Second Notebook</title>
       <link>https://nestfeed.app/blog/tracking-anime-review-channel-shelves</link>
