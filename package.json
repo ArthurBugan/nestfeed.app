@@ -6,12 +6,12 @@
 	"scripts": {
 		"dev": "vite dev --port 3000",
 		"start": "bun run server.ts",
-		"sitemap": "node scripts/generate-sitemap.js",
+		"sitemap": "bun scripts/generate-sitemap.js",
 		"og": "bun scripts/generate-og-images.mjs",
 		"build": "bun scripts/prebuild-clean.mjs && bun scripts/generate-sitemap.js && vite build && bun scripts/fix-server-deps.mjs",
 		"preview": "vite preview",
-		"test": "vitest run",
-		"test:watch": "vitest",
+		"test": "bun test",
+		"test:watch": "bun test --watch",
 		"typecheck": "tsc --noEmit",
 		"smoke": "bun scripts/smoke-test.mjs"
 	},
@@ -73,7 +73,6 @@
 		"@tanstack/react-table": "9.3.1",
 		"@tanstack/zod-adapter": "^1.167.0",
 		"@vitejs/plugin-react": "^6.3.1",
-		"autoprefixer": "^10.7.1",
 		"class-variance-authority": "^0.7.1",
 		"clsx": "^2.1.1",
 		"cmdk": "^1.1.1",
@@ -111,6 +110,7 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
+		"@happy-dom/global-registrator": "^21.0.4",
 		"@testing-library/dom": "^10.4.2",
 		"@testing-library/react": "^16.3.3",
 		"@testing-library/user-event": "^14.6.15",
@@ -121,11 +121,8 @@
 		"@vitejs/plugin-basic-ssl": "^2.3.0",
 		"happy-dom": "^21.0.4",
 		"playwright-core": "^1.66.1",
-		"postcss": "^8.5.35",
 		"tailwindcss": "^4.3.5",
 		"typescript": "^7.1.2",
-		"vite-plugin-tanstack-router-sitemap": "^1.1.0",
-		"vite-tsconfig-paths": "^6.1.1",
-		"vitest": "^5.1.2"
+		"vite-plugin-tanstack-router-sitemap": "^1.1.0"
 	}
 }

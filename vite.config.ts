@@ -7,9 +7,10 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { defineConfig, type Plugin } from "vite";
 import sitemapPlugin from "vite-plugin-tanstack-router-sitemap";
-import tsconfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig({
+	// Vite 8 resolves tsconfig "paths" (the @/ aliases) natively.
+	resolve: { tsconfigPaths: true },
 	server: {
 		host: "0.0.0.0",
 		cors: true,
@@ -62,9 +63,6 @@ export default defineConfig({
 				},
 			},
 		}) as any,
-		tsconfigPaths({
-			projects: ["./tsconfig.json"],
-		}),
 		contentCollections(),
 		tanstackStart({
 			target: "bun",
