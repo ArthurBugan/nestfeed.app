@@ -20,6 +20,8 @@ export const translations = {
 	generate_link: "Generar Enlace para Copiar",
 	add: "Agregar",
 	default_permission_title: "Permiso Predeterminado",
+	share_link_generated_success_description:
+		"Enlace para compartir generado correctamente",
 	share_link_title: "Enlace para Compartir",
 	join_as: "Cualquiera con este enlace se unirá como {role}.",
 	copy_link_title: "Enlace para Copiar Grupo",
@@ -63,6 +65,8 @@ export const translations = {
 	"footer.faq": "Preguntas frecuentes",
 	"footer.changelog": "Novedades",
 	"footer.community": "Comunidad",
+	"footer.resources": "Recursos",
+	"footer.helpcenter": "Centro de ayuda",
 	"footer.contact": "Contacto",
 	"footer.about": "Acerca de",
 	"footer.privacy": "Política de Privacidad",
@@ -240,6 +244,9 @@ export const translations = {
 	"features.team.title": "Gestión de Equipo",
 	"features.team.desc":
 		"Invita colaboradores con diferentes niveles de permisos y gestiona el acceso a tus grupos.",
+	"features.integrated.title": "Interfaz integrada",
+	"features.integrated.desc":
+		"Accede a tus grupos directamente desde el sitio de YouTube y Crunchyroll",
 	"features.responsive.title": "Design Responsivo",
 	"features.responsive.desc":
 		"Accede a tu panel desde cualquier dispositivo con nuestra interfaz completamente responsiva y optimizada para móviles.",

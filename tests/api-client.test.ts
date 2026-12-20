@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "bun:test";
 import { ApiClient } from "@/hooks/api/api-client";
 
 vi.mock("sonner", () => ({

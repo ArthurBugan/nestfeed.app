@@ -7,7 +7,6 @@ import {
 	createRootRoute,
 	HeadContent,
 	Outlet,
-	retainSearchParams,
 	Scripts,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
@@ -81,9 +80,6 @@ export const Route = createRootRoute({
 			},
 		],
 	}),
-	search: {
-		middlewares: [retainSearchParams(["rootValue"])],
-	},
 	component: RootComponent,
 });
 

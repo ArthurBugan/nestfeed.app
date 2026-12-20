@@ -20,6 +20,8 @@ export const translations = {
 	generate_link: "Gerar Link de Cópia",
 	add: "Adicionar",
 	default_permission_title: "Permissão Padrão",
+	share_link_generated_success_description:
+		"Link de compartilhamento gerado com sucesso",
 	share_link_title: "Link de Compartilhamento",
 	join_as: "Qualquer pessoa com este link entrará permissão de {role}.",
 	copy_link_title: "Link para Copiar Grupo",
@@ -235,6 +237,9 @@ export const translations = {
 	"features.team.title": "Gerenciamento de Equipe",
 	"features.team.desc":
 		"Convide colaboradores com diferentes níveis de permisos e gerencie o acesso aos seus grupos.",
+	"features.integrated.title": "Interface integrada",
+	"features.integrated.desc":
+		"Acesse seus grupos direto no site do YouTube e da Crunchyroll",
 	"features.responsive.title": "Design Responsivo",
 	"features.responsive.desc":
 		"Acesse seu painel de qualquer dispositivo com nossa interface totalmente responsiva e otimizada para mobile.",
