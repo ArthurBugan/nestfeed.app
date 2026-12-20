@@ -3,15 +3,15 @@
 import type React from "react";
 import {
 	createContext,
+	use,
 	useCallback,
 	useContext,
 	useEffect,
-	useRef,
 	useState,
 } from "react";
-import { translations as englishTranslations } from "@/components/translations/en";
+import { translations as englishSite } from "@/components/translations/en";
 
-type Language = "en" | "pt" | "es";
+export type Language = "en" | "pt" | "es";
 
 interface LanguageContextType {
 	language: Language;
@@ -23,57 +23,125 @@ const LanguageContext = createContext<LanguageContextType | undefined>(
 	undefined,
 );
 
-// English ships eagerly (SSR + hydration default). Other locales are
-// dynamic-imported on demand so they stay out of the initial bundle.
+// Strings come in two parts per language:
+// - "site": the public pages. English ships in the main bundle (it is the
+//   SSR and hydration default); pt/es load when picked.
+// - "app": dashboard-only strings (~70% of the total). They load with the
+//   dashboard, so public pages never download them.
 type Dict = Partial<Record<string, string>>;
+type Part = "site" | "app";
+type Loader = () => Promise<{ translations: Record<string, string> }>;
 
-const localeLoaders: Record<
-	Exclude<Language, "en">,
-	() => Promise<{ translations: Record<string, string> }>
-> = {
-	pt: () => import("@/components/translations/pt"),
-	es: () => import("@/components/translations/es"),
+const loaders: Record<string, Loader> = {
+	"en:app": () => import("@/components/translations/en-app"),
+	"pt:site": () => import("@/components/translations/pt"),
+	"pt:app": () => import("@/components/translations/pt-app"),
+	"es:site": () => import("@/components/translations/es"),
+	"es:app": () => import("@/components/translations/es-app"),
 };
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-	const [language, setLanguage] = useState<Language>("en");
-	const [, setTick] = useState(0);
-	const loadedRef = useRef<Partial<Record<Language, Dict>>>({
-		en: englishTranslations,
-	});
+// Module-level so the dashboard can load its strings from a route loader,
+// before any component renders. On the server this is shared by every
+// request, which is fine: it only ever holds static strings.
+const dicts: Record<Language, Dict> = {
+	en: { ...englishSite },
+	pt: {},
+	es: {},
+};
+const loaded = new Set<string>(["en:site"]);
+const inflight = new Map<string, Promise<void>>();
+const listeners = new Set<() => void>();
+let dashboardWanted = false;
+let currentLanguage: Language = "en";
 
-	const loadLocale = useCallback((lang: Language) => {
-		if (lang === "en" || loadedRef.current[lang]) return;
-		loadedRef.current[lang] = {}; // placeholder while the chunk loads
-		localeLoaders[lang]?.()
-			.then((mod) => {
-				loadedRef.current[lang] = mod.translations;
-				setTick((v) => v + 1);
-			})
-			.catch(() => {
-				loadedRef.current[lang] = undefined;
-			});
+function loadPart(lang: Language, part: Part): Promise<void> {
+	const id = `${lang}:${part}`;
+	if (loaded.has(id)) return Promise.resolve();
+	const pending = inflight.get(id);
+	if (pending) return pending;
+	const promise = (loaders[id]?.() ?? Promise.resolve({ translations: {} }))
+		.then((mod) => {
+			Object.assign(dicts[lang], mod.translations);
+			loaded.add(id);
+			for (const listener of listeners) listener();
+		})
+		.catch(() => {
+			// Network hiccup: fall back to English; a later call retries.
+		})
+		.finally(() => inflight.delete(id));
+	inflight.set(id, promise);
+	return promise;
+}
+
+const dashboardReady = new Map<Language, Promise<void>>();
+
+/**
+ * Loads the dashboard strings (English, plus the current language). Call it
+ * from the dashboard route loader; `useDashboardTranslations` covers the
+ * hydration path, where loaders do not run again.
+ */
+export function loadDashboardTranslations(
+	lang: Language = currentLanguage,
+): Promise<void> {
+	dashboardWanted = true;
+	let ready = dashboardReady.get(lang);
+	if (!ready) {
+		ready = Promise.all([
+			loadPart("en", "app"),
+			lang === "en" ? undefined : loadPart(lang, "app"),
+		]).then(() => undefined);
+		dashboardReady.set(lang, ready);
+	}
+	return ready;
+}
+
+/** Suspends until the dashboard strings are in (only the first time). */
+export function useDashboardTranslations() {
+	if (!loaded.has("en:app")) use(loadDashboardTranslations("en"));
+	// While hydrating, the saved language is applied before the dashboard
+	// renders, so fetch that language's dashboard strings now as well.
+	useEffect(() => {
+		void loadDashboardTranslations(currentLanguage);
+	}, []);
+}
+
+function translate(language: Language, key: string): string | undefined {
+	return dicts[language][key] ?? dicts.en[key];
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+	const [language, setLanguageState] = useState<Language>("en");
+	const [, setVersion] = useState(0);
+
+	useEffect(() => {
+		const rerender = () => setVersion((v) => v + 1);
+		listeners.add(rerender);
+		return () => {
+			listeners.delete(rerender);
+		};
+	}, []);
+
+	const applyLanguage = useCallback((lang: Language) => {
+		currentLanguage = lang;
+		if (lang !== "en") {
+			void loadPart(lang, "site");
+			if (dashboardWanted) void loadPart(lang, "app");
+		}
+		setLanguageState(lang);
 	}, []);
 
 	useEffect(() => {
-		const savedLanguage = localStorage.getItem("language") as Language;
-		if (savedLanguage && ["en", "pt", "es"].includes(savedLanguage)) {
-			loadLocale(savedLanguage);
-			setLanguage(savedLanguage);
-		}
-	}, [loadLocale]);
+		const saved = localStorage.getItem("language") as Language | null;
+		if (saved && ["en", "pt", "es"].includes(saved)) applyLanguage(saved);
+	}, [applyLanguage]);
 
 	const changeLanguage = (lang: Language) => {
 		localStorage.setItem("language", lang);
-		loadLocale(lang);
-		setLanguage(lang);
+		applyLanguage(lang);
 	};
 
 	const t = (key: string, params?: Record<string, string>): string => {
-		const dict = loadedRef.current[language];
-		const translation =
-			dict?.[key] ??
-			englishTranslations[key as keyof typeof englishTranslations];
+		const translation = translate(language, key);
 		if (translation && params) {
 			return Object.keys(params).reduce((acc, paramKey) => {
 				const placeholder = `{${paramKey}}`;

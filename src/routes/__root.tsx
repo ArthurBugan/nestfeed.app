@@ -10,13 +10,12 @@ import {
 	Scripts,
 } from "@tanstack/react-router";
 import type { ReactNode } from "react";
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { AppearanceProvider } from "@/components/appearance-provider";
 import { CookieConsent } from "@/components/cookie-consent";
 import { LanguageProvider } from "@/components/language-provider";
 import { NotFound } from "@/components/not-found";
 import { ThemeProvider } from "@/components/theme-provider";
-import { Toaster } from "@/components/ui/sonner";
 import { AnalyticsListener } from "@/hooks/analytics-listener";
 import { queryClient } from "@/hooks/utils/queryClient";
 import { initAnalytics } from "@/lib/analytics";
@@ -93,11 +92,28 @@ function RootComponent() {
 					{import.meta.env.DEV ? (
 						<ReactQueryDevtools initialIsOpen={false} />
 					) : null}
-					<Toaster richColors />
+					<DeferredToaster />
 				</RootDocument>
 			</QueryClientProvider>
 		</LanguageProvider>
 	);
+}
+
+// Toasts only follow user actions, so sonner (~9 KB gzip) loads after the
+// page is up instead of in every page's main bundle. Toasts raised before it
+// mounts are not lost: sonner replays active toasts to a late Toaster.
+const Toaster = lazy(() =>
+	import("@/components/ui/sonner").then((m) => ({ default: m.Toaster })),
+);
+
+function DeferredToaster() {
+	const [ready, setReady] = useState(false);
+	useEffect(() => setReady(true), []);
+	return ready ? (
+		<Suspense fallback={null}>
+			<Toaster richColors />
+		</Suspense>
+	) : null;
 }
 
 /** Fires the consent-gated analytics loader once the app is idle. */

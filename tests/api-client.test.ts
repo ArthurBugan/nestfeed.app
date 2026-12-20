@@ -60,8 +60,54 @@ describe("ApiClient", () => {
 		);
 		expect(config?.credentials).toBe("include");
 		const headers = config.headers as Record<string, string>;
-		expect(headers["Content-Type"]).toBe("application/json");
+		// No Content-Type on a bodiless GET: it would force a CORS preflight.
+		expect(headers["Content-Type"]).toBeUndefined();
 		expect(headers.Authorization).toBeUndefined();
+	});
+
+	it("labels JSON bodies as application/json", async () => {
+		const client = makeClient();
+		const fetchMock = mockFetch(() => jsonResponse({ ok: true }));
+
+		await client.put("/groups/1", { name: "Music" });
+		await client.patch("/groups/1", { name: "Music" });
+
+		for (const index of [0, 1]) {
+			const [, config] = nthCall(fetchMock, index);
+			expect((config.headers as Record<string, string>)["Content-Type"]).toBe(
+				"application/json",
+			);
+		}
+	});
+
+	it("lets the browser set the multipart boundary for FormData", async () => {
+		const client = makeClient();
+		const fetchMock = mockFetch(() => jsonResponse({ ok: true }));
+		const form = new FormData();
+		form.append("file", "content");
+
+		await client.postFormData("/import", form);
+
+		const [, config] = nthCall(fetchMock);
+		expect(config.body).toBe(form);
+		expect(
+			(config.headers as Record<string, string>)["Content-Type"],
+		).toBeUndefined();
+	});
+
+	it("sends no Content-Type on DELETE or a bodiless POST", async () => {
+		const client = makeClient();
+		const fetchMock = mockFetch(() => jsonResponse({ ok: true }));
+
+		await client.delete("/groups/1");
+		await client.post("/logout");
+
+		for (const index of [0, 1]) {
+			const [, config] = nthCall(fetchMock, index);
+			expect(
+				(config.headers as Record<string, string>)["Content-Type"],
+			).toBeUndefined();
+		}
 	});
 
 	it("sends a correlation id read from the stored user", async () => {
@@ -142,9 +188,7 @@ describe("ApiClient", () => {
 
 	it("uses the fallback message when the error body is not json", async () => {
 		const client = makeClient();
-		mockFetch(
-			() => new Response("<html>boom</html>", { status: 500 }),
-		);
+		mockFetch(() => new Response("<html>boom</html>", { status: 500 }));
 
 		await expect(client.get("/groups")).rejects.toEqual(
 			expect.objectContaining({ message: "An error occurred", status: 500 }),

@@ -17,9 +17,7 @@ class ApiClient {
 
 	constructor(baseURL: string = "/api") {
 		this.baseURL = baseURL;
-		this.defaultHeaders = {
-			"Content-Type": "application/json",
-		};
+		this.defaultHeaders = {};
 	}
 
 	private async request<T>(
@@ -39,17 +37,24 @@ class ApiClient {
 			return {};
 		})();
 
+		// Only JSON bodies get a Content-Type. A GET with
+		// "Content-Type: application/json" is not a "simple" cross-origin
+		// request, so the browser would send a CORS preflight before each one.
+		// FormData bodies must let the browser set the multipart boundary.
+		const contentType: Record<string, string> =
+			typeof options.body === "string"
+				? { "Content-Type": "application/json" }
+				: {};
+
 		const config: RequestInit = {
 			...options,
 			credentials: "include",
 			headers: {
+				...contentType,
 				...this.defaultHeaders,
 				...userIdHeader,
 				...((options.headers as Record<string, string>) || {}),
 			} as Record<string, string>,
-			...this.defaultHeaders,
-			...userIdHeader,
-			...options.headers,
 		};
 
 		try {
@@ -122,11 +127,10 @@ class ApiClient {
 	}
 
 	async postFormData<T>(endpoint: string, data?: FormData): Promise<T> {
+		// No Content-Type: the browser adds multipart/form-data with the
+		// boundary the server needs to parse the body.
 		return this.request<T>(endpoint, {
 			method: "POST",
-			headers: {
-				"Content-Type": "multipart/form-data",
-			},
 			body: data,
 		});
 	}
@@ -176,4 +180,4 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient(import.meta.env.VITE_BASE_URL);
-export { ApiClient, type ApiResponse, type ApiError };
+export { ApiClient, type ApiError, type ApiResponse };

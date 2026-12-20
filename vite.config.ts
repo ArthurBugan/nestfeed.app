@@ -37,8 +37,9 @@ export default defineConfig({
 				// (src/styles/app.css is the sole css import), so the unhashed name
 				// is collision-free.
 				assetFileNames(buildInfo) {
-					const names = (buildInfo.names ?? [buildInfo.name])
-						.filter((n) => typeof n === "string");
+					const names = (buildInfo.names ?? [buildInfo.name]).filter(
+						(n) => typeof n === "string",
+					);
 					if (names.some((n) => n.endsWith(".css"))) {
 						return "assets/[name][extname]";
 					}

@@ -12,10 +12,9 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { TOUR_STORAGE_KEY } from "./tour-gate";
 import { useGroups } from "./useQuery/useGroups";
 import { useCheckGoogleSession } from "./useQuery/useSocialLogin";
-
-const TOUR_STORAGE_KEY = "Nestfeed_onboarding_complete";
 
 type TourPage =
 	| "dashboard"
@@ -81,9 +80,11 @@ function DummyStep() {
 function TourProviderInner({
 	children,
 	stepsData,
+	onComplete,
 }: {
 	children: React.ReactNode;
 	stepsData: TourStepData[];
+	onComplete?: () => void;
 }) {
 	const location = useLocation();
 	const currentPage = detectPage(location.pathname);
@@ -118,7 +119,8 @@ function TourProviderInner({
 		localStorage.setItem(TOUR_STORAGE_KEY, "true");
 		setIsComplete(true);
 		setIsRunning(false);
-	}, []);
+		onComplete?.();
+	}, [onComplete]);
 
 	const startTour = useCallback(() => {
 		setIsRunning(true);
@@ -182,7 +184,13 @@ function TourProviderInner({
 }
 
 // Component that builds steps and wraps with OnboardingProvider
-function StepsBuilder({ children }: { children: React.ReactNode }) {
+function StepsBuilder({
+	children,
+	onComplete,
+}: {
+	children: React.ReactNode;
+	onComplete?: () => void;
+}) {
 	const navigate = useNavigate();
 	const { data: googleSession, isLoading: googleLoading } =
 		useCheckGoogleSession();
@@ -343,7 +351,9 @@ function StepsBuilder({ children }: { children: React.ReactNode }) {
 			localStoragePersistence={undefined}
 			initialStepId={stepsData[0]?.id}
 		>
-			<TourProviderInner stepsData={stepsData}>{children}</TourProviderInner>
+			<TourProviderInner stepsData={stepsData} onComplete={onComplete}>
+				{children}
+			</TourProviderInner>
 		</OnboardingProvider>
 	);
 }

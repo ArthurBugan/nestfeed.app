@@ -7,7 +7,6 @@ declare global {
 	}
 }
 
-const GTM_ID = "GTM-TZ924QCW";
 const GA_ID = "G-D7BS3V6VJF";
 const ADSENSE_CLIENT = "ca-pub-4077364511521347";
 const CLARITY_ID = import.meta.env.VITE_CLARITY_PROJECT_ID ?? "";
@@ -29,16 +28,10 @@ function injectScript(src: string, crossOrigin = false, onError?: () => void) {
 	document.head.appendChild(script);
 }
 
-function injectInline(code: string) {
-	const script = document.createElement("script");
-	script.textContent = code;
-	document.head.appendChild(script);
-}
-
 let initialized = false;
 
 /**
- * Consent-gated analytics loader (GTM, GA4, AdSense, Clarity, OpenObserve).
+ * Consent-gated analytics loader (GA4, AdSense, Clarity, OpenObserve).
  *
  * Third-party trackers are only injected after the visitor has made a cookie
  * choice; on "npa" non-personalized ads are requested. On localhost only
@@ -60,14 +53,9 @@ export function initAnalytics(): void {
 
 	const nonPersonalized = consent === "npa";
 
-	// GTM
-	injectInline(
-		`(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':` +
-			`new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],` +
-			`j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=` +
-			`'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);` +
-			`})(window,document,'script','dataLayer','${GTM_ID}');`,
-	);
+	// GA4 loads directly through gtag.js. The old GTM container
+	// (GTM-TZ924QCW) held a single Google tag whose ID pointed at the page URL
+	// variable, so it sent nothing and only added ~130 KB per page view.
 
 	// GA4
 	window.dataLayer = window.dataLayer || [];

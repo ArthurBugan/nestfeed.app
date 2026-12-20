@@ -7,11 +7,12 @@ const options = {
 	// baked in so production builds from a plain checkout (without the
 	// gitignored .env) still instrument correctly; the env var lets you
 	// rotate the token or point at another deployment without a commit.
-	clientToken: import.meta.env.VITE_OPENOBSERVE_CLIENT_TOKEN ?? "rumk3vzZdEtIik86Tz8",
-	applicationId: import.meta.env.VITE_OPENOBSERVE_APPLICATION_ID ?? "groupify-web",
+	clientToken:
+		import.meta.env.VITE_OPENOBSERVE_CLIENT_TOKEN ?? "rumk3vzZdEtIik86Tz8",
+	applicationId:
+		import.meta.env.VITE_OPENOBSERVE_APPLICATION_ID ?? "groupify-web",
 	site: import.meta.env.VITE_OPENOBSERVE_SITE ?? "signoz.nestfeed.app",
-	organizationIdentifier:
-		import.meta.env.VITE_OPENOBSERVE_ORG ?? "default",
+	organizationIdentifier: import.meta.env.VITE_OPENOBSERVE_ORG ?? "default",
 	service: "groupify.dev",
 	env: import.meta.env.PROD ? "production" : "development",
 	version: "0.1.0",
@@ -22,7 +23,9 @@ const options = {
 let initialized = false;
 
 /**
- * Initializes OpenObserve RUM (with session replay) and browser logs.
+ * Initializes OpenObserve RUM and browser logs. Session replay is left to
+ * Microsoft Clarity: running two DOM recorders doubled the work on the
+ * visitor's device for the same recordings.
  *
  * Safe to call multiple times — init runs only once. Should be called from
  * the consent-gated analytics loader so we only track after the visitor
@@ -52,13 +55,12 @@ export function initOpenObserve(): void {
 		allowedTracingUrls: [
 			{
 				// Only our own API (same-origin /api in production).
-				match: (url: string) =>
-					url.startsWith(window.location.origin + "/api"),
+				match: (url: string) => url.startsWith(window.location.origin + "/api"),
 				propagatorTypes: ["openobserve", "tracecontext"],
 			},
 		],
 		sessionSampleRate: 100, // track 100% of sessions
-		sessionReplaySampleRate: 50, // record 50% of sessions
+		sessionReplaySampleRate: 0, // replay comes from Clarity
 	});
 
 	openobserveLogs.init({
@@ -75,8 +77,6 @@ export function initOpenObserve(): void {
 
 	// Identify the signed-in user (if any) for session search.
 	syncUser();
-
-	openobserveRum.startSessionReplayRecording();
 }
 
 /**

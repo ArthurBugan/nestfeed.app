@@ -15,7 +15,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { YoutubeIcon } from "@/components/brand-icons";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
-import { useOnboardingTour } from "@/hooks/useOnboardingTour";
+import { TourProvider, useOnboardingTour } from "@/hooks/useOnboardingTour";
 
 // Step icons mapping
 const STEP_ICONS: Record<string, React.ElementType> = {
@@ -172,10 +172,12 @@ export function OnboardingTour() {
 			{/* Modal */}
 			<div className="fixed inset-0 z-[9999] flex items-start justify-center pointer-events-none p-4">
 				<div className="pointer-events-auto w-full max-w-lg mt-8">
-					<div role="dialog"
+					<div
+						role="dialog"
 						aria-modal="true"
 						aria-labelledby="onboarding-tour-title"
-						className="relative overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl">
+						className="relative overflow-hidden rounded-xl border bg-popover text-popover-foreground shadow-xl"
+					>
 						{/* Progress bar */}
 						<div>
 							<div className="h-0.5 w-full overflow-hidden bg-muted">
@@ -246,10 +248,7 @@ export function OnboardingTour() {
 										{t("onboarding.skip")}
 									</Button>
 
-									<Button
-										size="sm"
-										onClick={handleNext}
-									>
+									<Button size="sm" onClick={handleNext}>
 										{currentStep.action?.label ||
 											(currentStep.id === "done"
 												? t("onboarding.finish")
@@ -297,7 +296,13 @@ export function OnboardingTour() {
 	);
 }
 
-export function useTourController() {
-	const { isComplete, isRunning, startTour, resetTour } = useOnboardingTour();
-	return { isComplete, isRunning, startTour, resetTour };
+// Loaded on demand by TourGate (hooks/tour-gate.tsx) only while the tour is
+// not finished, so finished users never download onboardjs or run the
+// tour's API queries.
+export default function TourRoot({ onComplete }: { onComplete: () => void }) {
+	return (
+		<TourProvider onComplete={onComplete}>
+			<OnboardingTour />
+		</TourProvider>
+	);
 }
