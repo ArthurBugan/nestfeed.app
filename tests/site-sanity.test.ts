@@ -190,3 +190,28 @@ describe("client code", () => {
 		expect(billing).not.toMatch(/mode:\s*["']test["']/);
 	});
 });
+
+describe("privacy policy", () => {
+	// The Chrome Web Store rejects the extension unless the policy it links to
+	// (nestfeed.app/privacy) covers collection, processing, storage and sharing
+	// of the extension's data. Keep every one of these sections.
+	const policy = read("src/routes/_app/privacy.tsx");
+
+	it("has a browser extension section linked from the top", () => {
+		expect(policy).toContain('id="browser-extension"');
+		expect(policy).toContain('href="#browser-extension"');
+	});
+
+	it.each([
+		"Data the extension collects",
+		"Data that stays on Your device",
+		"How We process this data",
+		"How and where the data is stored, and for how long",
+		"Who We share this data with",
+		"Permissions the extension requests",
+		"Limited Use",
+		"Your choices",
+	])("covers %s", (heading) => {
+		expect(policy).toContain(`<h3>${heading}</h3>`);
+	});
+});
