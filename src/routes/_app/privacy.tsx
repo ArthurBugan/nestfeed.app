@@ -9,7 +9,7 @@ export const Route = createFileRoute("/_app/privacy")({
 			title: "Privacy Policy – NestFeed",
 			path: "/privacy",
 			description:
-				"How NestFeed collects, uses and protects your data, including cookies, analytics, Google sign-in and third-party advertising disclosures.",
+				"How NestFeed collects, uses and protects your data, including the browser extension, cookies, analytics, Google sign-in and third-party advertising disclosures.",
 		}),
 });
 
@@ -21,7 +21,7 @@ function RouteComponent() {
 				title="Privacy Policy"
 				lead={
 					<span className="font-mono text-sm">
-						Last updated: December 19, 2026
+						Last updated: December 28, 2026
 					</span>
 				}
 			/>
@@ -37,6 +37,158 @@ function RouteComponent() {
 						We use Your Personal data to provide and improve the Service. By
 						using the Service, You agree to the collection and use of
 						information in accordance with this Privacy Policy.
+					</p>
+					<p>
+						Using the NestFeed browser extension? Its data practices are
+						summarized in{" "}
+						<a href="#browser-extension">NestFeed Browser Extension</a> below.
+					</p>
+					<h2 id="browser-extension">NestFeed Browser Extension</h2>
+					<p>
+						This section applies to the NestFeed browser extension in every
+						browser it is available for. It describes what the extension
+						collects, how that data is processed, where it is stored and for how
+						long, and who it is shared with. The rest of this Privacy Policy
+						applies to the extension as well.
+					</p>
+					<h3>Data the extension collects</h3>
+					<p>
+						The extension sends the following data to NestFeed's servers
+						(api.nestfeed.app), and only after You sign in:
+					</p>
+					<ul>
+						<li>
+							<strong>Account and authentication data.</strong> Your email
+							address and password when You sign in with email, or a sign-in
+							token when You sign in with Google or Discord. After sign-in, the
+							extension uses a session token issued by Our servers to make
+							requests on Your behalf.
+						</li>
+						<li>
+							<strong>Your library.</strong> The groups You create and the
+							YouTube channels and web pages You save to them: their names,
+							avatar or icon URLs and page URLs, taken from the YouTube page or
+							the web page You chose to save.
+						</li>
+					</ul>
+					<p>
+						The extension does not collect Your browsing history, the videos You
+						watch, Your searches, Your location, the contents of Your
+						communications, or financial or health information. It does not read
+						pages other than YouTube and nestfeed.app, except the page You
+						actively choose to save to a group.
+					</p>
+					<h3>Data that stays on Your device</h3>
+					<p>
+						The following data is stored only in Your browser's local extension
+						storage and is never sent to Us or anyone else: watch progress and
+						"watched" markers, "new since your last visit" markers, feed filters
+						and preferences, which groups are expanded in the sidebar, recent
+						command-palette items, and a cached copy of Your groups and channel
+						icons so the sidebar loads quickly. Removing the extension deletes
+						this data.
+					</p>
+					<h3>How We process this data</h3>
+					<p>We use the data the extension sends only to:</p>
+					<ul>
+						<li>sign You in and keep You signed in;</li>
+						<li>
+							show, create, edit and sync Your groups, channels and saved pages
+							between the extension, the website and Your other devices;
+						</li>
+						<li>
+							keep the Service secure, for example to detect abuse of Your
+							account.
+						</li>
+					</ul>
+					<p>
+						To build each group's video feed, the extension reads YouTube's
+						public channel feeds directly from youtube.com and loads thumbnails
+						from YouTube's image servers. Group icons are loaded from the
+						Iconify icon service (api.iconify.design). These requests do not
+						include Your NestFeed account data. The extension contains no ads,
+						analytics or tracking code, and it cannot subscribe, like, comment
+						or post on YouTube on Your behalf.
+					</p>
+					<h3>How and where the data is stored, and for how long</h3>
+					<ul>
+						<li>
+							Data sent to Us is transmitted over HTTPS and stored in Our
+							database on servers operated by OVHcloud in France (European
+							Union). Passwords are stored only as salted hashes (Argon2).
+						</li>
+						<li>
+							Your account and library are kept for as long as Your account
+							exists. Sign-in sessions expire automatically.
+						</li>
+						<li>
+							When You delete Your account (nestfeed.app → Settings → Account),
+							We immediately delete Your account, groups, saved channels and
+							pages, share links, subscription plan records and sessions from
+							Our database.
+						</li>
+					</ul>
+					<h3>Who We share this data with</h3>
+					<p>
+						We do not sell, rent or trade the data the extension collects, and
+						We do not share it with advertisers or data brokers. It is shared
+						only:
+					</p>
+					<ul>
+						<li>
+							with OVHcloud, which hosts Our servers and database and processes
+							the data only on Our instructions;
+						</li>
+						<li>
+							with Google or Discord, only when You choose to sign in with them,
+							to confirm Your identity;
+						</li>
+						<li>
+							with other people, only when You create a share link for a group,
+							in which case anyone with the link can see that group's name and
+							channels;
+						</li>
+						<li>
+							when required by law, as described in "Disclosure of Your Personal
+							Data" below.
+						</li>
+					</ul>
+					<h3>Permissions the extension requests</h3>
+					<ul>
+						<li>
+							<strong>storage:</strong> to keep the on-device data listed above.
+						</li>
+						<li>
+							<strong>activeTab and scripting:</strong> to read the title and
+							URL of the current page when You choose to save it to a group.
+						</li>
+						<li>
+							<strong>sidePanel:</strong> to show the NestFeed side panel.
+						</li>
+						<li>
+							<strong>Access to youtube.com and nestfeed.app:</strong> to show
+							Your groups inside YouTube and to talk to NestFeed's servers.
+						</li>
+					</ul>
+					<h3>Limited Use</h3>
+					<p>
+						The use of information received through the extension adheres to the
+						Chrome Web Store User Data Policy, including the Limited Use
+						requirements. We use this data only to provide the extension's
+						single purpose, organizing the YouTube channels You follow into
+						groups. We do not use or transfer it for advertising, for
+						creditworthiness or lending, or for any purpose unrelated to that
+						purpose, and no human reads it except with Your consent, for
+						security reasons, or to comply with the law.
+					</p>
+					<h3>Your choices</h3>
+					<p>
+						You can sign out of the extension at any time, remove it from Your
+						browser to delete its on-device data, and delete Your account and
+						all its data from nestfeed.app (Settings → Account). You can also
+						email <a href="mailto:admin@nestfeed.app">admin@nestfeed.app</a> to
+						access, correct, export or delete Your data. We answer requests
+						within 30 days.
 					</p>
 					<h2>Interpretation and Definitions</h2>
 					<h3>Interpretation</h3>
