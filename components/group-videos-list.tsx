@@ -33,11 +33,40 @@ import { useGroup as useGroupDetail } from "@/hooks/useQuery/useGroups";
 import {
 	useDeleteAllGroupVideos,
 	useGroupVideos,
+	type VideoKind,
 } from "@/hooks/useQuery/useGroupVideos";
 import { cn } from "@/lib/utils";
 
 interface GroupVideosListProps {
 	groupId: string;
+}
+
+/**
+ * The kind chip is remembered per group, like in the extension, so "Videos"
+ * works as "hide Shorts in this group". Only non-default choices are stored.
+ */
+const KIND_STORAGE_KEY = "groupVideosKind";
+
+function readSavedKind(groupId: string): VideoKind {
+	try {
+		const map = JSON.parse(localStorage.getItem(KIND_STORAGE_KEY) || "{}");
+		const kind = map?.[groupId];
+		return kind === "videos" || kind === "shorts" ? kind : "all";
+	} catch {
+		return "all";
+	}
+}
+
+function saveKind(groupId: string, kind: VideoKind) {
+	try {
+		const map = JSON.parse(localStorage.getItem(KIND_STORAGE_KEY) || "{}");
+		const next = map && typeof map === "object" ? map : {};
+		if (kind === "all") delete next[groupId];
+		else next[groupId] = kind;
+		localStorage.setItem(KIND_STORAGE_KEY, JSON.stringify(next));
+	} catch {
+		// Storage full or blocked: the choice just isn't remembered.
+	}
 }
 
 function formatDuration(seconds?: number): string {
@@ -89,6 +118,7 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 	);
 	const [viewMode, setViewMode] = useState<"grid" | "list" | "compact">("grid");
 	const [selectedChannel, setSelectedChannel] = useState<string>("all");
+	const [kind, setKind] = useState<VideoKind>("all");
 	const [clearAllConfirm, setClearAllConfirm] = useState(false);
 
 	const { data: groupData } = useGroupDetail(groupId);
@@ -115,6 +145,7 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 		limit: itemsPerPage,
 		search: debouncedSearch || undefined,
 		channelId: selectedChannel !== "all" ? selectedChannel : undefined,
+		kind: kind !== "all" ? kind : undefined,
 	});
 
 	const deleteAllVideos = useDeleteAllGroupVideos();
@@ -170,6 +201,17 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 		}
 	}, []);
 
+	useEffect(() => {
+		setKind(readSavedKind(groupId));
+		setCurrentPage(1);
+	}, [groupId]);
+
+	const handleKindChange = (next: VideoKind) => {
+		setKind(next);
+		saveKind(groupId, next);
+		setCurrentPage(1);
+	};
+
 	// Save view mode preference
 	const handleViewModeChange = (mode: "grid" | "list" | "compact") => {
 		setViewMode(mode);
@@ -192,13 +234,15 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 	const clearFilters = () => {
 		setSearchQuery("");
 		setSelectedChannel("all");
-		setCurrentPage(1);
+		handleKindChange("all");
 	};
 
 	const totalPages = pagination?.totalPages || 1;
 	const totalVideos = pagination?.total || 0;
-	const hasFilters = searchQuery.trim() !== "" || selectedChannel !== "all";
-	const rangeFrom = totalVideos === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
+	const hasFilters =
+		searchQuery.trim() !== "" || selectedChannel !== "all" || kind !== "all";
+	const rangeFrom =
+		totalVideos === 0 ? 0 : (currentPage - 1) * itemsPerPage + 1;
 	const rangeTo = Math.min(currentPage * itemsPerPage, totalVideos);
 
 	const getPageNumbers = () => {
@@ -233,6 +277,18 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 			</span>
 		) : null;
 
+	const shortBadge = (isShort?: boolean, small?: boolean) =>
+		isShort ? (
+			<span
+				className={cn(
+					"absolute top-1 left-1 rounded-sm bg-red-600 px-1 font-semibold text-white uppercase tracking-wide",
+					small ? "text-[9px] leading-4" : "text-[10px] leading-4",
+				)}
+			>
+				{t("groups2.videos.short")}
+			</span>
+		) : null;
+
 	const thumb = (src: string, alt: string) => (
 		<img
 			src={src}
@@ -254,6 +310,7 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 				>
 					<div className="relative aspect-video overflow-hidden rounded-md border bg-muted">
 						{thumb(video.thumbnail, video.title)}
+						{shortBadge(video.isShort)}
 						{durationChip(video.durationSeconds)}
 					</div>
 					<h3 className="mt-2 line-clamp-2 text-[13px] leading-snug font-medium group-hover:underline group-hover:underline-offset-2">
@@ -282,10 +339,13 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 					>
 						<div className="relative aspect-video w-28 shrink-0 overflow-hidden rounded-md border bg-muted sm:w-32">
 							{thumb(video.thumbnail, video.title)}
+							{shortBadge(video.isShort, true)}
 							{durationChip(video.durationSeconds, true)}
 						</div>
 						<div className="min-w-0 flex-1">
-							<h3 className="line-clamp-2 text-sm font-medium">{video.title}</h3>
+							<h3 className="line-clamp-2 text-sm font-medium">
+								{video.title}
+							</h3>
 							<div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground tabular">
 								<span className="flex items-center gap-1">
 									<Eye className="size-3" />
@@ -347,13 +407,27 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 	);
 
 	const viewModes = [
-		{ mode: "grid" as const, icon: LayoutGrid, label: t("groups2.videos.view.grid") },
+		{
+			mode: "grid" as const,
+			icon: LayoutGrid,
+			label: t("groups2.videos.view.grid"),
+		},
 		{ mode: "list" as const, icon: List, label: t("groups2.videos.view.list") },
 		{
 			mode: "compact" as const,
 			icon: AlignJustify,
 			label: t("groups2.videos.view.compact"),
 		},
+	];
+
+	const kinds = [
+		{ id: "all" as const, label: t("groups2.videos.kind.all") },
+		{
+			id: "videos" as const,
+			label: t("groups2.videos.kind.videos"),
+			hint: t("groups2.videos.kind.videos.hint"),
+		},
+		{ id: "shorts" as const, label: t("groups2.videos.kind.shorts") },
 	];
 
 	const renderBody = () => {
@@ -371,7 +445,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 									{t("groups2.videos.error")}
 								</p>
 								{error.message && (
-									<p className="text-sm text-muted-foreground">{error.message}</p>
+									<p className="text-sm text-muted-foreground">
+										{error.message}
+									</p>
 								)}
 							</div>
 						</div>
@@ -395,7 +471,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 					title={
 						searchQuery.trim()
 							? t("common.empty.search", { query: searchQuery.trim() })
-							: t("groups2.videos.nomatch")
+							: kind === "shorts" && selectedChannel === "all"
+								? t("groups2.videos.noshorts")
+								: t("groups2.videos.nomatch")
 					}
 					description={t("common.empty.search.desc")}
 					action={
@@ -426,7 +504,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 			<section className="overflow-hidden rounded-xl border bg-card shadow-xs">
 				<header className="flex flex-col gap-3 border-b px-4 py-3 lg:flex-row lg:items-center lg:justify-between">
 					<div className="flex items-center gap-2">
-						<h2 className="text-sm font-semibold">{t("groups2.videos.title")}</h2>
+						<h2 className="text-sm font-semibold">
+							{t("groups2.videos.title")}
+						</h2>
 						{!isLoading && !error && (
 							<span className="text-xs text-muted-foreground tabular">
 								{totalVideos}
@@ -447,6 +527,29 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 							/>
 						</div>
 
+						{/* biome-ignore lint/a11y/useSemanticElements: a toggle bar, like the view-mode one below, not a form fieldset */}
+						<div
+							role="group"
+							aria-label={t("groups2.videos.kind")}
+							className="flex h-8 items-center rounded-md border bg-background p-0.5"
+						>
+							{kinds.map((option) => (
+								<button
+									key={option.id}
+									type="button"
+									aria-pressed={kind === option.id}
+									title={option.hint}
+									onClick={() => handleKindChange(option.id)}
+									className={cn(
+										"h-full rounded-sm px-2.5 text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+										kind === option.id && "bg-accent text-foreground",
+									)}
+								>
+									{option.label}
+								</button>
+							))}
+						</div>
+
 						{channels.length > 0 && (
 							<Select
 								value={selectedChannel}
@@ -462,7 +565,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 									<SelectValue placeholder={t("videos.all.channels")} />
 								</SelectTrigger>
 								<SelectContent>
-									<SelectItem value="all">{t("videos.all.channels")}</SelectItem>
+									<SelectItem value="all">
+										{t("videos.all.channels")}
+									</SelectItem>
 									{channels.map((channel) => (
 										<SelectItem key={channel.id} value={channel.id}>
 											{channel.name}
@@ -483,9 +588,15 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 								<SelectValue />
 							</SelectTrigger>
 							<SelectContent>
-								<SelectItem value="recent">{t("groups2.videos.sort.recent")}</SelectItem>
-								<SelectItem value="oldest">{t("groups2.videos.sort.oldest")}</SelectItem>
-								<SelectItem value="views">{t("groups2.videos.sort.views")}</SelectItem>
+								<SelectItem value="recent">
+									{t("groups2.videos.sort.recent")}
+								</SelectItem>
+								<SelectItem value="oldest">
+									{t("groups2.videos.sort.oldest")}
+								</SelectItem>
+								<SelectItem value="views">
+									{t("groups2.videos.sort.views")}
+								</SelectItem>
 							</SelectContent>
 						</Select>
 
@@ -568,7 +679,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 										variant="ghost"
 										size="icon-sm"
 										aria-label={t("groups2.page.prev")}
-										onClick={() => handlePageChange(Math.max(1, currentPage - 1))}
+										onClick={() =>
+											handlePageChange(Math.max(1, currentPage - 1))
+										}
 										disabled={currentPage === 1 || isFetching}
 									>
 										<ChevronLeft />

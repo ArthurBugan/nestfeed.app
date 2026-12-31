@@ -16,7 +16,12 @@ export interface Video {
 	url: string;
 	viewsCount?: number;
 	durationSeconds?: number;
+	/** A YouTube Short (from the API's /shorts/ check or the duration). */
+	isShort?: boolean;
 }
+
+/** Which videos the group feed shows: everything, no Shorts, or only Shorts. */
+export type VideoKind = "all" | "videos" | "shorts";
 
 export interface GroupVideosResponse {
 	data: Video[];
@@ -33,6 +38,7 @@ interface GroupVideosParams {
 	limit?: number;
 	search?: string;
 	channelId?: string;
+	kind?: Exclude<VideoKind, "all">;
 }
 
 const getGroupVideos = async (
@@ -45,6 +51,7 @@ const getGroupVideos = async (
 	if (params.limit !== undefined) searchParams.limit = params.limit;
 	if (params.search !== undefined) searchParams.search = params.search;
 	if (params.channelId !== undefined) searchParams.channelId = params.channelId;
+	if (params.kind !== undefined) searchParams.kind = params.kind;
 
 	const response = await apiClient.get<GroupVideosResponse>(
 		`/api/v3/groups/${groupId}/videos`,
