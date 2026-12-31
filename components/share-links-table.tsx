@@ -18,7 +18,7 @@ import {
 import { Fragment, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { EmptyState } from "@/components/empty-state";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import {
 	TableAdRow,
 	TableMessageRow,
@@ -128,7 +128,7 @@ export function ShareLinksTable({ onCreate }: { onCreate?: () => void } = {}) {
 	}, [data]);
 
 	const formatDate = (dateString?: string) =>
-		new Date(dateString as string).toLocaleDateString(language, {
+		new Date(dateString as string).toLocaleDateString(localeOf(language), {
 			day: "numeric",
 			month: "short",
 			year: "numeric",

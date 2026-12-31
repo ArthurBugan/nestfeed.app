@@ -2,6 +2,7 @@
 
 import { Globe, Mail, Smartphone } from "lucide-react";
 import { useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import {
 	Card,
@@ -15,6 +16,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Switch } from "@/components/ui/switch";
 
 export function NotificationSettings() {
+	const { t } = useLanguage();
 	const [emailNotifications, setEmailNotifications] = useState(true);
 	const [pushNotifications, setPushNotifications] = useState(false);
 	const [inAppNotifications, setInAppNotifications] = useState(true);
@@ -33,9 +35,9 @@ export function NotificationSettings() {
 		<div className="space-y-6">
 			<Card>
 				<CardHeader>
-					<CardTitle>Notification Channels</CardTitle>
+					<CardTitle>{t("notif.channels.title")}</CardTitle>
 					<CardDescription>
-						Choose how you want to receive notifications
+						{t("notif.channels.desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
@@ -43,9 +45,9 @@ export function NotificationSettings() {
 						<div className="flex items-center gap-3">
 							<Mail className="h-5 w-5 text-muted-foreground" />
 							<div className="space-y-0.5">
-								<Label htmlFor="email-notifications">Email Notifications</Label>
+								<Label htmlFor="email-notifications">{t("notif.email")}</Label>
 								<p className="text-sm text-muted-foreground">
-									Receive notifications via email
+									{t("notif.email.desc")}
 								</p>
 							</div>
 						</div>
@@ -60,9 +62,9 @@ export function NotificationSettings() {
 						<div className="flex items-center gap-3">
 							<Smartphone className="h-5 w-5 text-muted-foreground" />
 							<div className="space-y-0.5">
-								<Label htmlFor="push-notifications">Push Notifications</Label>
+								<Label htmlFor="push-notifications">{t("notif.push")}</Label>
 								<p className="text-sm text-muted-foreground">
-									Receive push notifications on your devices
+									{t("notif.push.desc")}
 								</p>
 							</div>
 						</div>
@@ -78,10 +80,10 @@ export function NotificationSettings() {
 							<Globe className="h-5 w-5 text-muted-foreground" />
 							<div className="space-y-0.5">
 								<Label htmlFor="in-app-notifications">
-									In-App Notifications
+									{t("notif.inapp")}
 								</Label>
 								<p className="text-sm text-muted-foreground">
-									Show notifications within the dashboard
+									{t("notif.inapp.desc")}
 								</p>
 							</div>
 						</div>
@@ -97,9 +99,9 @@ export function NotificationSettings() {
 			{emailNotifications && (
 				<Card>
 					<CardHeader>
-						<CardTitle>Email Frequency</CardTitle>
+						<CardTitle>{t("notif.frequency.title")}</CardTitle>
 						<CardDescription>
-							How often should we send you email digests?
+							{t("notif.frequency.desc")}
 						</CardDescription>
 					</CardHeader>
 					<CardContent>
@@ -110,19 +112,19 @@ export function NotificationSettings() {
 							<div className="grid gap-4">
 								<div className="flex items-center space-x-3 space-y-0">
 									<RadioGroupItem value="realtime" id="realtime" />
-									<Label htmlFor="realtime">Real-time</Label>
+									<Label htmlFor="realtime">{t("notif.frequency.realtime")}</Label>
 								</div>
 								<div className="flex items-center space-x-3 space-y-0">
 									<RadioGroupItem value="daily" id="daily" />
-									<Label htmlFor="daily">Daily digest</Label>
+									<Label htmlFor="daily">{t("notif.frequency.daily")}</Label>
 								</div>
 								<div className="flex items-center space-x-3 space-y-0">
 									<RadioGroupItem value="weekly" id="weekly" />
-									<Label htmlFor="weekly">Weekly digest</Label>
+									<Label htmlFor="weekly">{t("notif.frequency.weekly")}</Label>
 								</div>
 								<div className="flex items-center space-x-3 space-y-0">
 									<RadioGroupItem value="never" id="never" />
-									<Label htmlFor="never">Never</Label>
+									<Label htmlFor="never">{t("notif.frequency.never")}</Label>
 								</div>
 							</div>
 						</RadioGroup>
@@ -132,18 +134,18 @@ export function NotificationSettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Notification Types</CardTitle>
+					<CardTitle>{t("notif.types.title")}</CardTitle>
 					<CardDescription>
-						Choose which notifications you want to receive
+						{t("notif.types.desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
 					<div className="space-y-4">
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
-								<Label htmlFor="new-videos">New Videos</Label>
+								<Label htmlFor="new-videos">{t("notif.newvideos")}</Label>
 								<p className="text-sm text-muted-foreground">
-									When channels in your groups upload new videos
+									{t("notif.newvideos.desc")}
 								</p>
 							</div>
 							<Switch
@@ -158,10 +160,10 @@ export function NotificationSettings() {
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
 								<Label htmlFor="subscriber-milestones">
-									Subscriber Milestones
+									{t("notif.milestones")}
 								</Label>
 								<p className="text-sm text-muted-foreground">
-									When channels reach subscriber milestones
+									{t("notif.milestones.desc")}
 								</p>
 							</div>
 							<Switch
@@ -178,9 +180,9 @@ export function NotificationSettings() {
 
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
-								<Label htmlFor="channel-updates">Channel Updates</Label>
+								<Label htmlFor="channel-updates">{t("notif.channelupdates")}</Label>
 								<p className="text-sm text-muted-foreground">
-									When channels update their information
+									{t("notif.channelupdates.desc")}
 								</p>
 							</div>
 							<Switch
@@ -197,9 +199,9 @@ export function NotificationSettings() {
 
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
-								<Label htmlFor="weekly-reports">Weekly Reports</Label>
+								<Label htmlFor="weekly-reports">{t("notif.weeklyreports")}</Label>
 								<p className="text-sm text-muted-foreground">
-									Weekly summary of your groups' performance
+									{t("notif.weeklyreports.desc")}
 								</p>
 							</div>
 							<Switch
@@ -213,9 +215,9 @@ export function NotificationSettings() {
 
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
-								<Label htmlFor="system-updates">System Updates</Label>
+								<Label htmlFor="system-updates">{t("notif.system")}</Label>
 								<p className="text-sm text-muted-foreground">
-									Important updates about the platform
+									{t("notif.system.desc")}
 								</p>
 							</div>
 							<Switch
@@ -229,9 +231,9 @@ export function NotificationSettings() {
 
 						<div className="flex items-center justify-between">
 							<div className="space-y-0.5">
-								<Label htmlFor="marketing-emails">Marketing Emails</Label>
+								<Label htmlFor="marketing-emails">{t("notif.marketing")}</Label>
 								<p className="text-sm text-muted-foreground">
-									Tips, offers, and product updates
+									{t("notif.marketing.desc")}
 								</p>
 							</div>
 							<Switch
@@ -250,7 +252,7 @@ export function NotificationSettings() {
 			</Card>
 
 			<div className="flex justify-end">
-				<Button>Save Notification Settings</Button>
+				<Button>{t("notif.save")}</Button>
 			</div>
 		</div>
 	);

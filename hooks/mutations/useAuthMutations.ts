@@ -1,6 +1,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { resetSessionHint } from "@/lib/session";
 
@@ -219,10 +220,10 @@ export const useUpdatePasswordMutation = () => {
 	return useMutation({
 		mutationFn: (data: UpdatePasswordRequest) => updatePassword(data),
 		onSuccess: (data) => {
-			toast.success("Password updated successfully");
+			toast.success(translateNow("auth.toast.password.updated"));
 		},
 		onError: (error) => {
-			toast.error(error.message ?? "Password update failed");
+			toast.error(error.message ?? translateNow("auth.toast.password.failed"));
 		},
 	});
 };
@@ -231,10 +232,12 @@ export const useConfirmSubscriptionMutation = () => {
 	return useMutation({
 		mutationFn: (data: SubscriptionConfirmRequest) => confirmSubscription(data),
 		onSuccess: (data) => {
-			toast.success("Subscription confirmed successfully");
+			toast.success(translateNow("auth.toast.subscription.confirmed"));
 		},
 		onError: (error) => {
-			toast.error(error.message ?? "Subscription confirmation failed");
+			toast.error(
+				error.message ?? translateNow("auth.toast.subscription.failed"),
+			);
 		},
 	});
 };

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 
@@ -64,13 +65,14 @@ export function useCopyShelf() {
 		mutationFn: (shelfId: string) => copyShelf(shelfId),
 		onSuccess: () => {
 			queryClient.invalidateQueries({ queryKey: queryKeys.groupShelves() });
-			toast.success("Group shelf copied", {
-				description: "The group shelf has been copied successfully.",
+			toast.success(translateNow("shelf.toast.copied"), {
+				description: translateNow("shelf.toast.copied.desc"),
 			});
 		},
 		onError: (error: Error) => {
-			toast.error("Failed to copy group shelf", {
-				description: error.message || "Please try again later.",
+			toast.error(translateNow("shelf.toast.copy.failed"), {
+				description:
+					error.message || translateNow("groups.table.delete.error.desc"),
 			});
 		},
 	});

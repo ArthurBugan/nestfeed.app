@@ -18,6 +18,7 @@ interface CompactHeaderProps {
 
 export function ThemeToggle({ className }: { className?: string }) {
 	const { resolvedTheme, setTheme } = useTheme();
+	const { t } = useLanguage();
 	const [mounted, setMounted] = useState(false);
 	useEffect(() => setMounted(true), []);
 	const isDark = mounted && resolvedTheme === "dark";
@@ -27,7 +28,7 @@ export function ThemeToggle({ className }: { className?: string }) {
 			variant="ghost"
 			size="icon-sm"
 			className={cn("text-muted-foreground hover:text-foreground", className)}
-			aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+			aria-label={isDark ? t("header.theme.light") : t("header.theme.dark")}
 			onClick={() => setTheme(isDark ? "light" : "dark")}
 		>
 			{isDark ? <Sun /> : <Moon />}
@@ -57,12 +58,15 @@ export function CompactHeader({
 					<Link
 						to={homeLink}
 						className="rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-						aria-label="NestFeed home"
+						aria-label={t("header.home")}
 					>
 						<Logo />
 					</Link>
 
-					<nav className="hidden items-center gap-1 md:flex" aria-label="Main">
+					<nav
+						className="hidden items-center gap-1 md:flex"
+						aria-label={t("header.nav.main")}
+					>
 						{links.map((link) => (
 							<a
 								key={link.href}
@@ -106,7 +110,9 @@ export function CompactHeader({
 					<Button
 						variant="ghost"
 						size="icon-sm"
-						aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+						aria-label={
+							mobileMenuOpen ? t("header.menu.close") : t("header.menu.open")
+						}
 						aria-expanded={mobileMenuOpen}
 						onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
 					>
@@ -119,7 +125,7 @@ export function CompactHeader({
 				<div className="border-t bg-background md:hidden">
 					<nav
 						className="container mx-auto flex flex-col px-4 py-3"
-						aria-label="Mobile"
+						aria-label={t("header.nav.mobile")}
 					>
 						{links.map((link) => (
 							<a

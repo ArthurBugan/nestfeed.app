@@ -19,7 +19,7 @@ import {
 	Video,
 } from "lucide-react";
 import { YoutubeIcon } from "@/components/brand-icons";
-import { useLanguage } from "@/components/language-provider";
+import { LANGUAGES, useLanguage } from "@/components/language-provider";
 import { Logo, LogoMark } from "@/components/logo";
 import { useTheme } from "@/components/theme-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -64,11 +64,6 @@ interface NavItem {
 	matchPrefix?: string;
 }
 
-const LANGUAGES = [
-	{ code: "en", name: "English" },
-	{ code: "pt", name: "Português" },
-	{ code: "es", name: "Español" },
-] as const;
 
 function initials(user?: { username?: string; email?: string } | null) {
 	return (user?.username || user?.email || "U").charAt(0).toUpperCase();
@@ -210,7 +205,7 @@ export function AppSidebar() {
 						<span className="min-w-0 flex-1">
 							<span className="block text-xs font-medium">{t("sidebar.upgrade")}</span>
 							<span className="block truncate text-[11px] text-muted-foreground">
-								{t("sidebar.plan")}: {planName ?? "Free"}
+								{t("sidebar.plan")}: {t("billing.free.name")}
 							</span>
 						</span>
 					</button>

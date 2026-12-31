@@ -1,13 +1,12 @@
 import { Link } from "@tanstack/react-router";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useDashboardTotal } from "@/hooks/useQuery/useDashboard";
 
-const numberFormat = new Intl.NumberFormat();
-
 export function DashboardStats() {
 	const { data, isLoading } = useDashboardTotal();
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
+	const numberFormat = new Intl.NumberFormat(localeOf(language));
 
 	const stats = [
 		{ label: t("dash.stats.groups"), value: data?.groups, to: "/dashboard/groups" },

@@ -5,6 +5,7 @@ import { ArrowLeft, Check, Copy, Info, LinkIcon, Users } from "lucide-react";
 import { useEffect, useId, useState } from "react";
 import { toast } from "sonner";
 import { DashboardHeader } from "@/components/dashboard-header";
+import { groupCategoryLabel } from "@/components/group-form";
 import { useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -256,7 +257,9 @@ function ShareGroupPage() {
 										<Skeleton className="h-5 w-16" />
 									) : (
 										group.category && (
-											<Badge variant="secondary">{group.category}</Badge>
+											<Badge variant="secondary">
+												{groupCategoryLabel(t, group.category)}
+											</Badge>
 										)
 									)}
 								</div>

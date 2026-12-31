@@ -28,16 +28,34 @@ export type GuidePost = {
 export type BlogListPost = BlogPost | GuidePost;
 export const postDate = (post: BlogListPost) => String(post.date_created ?? "");
 
-// Deterministic date formatting: fixed locale + UTC, so server-rendered and
-// client-hydrated markup always match (avoids React hydration mismatch #418).
-export function formatPostDate(date: string): string {
+// Deterministic date formatting: UTC, and en-US unless a locale is given, so
+// server-rendered and client-hydrated markup always match (avoids React
+// hydration mismatch #418). Components pass `localeOf(language)`: the language
+// is "en" on the server and on the first client render, and only switches to
+// the saved one after hydration, so the first render still matches.
+export function formatPostDate(date: string, locale = "en-US"): string {
 	if (!date) return "";
 	const parsed = new Date(date);
 	if (Number.isNaN(parsed.getTime())) return "";
-	return parsed.toLocaleDateString("en-US", {
+	return parsed.toLocaleDateString(locale, {
 		timeZone: "UTC",
 		year: "numeric",
 		month: "short",
 		day: "numeric",
 	});
+}
+
+type Translate = (key: string, params?: Record<string, string>) => string;
+
+/** A post's category in the reader's language; unknown categories stay as written. */
+export function categoryLabel(category: string, t: Translate): string {
+	const key = `blog.category.${category.toLowerCase()}`;
+	const label = t(key);
+	return label === key ? category : label;
+}
+
+/** "6 minutes" from the post front matter, in the reader's language. */
+export function readTimeLabel(readTime: string, t: Translate): string {
+	const minutes = /^(\d+)\s*min(ute)?s?$/i.exec(readTime.trim());
+	return minutes ? t("pages2.blog.minutes", { count: minutes[1] }) : readTime;
 }

@@ -2,15 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, X as CloseIcon, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
 import { type BlogQueryParams, useBlogPosts } from "@/hooks/useQuery/useBlog";
 import {
 	type BlogListPost,
+	categoryLabel,
 	formatPostDate,
 	postDate,
+	readTimeLabel,
 	SHOW_LEGACY_POSTS,
 } from "@/lib/blog-format";
 import { getGuideList } from "@/lib/latest-guides";
@@ -47,7 +49,8 @@ function BlogIndex() {
 	// Curated guides all render on one page so every post is reachable by a
 	// plain link (button pagination is invisible to crawlers).
 	const [itemsPerPage] = useState(SHOW_LEGACY_POSTS ? 9 : 100);
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
+	const locale = localeOf(language);
 	const { localGuides } = Route.useLoaderData();
 
 	useEffect(() => {
@@ -222,12 +225,12 @@ function BlogIndex() {
 									</span>
 									<span aria-hidden="true">·</span>
 									<time className="font-mono" dateTime={postDate(featuredPost)}>
-										{formatPostDate(featuredPost.date_created)}
+										{formatPostDate(featuredPost.date_created, locale)}
 									</time>
 									{featuredPost.category && (
 										<>
 											<span aria-hidden="true">·</span>
-											<span>{featuredPost.category}</span>
+											<span>{categoryLabel(featuredPost.category, t)}</span>
 										</>
 									)}
 								</div>
@@ -276,7 +279,7 @@ function BlogIndex() {
 												dateTime={postDate(post)}
 												className="font-mono text-xs text-muted-foreground sm:pt-1"
 											>
-												{formatPostDate(post.date_created)}
+												{formatPostDate(post.date_created, locale)}
 											</time>
 											<div className="min-w-0">
 												<h3 className="text-base font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4">
@@ -286,11 +289,15 @@ function BlogIndex() {
 													{post.description}
 												</p>
 												<p className="mt-2 flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
-													{post.category && <span>{post.category}</span>}
+													{post.category && (
+														<span>{categoryLabel(post.category, t)}</span>
+													)}
 													{post.category && post.readTime && (
 														<span aria-hidden="true">·</span>
 													)}
-													{post.readTime && <span>{post.readTime}</span>}
+													{post.readTime && (
+														<span>{readTimeLabel(post.readTime, t)}</span>
+													)}
 												</p>
 											</div>
 										</Link>

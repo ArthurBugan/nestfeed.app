@@ -8,6 +8,7 @@ let videos: Array<Record<string, unknown>> = [];
 
 mock.module("@/components/language-provider", () => ({
 	useLanguage: () => ({ t: (key: string) => key, language: "en" }),
+	localeOf: () => "en-US",
 }));
 mock.module("@/hooks/useQuery/useGroups", () => ({
 	useGroup: () => ({ data: { channels: [] } }),

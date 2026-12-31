@@ -96,7 +96,7 @@ function RegisterPage() {
 					error instanceof Error
 						? error.message
 						: (error as { message?: string })?.message ||
-							"Registration failed.",
+							t("pages2.auth.register.failed"),
 			});
 		}
 	};

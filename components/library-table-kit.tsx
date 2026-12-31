@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, Search, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -261,7 +261,7 @@ export function TablePaginationFooter({
 	);
 	const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
 	const to = Math.min(page * pageSize, total);
-	const fmt = (n: number) => n.toLocaleString(language);
+	const fmt = (n: number) => n.toLocaleString(localeOf(language));
 
 	return (
 		<div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t px-4 py-3">

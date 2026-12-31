@@ -8,6 +8,7 @@ import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 import type { Pagination } from "./types";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 
 export interface Website {
 	id: string;
@@ -80,9 +81,9 @@ export function useDeleteWebsiteMutation() {
 			queryClient.invalidateQueries({ queryKey: ["infiniteWebsites"] });
 		},
 		onError: (error: any) => {
-			toast.error("Error", {
+			toast.error(translateNow("toast.error"), {
 				description:
-					error?.message || "Failed to delete website. Please try again.",
+					error?.message || translateNow("websites.toast.delete.failed"),
 			});
 		},
 	});

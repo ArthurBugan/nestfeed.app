@@ -164,7 +164,12 @@ function ShareLinkPage() {
 								? t("share.copy.alert", { count: String(channelCount) })
 								: [
 										t("share.permission.alert", {
-											permission: shareLink?.permission || "",
+											permission:
+												shareLink?.permission === "view" ||
+												shareLink?.permission === "edit" ||
+												shareLink?.permission === "admin"
+													? t(`share.permission.name.${shareLink.permission}`)
+													: shareLink?.permission || "",
 										}),
 										shareLink?.permission === "view"
 											? t("share.permission.view")

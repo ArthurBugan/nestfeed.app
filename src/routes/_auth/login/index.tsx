@@ -67,7 +67,8 @@ function LoginPage() {
 				message:
 					error instanceof Error
 						? error.message
-						: (error as { message?: string })?.message || "Login failed.",
+						: (error as { message?: string })?.message ||
+							t("pages2.auth.login.failed"),
 			});
 		}
 	};

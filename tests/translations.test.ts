@@ -5,6 +5,8 @@ import { translations as en } from "@/components/translations/en";
 import { translations as enApp } from "@/components/translations/en-app";
 import { translations as es } from "@/components/translations/es";
 import { translations as esApp } from "@/components/translations/es-app";
+import { translations as fr } from "@/components/translations/fr";
+import { translations as frApp } from "@/components/translations/fr-app";
 import { translations as pt } from "@/components/translations/pt";
 import { translations as ptApp } from "@/components/translations/pt-app";
 
@@ -14,8 +16,12 @@ const placeholders = (text: string) =>
 
 const parts: { name: string; english: Dict; locales: Record<string, Dict> }[] =
 	[
-		{ name: "site", english: en, locales: { pt, es } },
-		{ name: "app", english: enApp, locales: { pt: ptApp, es: esApp } },
+		{ name: "site", english: en, locales: { pt, es, fr } },
+		{
+			name: "app",
+			english: enApp,
+			locales: { pt: ptApp, es: esApp, fr: frApp },
+		},
 	];
 
 describe("translations", () => {
@@ -54,7 +60,7 @@ describe("translations", () => {
 	});
 
 	it("has no empty strings in any locale", () => {
-		for (const dict of [en, enApp, pt, ptApp, es, esApp] as Dict[]) {
+		for (const dict of [en, enApp, pt, ptApp, es, esApp, fr, frApp] as Dict[]) {
 			const empty = Object.entries(dict)
 				.filter(([, value]) => !String(value).trim())
 				.map(([key]) => key);

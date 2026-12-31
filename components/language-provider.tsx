@@ -11,7 +11,23 @@ import {
 } from "react";
 import { translations as englishSite } from "@/components/translations/en";
 
-export type Language = "en" | "pt" | "es";
+/** Every language the site speaks, with its name in that language. */
+export const LANGUAGES = [
+	{ code: "en", name: "English", locale: "en-US" },
+	{ code: "pt", name: "Português", locale: "pt-BR" },
+	{ code: "es", name: "Español", locale: "es" },
+	{ code: "fr", name: "Français", locale: "fr-FR" },
+] as const;
+
+export type Language = (typeof LANGUAGES)[number]["code"];
+
+const isLanguage = (value: unknown): value is Language =>
+	LANGUAGES.some((lang) => lang.code === value);
+
+/** The BCP 47 locale for dates and numbers in `lang`. */
+export function localeOf(lang: Language): string {
+	return LANGUAGES.find((l) => l.code === lang)?.locale ?? "en-US";
+}
 
 interface LanguageContextType {
 	language: Language;
@@ -38,6 +54,8 @@ const loaders: Record<string, Loader> = {
 	"pt:app": () => import("@/components/translations/pt-app"),
 	"es:site": () => import("@/components/translations/es"),
 	"es:app": () => import("@/components/translations/es-app"),
+	"fr:site": () => import("@/components/translations/fr"),
+	"fr:app": () => import("@/components/translations/fr-app"),
 };
 
 // Module-level so the dashboard can load its strings from a route loader,
@@ -47,6 +65,7 @@ const dicts: Record<Language, Dict> = {
 	en: { ...englishSite },
 	pt: {},
 	es: {},
+	fr: {},
 };
 const loaded = new Set<string>(["en:site"]);
 const inflight = new Map<string, Promise<void>>();
@@ -109,6 +128,32 @@ function translate(language: Language, key: string): string | undefined {
 	return dicts[language][key] ?? dicts.en[key];
 }
 
+function fill(text: string, params?: Record<string, string>): string {
+	if (!params) return text;
+	return Object.keys(params).reduce(
+		(acc, paramKey) =>
+			acc.replace(new RegExp(`\\{${paramKey}\\}`, "g"), params[paramKey]),
+		text,
+	);
+}
+
+/**
+ * `t` for code outside React (toasts in mutation callbacks, API errors):
+ * reads the language currently applied by the provider.
+ */
+export function translateNow(
+	key: string,
+	params?: Record<string, string>,
+): string {
+	const translation = translate(currentLanguage, key);
+	return translation ? fill(translation, params) : key;
+}
+
+/** The language currently applied, for code outside React. */
+export function currentLanguageNow(): Language {
+	return currentLanguage;
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
 	const [language, setLanguageState] = useState<Language>("en");
 	const [, setVersion] = useState(0);
@@ -128,11 +173,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 			if (dashboardWanted) void loadPart(lang, "app");
 		}
 		setLanguageState(lang);
+		if (typeof document !== "undefined") document.documentElement.lang = lang;
 	}, []);
 
 	useEffect(() => {
-		const saved = localStorage.getItem("language") as Language | null;
-		if (saved && ["en", "pt", "es"].includes(saved)) applyLanguage(saved);
+		const saved = localStorage.getItem("language");
+		if (isLanguage(saved)) applyLanguage(saved);
 	}, [applyLanguage]);
 
 	const changeLanguage = (lang: Language) => {
@@ -142,13 +188,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
 	const t = (key: string, params?: Record<string, string>): string => {
 		const translation = translate(language, key);
-		if (translation && params) {
-			return Object.keys(params).reduce((acc, paramKey) => {
-				const placeholder = `{${paramKey}}`;
-				return acc.replace(new RegExp(placeholder, "g"), params[paramKey]);
-			}, translation);
-		}
-		return translation || key;
+		return translation ? fill(translation, params) : key;
 	};
 
 	return (

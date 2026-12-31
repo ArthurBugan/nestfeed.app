@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { Library, Pencil, Plus, Share2 } from "lucide-react";
 import { DashboardHeader } from "@/components/dashboard-header";
+import { groupCategoryLabel } from "@/components/group-form";
 import { IconViewer } from "@/components/icon-picker";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useGroup } from "@/hooks/useQuery/useGroups";
@@ -14,14 +15,14 @@ interface GroupDetailsProps {
 /** Page header for a single group: title, meta line and primary actions. */
 export function GroupDetails({ id }: GroupDetailsProps) {
 	const { data: group } = useGroup(id);
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
 
 	if (!group) {
 		return null;
 	}
 
 	const createdAt = group.createdAt
-		? new Date(group.createdAt).toLocaleDateString(undefined, {
+		? new Date(group.createdAt).toLocaleDateString(localeOf(language), {
 				year: "numeric",
 				month: "short",
 				day: "numeric",
@@ -68,7 +69,11 @@ export function GroupDetails({ id }: GroupDetailsProps) {
 			/>
 
 			<div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-				{group.category && <Badge variant="secondary">{group.category}</Badge>}
+				{group.category && (
+					<Badge variant="secondary">
+						{groupCategoryLabel(t, group.category)}
+					</Badge>
+				)}
 				{group.enableGroupshelf && (
 					<Badge variant="outline">
 						<Library />

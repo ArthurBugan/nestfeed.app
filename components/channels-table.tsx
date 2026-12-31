@@ -13,7 +13,7 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { YoutubeIcon } from "@/components/brand-icons";
 import { EmptyState } from "@/components/empty-state";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import {
 	formatCompactNumber,
 	TableMessageRow,
@@ -136,7 +136,10 @@ export function ChannelsTable({ groupId }: ChannelsTableProps) {
 	const subscribers = (channel: Channel) =>
 		channel.subscriberCount != null
 			? t("lib2.subscribers", {
-					count: formatCompactNumber(channel.subscriberCount, language),
+					count: formatCompactNumber(
+						channel.subscriberCount,
+						localeOf(language),
+					),
 				})
 			: channel.url;
 
@@ -229,7 +232,10 @@ export function ChannelsTable({ groupId }: ChannelsTableProps) {
 									className={`${LIST_COLUMNS[1]} text-right text-muted-foreground`}
 								>
 									{channel.subscriberCount != null
-										? formatCompactNumber(channel.subscriberCount, language)
+										? formatCompactNumber(
+												channel.subscriberCount,
+												localeOf(language),
+											)
 										: "—"}
 								</TableCell>
 								<TableCell className="pr-4 text-right">

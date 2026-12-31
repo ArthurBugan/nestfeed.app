@@ -98,7 +98,7 @@ describe("LanguageSelector", () => {
 			</LanguageProvider>,
 		);
 
-	it("is closed until clicked, then lists the three languages", async () => {
+	it("is closed until clicked, then lists the four languages", async () => {
 		const user = userEvent.setup();
 		renderSelector();
 		expect(screen.queryByRole("menu")).toBeNull();
@@ -112,6 +112,7 @@ describe("LanguageSelector", () => {
 			"English",
 			"Português",
 			"Español",
+			"Français",
 		]);
 		expect(items[0].getAttribute("aria-checked")).toBe("true");
 		// Focus moves to the selected language.
@@ -126,7 +127,7 @@ describe("LanguageSelector", () => {
 		expect(screen.queryByRole("menu")).toBeNull();
 		await waitFor(() =>
 			expect(
-				screen.getByRole("button", { name: "Language: Português" }),
+				screen.getByRole("button", { name: "Idioma: Português" }),
 			).toBeTruthy(),
 		);
 		expect(window.localStorage.getItem("language")).toBe("pt");
@@ -143,7 +144,7 @@ describe("LanguageSelector", () => {
 		await user.keyboard("{ArrowDown}");
 		expect(document.activeElement).toBe(items[1]);
 		await user.keyboard("{ArrowUp}{ArrowUp}");
-		expect(document.activeElement).toBe(items[2]); // wraps around
+		expect(document.activeElement).toBe(items[3]); // wraps around
 		await user.keyboard("{Escape}");
 		expect(screen.queryByRole("menu")).toBeNull();
 		expect(document.activeElement).toBe(trigger);

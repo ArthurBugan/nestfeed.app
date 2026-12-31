@@ -1,4 +1,5 @@
 import { AlertTriangle, Trash2 } from "lucide-react";
+import { useLanguage } from "@/components/language-provider";
 import {
 	AlertDialog,
 	AlertDialogAction,
@@ -29,10 +30,11 @@ export function ConfirmDialog({
 	title,
 	description,
 	onConfirm,
-	cancelText = "Cancel",
-	confirmText = "Delete",
+	cancelText,
+	confirmText,
 	variant = "destructive",
 }: ConfirmDialogProps) {
+	const { t } = useLanguage();
 	const destructive = variant === "destructive";
 	const Icon = destructive ? Trash2 : AlertTriangle;
 	return (
@@ -60,7 +62,7 @@ export function ConfirmDialog({
 					<AlertDialogCancel
 						className={buttonVariants({ variant: "outline", size: "sm" })}
 					>
-						{cancelText}
+						{cancelText ?? t("confirm.cancel")}
 					</AlertDialogCancel>
 					<AlertDialogAction
 						onClick={(e) => {
@@ -72,7 +74,7 @@ export function ConfirmDialog({
 							size: "sm",
 						})}
 					>
-						{confirmText}
+						{confirmText ?? t("confirm.delete")}
 					</AlertDialogAction>
 				</AlertDialogFooter>
 			</AlertDialogContent>

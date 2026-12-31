@@ -12,6 +12,7 @@ import {
 	useMemo,
 	useState,
 } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { TOUR_STORAGE_KEY } from "./tour-gate";
 import { useGroups } from "./useQuery/useGroups";
 import { useCheckGoogleSession } from "./useQuery/useSocialLogin";
@@ -67,6 +68,21 @@ export interface TourContextValue {
 	onPrevious: () => void;
 	onSkip: () => void;
 	currentPage: TourPage;
+}
+
+/** A translation key (and its params), translated when the step renders. */
+type Msg = { key: string; params?: Record<string, string> };
+const msg = (key: string, params?: Record<string, string>): Msg => ({
+	key,
+	params,
+});
+
+interface RawStep {
+	id: string;
+	title: Msg;
+	description: Msg;
+	target?: string;
+	action?: { label: Msg; onClick: () => void };
 }
 
 const TourContext = createContext<TourContextValue | null>(null);
@@ -192,6 +208,7 @@ function StepsBuilder({
 	onComplete?: () => void;
 }) {
 	const navigate = useNavigate();
+	const { t } = useLanguage();
 	const { data: googleSession, isLoading: googleLoading } =
 		useCheckGoogleSession();
 	const { data: groupsData, isLoading: groupsLoading } = useGroups({
@@ -203,16 +220,15 @@ function StepsBuilder({
 	const hasGroups = (groupsData?.data?.length ?? 0) > 0;
 
 	// Build step data — only after data is loaded so we don't default to false
-	const stepsData: TourStepData[] = useMemo(() => {
+	const rawSteps: RawStep[] = useMemo(() => {
 		if (!isDataReady) return [];
-		const s: TourStepData[] = [];
+		const s: RawStep[] = [];
 
 		// Welcome
 		s.push({
 			id: "welcome",
-			title: "Welcome to NestFeed! 👋",
-			description:
-				"Let's get you set up in a few quick steps. We'll help you connect your YouTube account, create your first group, and add channels.",
+			title: msg("onboarding.tour.welcome.title"),
+			description: msg("onboarding.tour.welcome.desc"),
 			target: "[data-tour='welcome-section']",
 		});
 
@@ -220,36 +236,33 @@ function StepsBuilder({
 		if (!hasGoogleConnected) {
 			s.push({
 				id: "connect-youtube",
-				title: "Step 1: Connect Your YouTube Account",
-				description:
-					"First, let's connect your Google account so NestFeed can access your YouTube subscriptions.",
+				title: msg("onboarding.tour.connect.title", { step: "1" }),
+				description: msg("onboarding.tour.connect.desc"),
 				target: "[data-tour='settings-nav-link']",
 				action: {
-					label: "Go to Account Settings",
+					label: msg("onboarding.tour.connect.action"),
 					onClick: () => navigate({ to: "/dashboard/settings/account" }),
 				},
 			});
 
 			s.push({
 				id: "google-connect-btn",
-				title: "Connect Google",
-				description:
-					"Click <b>Connect</b> next to Google to link your account. After authorizing, you'll be redirected back.",
+				title: msg("onboarding.tour.google.title"),
+				description: msg("onboarding.tour.google.desc"),
 				target: "[data-tour='google-connect-btn']",
 			});
 		}
 
 		// Create first group (only if no groups)
 		if (!hasGroups) {
-			const stepNum = hasGoogleConnected ? "Step 1" : "Step 2";
+			const stepNum = hasGoogleConnected ? "1" : "2";
 			s.push({
 				id: "create-group",
-				title: `${stepNum}: Create Your First Group`,
-				description:
-					"Groups help you organize your YouTube channels into categories like 'Tech', 'Music', 'Gaming', and more.",
+				title: msg("onboarding.tour.creategroup.title", { step: stepNum }),
+				description: msg("onboarding.tour.creategroup.desc"),
 				target: "[data-tour='new-group-btn']",
 				action: {
-					label: "Create Group",
+					label: msg("onboarding.tour.creategroup.action"),
 					onClick: () =>
 						navigate({ to: "/dashboard/groups/new", search: { parentId: "" } }),
 				},
@@ -257,91 +270,92 @@ function StepsBuilder({
 
 			s.push({
 				id: "group-name",
-				title: "Give Your Group a Name",
-				description:
-					"Enter a name for your group. You can also add a description, pick a category, and choose an icon.",
+				title: msg("onboarding.tour.groupname.title"),
+				description: msg("onboarding.tour.groupname.desc"),
 				target: "[data-tour='group-name-input']",
 			});
 
 			s.push({
 				id: "group-create",
-				title: "Create the Group!",
-				description:
-					"Click <b>Create</b> to save your group. Once created, we'll move on to adding channels.",
+				title: msg("onboarding.tour.groupcreate.title"),
+				description: msg("onboarding.tour.groupcreate.desc"),
 				target: "[data-tour='group-create-btn']",
 			});
 		}
 
 		// Add channels
 		const addStepNum =
-			!hasGoogleConnected && !hasGroups
-				? "Step 3"
-				: !hasGroups
-					? "Step 2"
-					: "Step 1";
+			!hasGoogleConnected && !hasGroups ? "3" : !hasGroups ? "2" : "1";
 		s.push({
 			id: "add-channels",
-			title: `${addStepNum}: Add Channels`,
-			description: "Now let's add some YouTube channels to your group!",
+			title: msg("onboarding.tour.addchannels.title", { step: addStepNum }),
+			description: msg("onboarding.tour.addchannels.desc"),
 			target: "[data-tour='groups-nav-link']",
 			action: {
-				label: "Go to Groups",
+				label: msg("onboarding.tour.addchannels.action"),
 				onClick: () => navigate({ to: "/dashboard/groups" }),
 			},
 		});
 
 		s.push({
 			id: "open-group",
-			title: "Open Your Group",
-			description:
-				"Click on your group to open it. From there you can add YouTube channels.",
+			title: msg("onboarding.tour.opengroup.title"),
+			description: msg("onboarding.tour.opengroup.desc"),
 			target: "[data-tour='first-group-link']",
 		});
 
 		s.push({
 			id: "add-channel-btn",
-			title: "Add Channels",
-			description:
-				"Click the <b>Add Channel</b> button to start adding YouTube channels to this group.",
+			title: msg("onboarding.tour.addchannelbtn.title"),
+			description: msg("onboarding.tour.addchannelbtn.desc"),
 			target: "[data-tour='add-channel-btn']",
 		});
 
 		s.push({
 			id: "channel-search",
-			title: "Search for Channels",
-			description:
-				"Use the search bar to find YouTube channels you want to add. You can also paste a channel URL directly.",
+			title: msg("onboarding.tour.search.title"),
+			description: msg("onboarding.tour.search.desc"),
 			target: "[data-tour='channel-search-input']",
 		});
 
 		s.push({
 			id: "channel-add",
-			title: "Add Channels to Your Group",
-			description:
-				"Click the <b>+</b> button next to any channel to add it. Select as many as you like, then click <b>Review</b>.",
+			title: msg("onboarding.tour.channeladd.title"),
+			description: msg("onboarding.tour.channeladd.desc"),
 			target: "[data-tour='channel-add-btn']",
 		});
 
 		// Done
 		s.push({
 			id: "done",
-			title: "You're All Set! 🎉",
-			description:
-				"You've completed the setup! Start exploring your dashboard and organizing more subscriptions.",
+			title: msg("onboarding.tour.done.title"),
+			description: msg("onboarding.tour.done.desc"),
 		});
 
 		return s;
 	}, [isDataReady, hasGoogleConnected, hasGroups, navigate]);
 
+	// Translated on every render (cheap); the onboardjs steps below only
+	// depend on rawSteps, so a language change never restarts the tour.
+	const stepsData: TourStepData[] = rawSteps.map((step) => ({
+		...step,
+		title: t(step.title.key, step.title.params),
+		description: t(step.description.key),
+		action: step.action && {
+			...step.action,
+			label: t(step.action.label.key),
+		},
+	}));
+
 	// Convert to onboardjs steps
 	const onboardjsSteps: OnboardingStep[] = useMemo(
 		() =>
-			stepsData.map((step, i) => ({
+			rawSteps.map((step, i) => ({
 				id: step.id,
 				component: DummyStep,
-				nextStep: stepsData[i + 1]?.id || null,
+				nextStep: rawSteps[i + 1]?.id || null,
 			})),
-		[stepsData],
+		[rawSteps],
 	);
 
 	return (
@@ -349,7 +363,7 @@ function StepsBuilder({
 			key={isDataReady ? "ready" : "loading"}
 			steps={onboardjsSteps}
 			localStoragePersistence={undefined}
-			initialStepId={stepsData[0]?.id}
+			initialStepId={rawSteps[0]?.id}
 		>
 			<TourProviderInner stepsData={stepsData} onComplete={onComplete}>
 				{children}

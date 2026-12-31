@@ -42,8 +42,9 @@ import { Fragment, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
+import { groupCategoryLabel } from "@/components/group-form";
 import { IconViewer } from "@/components/icon-picker";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
@@ -102,11 +103,7 @@ interface SortableRowProps {
 	dragLabel?: string;
 }
 
-function SortableRow({
-	group,
-	children,
-	dragLabel,
-}: SortableRowProps) {
+function SortableRow({ group, children, dragLabel }: SortableRowProps) {
 	const {
 		attributes,
 		listeners,
@@ -180,7 +177,7 @@ const AdRow: React.FC<{ colSpan: number }> = ({ colSpan }) => {
 };
 
 export function GroupsTable() {
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
 	const navigate = useNavigate();
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemsPerPage, setItemsPerPage] = useState(25);
@@ -209,7 +206,6 @@ export function GroupsTable() {
 	const updateGroupsDisplayOrder = useUpdateGroupsDisplayOrder();
 	const deleteGroup = useDeleteGroup();
 
-
 	const sensors = useSensors(
 		useSensor(PointerSensor, {
 			activationConstraint: {
@@ -225,7 +221,10 @@ export function GroupsTable() {
 		if (user?.canAddGroup === false) {
 			setUpgradeModalOpen(true);
 		} else {
-			navigate({ to: "/dashboard/groups/new", search: { parentId: undefined } });
+			navigate({
+				to: "/dashboard/groups/new",
+				search: { parentId: undefined },
+			});
 		}
 	};
 
@@ -246,7 +245,9 @@ export function GroupsTable() {
 			name: group.name,
 			channelCount: group.channelCount || 0,
 			category: group.category || "General",
-			createdAt: new Date(group.createdAt).toLocaleDateString(),
+			createdAt: new Date(group.createdAt).toLocaleDateString(
+				localeOf(language),
+			),
 			icon: group.icon || "FolderKanban",
 			parentId: group.parentId || null,
 			enableGroupshelf: group.enableGroupshelf || false,
@@ -502,10 +503,12 @@ export function GroupsTable() {
 		updateGroupsDisplayOrder.mutate(orders, {
 			onSuccess: () => {
 				toast.success(t("groups.table.moved"), {
-					description: t("groups.table.moved.desc", {
-						name: group.name,
-						direction,
-					}),
+					description: t(
+						direction === "up"
+							? "groups.table.moved.up.desc"
+							: "groups.table.moved.down.desc",
+						{ name: group.name },
+					),
 				});
 			},
 			onError: (error) => {
@@ -621,7 +624,11 @@ export function GroupsTable() {
 						</div>
 					</div>
 				) : isLoading ? (
-					<ul className="divide-y" aria-busy="true" aria-label={t("groups.table.loading")}>
+					<ul
+						className="divide-y"
+						aria-busy="true"
+						aria-label={t("groups.table.loading")}
+					>
 						{Array.from({ length: 6 }).map((_, i) => (
 							// biome-ignore lint/suspicious/noArrayIndexKey: static skeleton rows
 							<li key={i} className="flex items-center gap-3 px-4 py-3">
@@ -789,7 +796,9 @@ export function GroupsTable() {
 														</div>
 													</TableCell>
 													<TableCell className="hidden md:table-cell">
-														<Badge variant="outline">{group.category}</Badge>
+														<Badge variant="outline">
+															{groupCategoryLabel(t, group.category)}
+														</Badge>
 													</TableCell>
 													<TableCell className="hidden text-right sm:table-cell">
 														{group.channelCount}
@@ -914,7 +923,9 @@ export function GroupsTable() {
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									onClick={() => setCurrentPage((prev) => Math.max(prev - 1, 1))}
+									onClick={() =>
+										setCurrentPage((prev) => Math.max(prev - 1, 1))
+									}
 									disabled={currentPage <= 1}
 									aria-label={t("groups2.page.prev")}
 								>

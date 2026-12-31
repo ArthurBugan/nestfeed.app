@@ -4,7 +4,7 @@ import { DodoPayments as DodoPaymentsCheckout } from "dodopayments-checkout";
 import { AlertTriangle, Check, ExternalLink, FileText } from "lucide-react";
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { SettingsSection } from "@/components/settings/settings-section";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -35,8 +35,12 @@ import { useInvoices } from "@/hooks/useQuery/useInvoices";
 import { useUser } from "@/hooks/useQuery/useUser";
 import { cn } from "@/lib/utils";
 
+// Payment statuses with a translated label; any other shows as sent.
+const INVOICE_STATUSES = ["succeeded", "failed", "cancelled", "processing"];
+
 export function BillingSettings() {
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
+	const locale = localeOf(language);
 	const { data: user, refetch } = useUser();
 	const { data: dashboardTotal, isLoading } = useDashboardTotal();
 	const createCheckoutSessionMutation = useCreateCheckoutSession();
@@ -61,7 +65,7 @@ export function BillingSettings() {
 			? new Date(v)
 			: null;
 	const fmt = (d: Date) =>
-		d.toLocaleDateString(undefined, {
+		d.toLocaleDateString(locale, {
 			month: "long",
 			day: "numeric",
 			year: "numeric",
@@ -157,6 +161,11 @@ export function BillingSettings() {
 			console.error("Failed to create checkout session:", error);
 		}
 	};
+
+	const invoiceStatusLabel = (status: string) =>
+		INVOICE_STATUSES.includes(status)
+			? t(`pages2.billing.status.${status}`)
+			: status.replace(/_/g, " ");
 
 	const usageRows = [
 		{ label: t("billing.groups.label"), ...usage.groups },
@@ -334,7 +343,7 @@ export function BillingSettings() {
 								{invoices.map((inv) => (
 									<TableRow key={inv.paymentId}>
 										<TableCell className="whitespace-nowrap pl-4 font-mono text-xs">
-											{new Date(inv.createdAt).toLocaleDateString()}
+											{new Date(inv.createdAt).toLocaleDateString(locale)}
 										</TableCell>
 										<TableCell>
 											<div className="flex flex-col">
@@ -346,7 +355,7 @@ export function BillingSettings() {
 										</TableCell>
 										<TableCell className="tabular whitespace-nowrap font-medium">
 											{inv.currency}{" "}
-											{(inv.totalAmount / 100).toLocaleString(undefined, {
+											{(inv.totalAmount / 100).toLocaleString(locale, {
 												minimumFractionDigits: 2,
 												maximumFractionDigits: 2,
 											})}
@@ -366,7 +375,7 @@ export function BillingSettings() {
 											>
 												{inv.refundStatus
 													? t("pages2.billing.refunded")
-													: inv.status.replace(/_/g, " ")}
+													: invoiceStatusLabel(inv.status)}
 											</Badge>
 										</TableCell>
 										<TableCell className="pr-4 text-right">
