@@ -3,6 +3,7 @@
 import * as React from "react";
 import type { TooltipValueType } from "recharts";
 import * as RechartsPrimitive from "recharts";
+import { localeOf, useLanguage } from "@/components/language-provider";
 
 import { cn } from "@/lib/utils";
 
@@ -145,6 +146,7 @@ function ChartTooltipContent({
 		"accessibilityLayer"
 	>) {
 	const { config } = useChart();
+	const { language } = useLanguage();
 
 	const tooltipLabel = React.useMemo(() => {
 		if (hideLabel || !payload?.length) {
@@ -250,7 +252,7 @@ function ChartTooltipContent({
 											{item.value != null && (
 												<span className="font-mono font-medium text-foreground tabular-nums">
 													{typeof item.value === "number"
-														? item.value.toLocaleString()
+														? item.value.toLocaleString(localeOf(language))
 														: String(item.value)}
 												</span>
 											)}

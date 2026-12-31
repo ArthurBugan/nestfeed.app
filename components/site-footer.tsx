@@ -118,7 +118,9 @@ export function SiteFooter({ showBadges = false }: { showBadges?: boolean }) {
 					</nav>
 				</div>
 				<div className="flex flex-col items-center justify-between gap-4 border-t pt-8 text-sm text-muted-foreground md:flex-row">
-					<p>© {new Date().getFullYear()} NestFeed. All rights reserved.</p>
+					<p>
+						{t("footer.rights", { year: String(new Date().getFullYear()) })}
+					</p>
 					{showBadges && (
 						<div className="flex items-center gap-3 flex-shrink-0">
 							{BADGES.map((badge) => (

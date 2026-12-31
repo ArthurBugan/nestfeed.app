@@ -1,5 +1,6 @@
 import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 
 // Types
@@ -30,11 +31,12 @@ export const useCreateCheckoutSession = () => {
 		mutationFn: (data: CreateCheckoutSessionRequest) =>
 			createCheckoutSession(data),
 		onSuccess: (data) => {
-			toast.success("Checkout session created successfully");
+			toast.success(translateNow("payment.toast.checkout.created"));
 		},
 		onError: (error: Error) => {
-			toast.error("Failed to create checkout session", {
-				description: error.message || "Please try again later.",
+			toast.error(translateNow("payment.toast.checkout.failed"), {
+				description:
+					error.message || translateNow("groups.table.delete.error.desc"),
 			});
 		},
 	});
@@ -50,11 +52,12 @@ export const useCancelSubscription = () => {
 	return useMutation({
 		mutationFn: cancelSubscription,
 		onSuccess: () => {
-			toast.success("Subscription canceled successfully");
+			toast.success(translateNow("payment.toast.cancel.success"));
 		},
 		onError: (error: Error) => {
-			toast.error("Failed to cancel subscription", {
-				description: error.message || "Please try again later.",
+			toast.error(translateNow("payment.toast.cancel.failed"), {
+				description:
+					error.message || translateNow("groups.table.delete.error.desc"),
 			});
 		},
 	});

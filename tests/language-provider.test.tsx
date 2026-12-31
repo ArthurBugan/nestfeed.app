@@ -89,8 +89,19 @@ describe("LanguageProvider", () => {
 		await waitFor(() => expect(text()).toBe("Entrar"));
 	});
 
-	it("ignores an unknown saved language", () => {
+	it("restores French and sets the page language", async () => {
 		window.localStorage.setItem("language", "fr");
+		render(
+			<LanguageProvider>
+				<Probe k="nav.signin" />
+			</LanguageProvider>,
+		);
+		await waitFor(() => expect(text()).toBe("Se connecter"));
+		expect(document.documentElement.lang).toBe("fr");
+	});
+
+	it("ignores an unknown saved language", () => {
+		window.localStorage.setItem("language", "de");
 		render(
 			<LanguageProvider>
 				<Probe k="nav.signin" />

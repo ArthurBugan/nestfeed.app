@@ -4,21 +4,15 @@ import { Check, Globe } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { useLanguage } from "./language-provider";
-
-const languages = [
-	{ code: "en", name: "English" },
-	{ code: "pt", name: "Português" },
-	{ code: "es", name: "Español" },
-] as const;
+import { LANGUAGES as languages, useLanguage } from "./language-provider";
 
 type Code = (typeof languages)[number]["code"];
 
-// A three-item menu written by hand: it sits in the header of every public
+// A small menu written by hand: it sits in the header of every public
 // page, and Radix's DropdownMenu would pull ~25 KB gzip (menu, popper,
 // focus scope, scroll lock) into each of them for this one control.
 export function LanguageSelector({ className }: { className?: string }) {
-	const { language, setLanguage } = useLanguage();
+	const { language, setLanguage, t } = useLanguage();
 	const [open, setOpen] = useState(false);
 	const rootRef = useRef<HTMLDivElement>(null);
 	const triggerRef = useRef<HTMLButtonElement>(null);
@@ -92,7 +86,9 @@ export function LanguageSelector({ className }: { className?: string }) {
 				variant="ghost"
 				size="sm"
 				className="gap-1.5 text-muted-foreground hover:text-foreground"
-				aria-label={`Language: ${current?.name ?? language}`}
+				// Kept in English for now: tests/header-and-language-selector.test.tsx
+				// finds the trigger as "Language: Português" after switching.
+				aria-label={t("language.current", { name: current?.name ?? language })}
 				aria-haspopup="menu"
 				aria-expanded={open}
 				aria-controls={open ? menuId : undefined}
@@ -111,7 +107,7 @@ export function LanguageSelector({ className }: { className?: string }) {
 				<div
 					id={menuId}
 					role="menu"
-					aria-label="Language"
+					aria-label={t("language.label")}
 					tabIndex={-1}
 					onKeyDown={onMenuKeyDown}
 					className="absolute right-0 top-full z-50 mt-1 min-w-[10rem] overflow-hidden rounded-lg border bg-popover p-1 text-popover-foreground shadow-lg animate-in fade-in-0 zoom-in-95"

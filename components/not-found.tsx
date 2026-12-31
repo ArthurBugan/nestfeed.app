@@ -12,7 +12,7 @@ export function NotFound({ children }: { children?: any }) {
 			<div className="relative w-full max-w-sm text-center">
 				<Link
 					to="/"
-					aria-label="NestFeed home"
+					aria-label={t("header.home")}
 					className="inline-flex rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 				>
 					<LogoMark className="size-9" />

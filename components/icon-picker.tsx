@@ -267,9 +267,28 @@ function IconPickerSearchResults() {
 	);
 }
 
+/** Translation keys for the Twemoji category names Iconify returns. */
+const ICON_CATEGORY_KEYS: Record<string, string> = {
+	Activities: "lib2.icon.category.activities",
+	"Animals & Nature": "lib2.icon.category.animals",
+	Component: "lib2.icon.category.component",
+	Flags: "lib2.icon.category.flags",
+	"Food & Drink": "lib2.icon.category.food",
+	Objects: "lib2.icon.category.objects",
+	"People & Body": "lib2.icon.category.people",
+	"Smileys & Emotion": "lib2.icon.category.smileys",
+	Symbols: "lib2.icon.category.symbols",
+	"Travel & Places": "lib2.icon.category.travel",
+};
+
 function IconPickerCategoryTabs() {
 	const { activeTab, setActiveTab, categories, value, handleIconSelect } =
 		useIconPicker();
+	const { t } = useLanguage();
+	const label = (name: string) => {
+		const key = ICON_CATEGORY_KEYS[name];
+		return key ? t(key) : name;
+	};
 
 	return (
 		<Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -281,7 +300,7 @@ function IconPickerCategoryTabs() {
 							value={category.key}
 							className="px-2.5 text-xs"
 						>
-							{category.name.split(" ")[0]}
+							{label(category.name).split(" ")[0]}
 						</TabsTrigger>
 					))}
 				</TabsList>
@@ -292,7 +311,7 @@ function IconPickerCategoryTabs() {
 					<ScrollArea className="h-[min(400px,50dvh)] rounded-lg border">
 						<div className="space-y-2 p-2">
 							<h3 className="px-1 text-xs font-medium text-muted-foreground">
-								{category.name}{" "}
+								{label(category.name)}{" "}
 								<span className="tabular">({category.icons.length})</span>
 							</h3>
 							<div className="grid grid-cols-[repeat(auto-fill,minmax(3rem,1fr))] gap-1">

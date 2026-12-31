@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 import { getRouter } from "@/router";
@@ -73,7 +74,7 @@ export const useGenerateShareLink = () => {
 		mutationFn: generateShareLink,
 		onSuccess: (data) => {
 			console.log(data);
-			toast.success("Success", {
+			toast.success(translateNow("toast.success"), {
 				description: data.message,
 			});
 			queryClient.invalidateQueries({ queryKey: queryKeys.groups() });
@@ -116,8 +117,13 @@ export const useConsumeShareLink = () => {
 		mutationFn: consumeShareLink,
 		onSuccess: async (data, variables) => {
 			const router = getRouter();
-			await toast.success("Success", {
-				description: `You successfully joined ${variables?.linkType === "copy" ? "group" : "collaboration"} as ${data?.permission}`,
+			await toast.success(translateNow("toast.success"), {
+				description: translateNow(
+					variables?.linkType === "copy"
+						? "share.toast.joined.group"
+						: "share.toast.joined.collab",
+					{ permission: String(data?.permission ?? "") },
+				),
 			});
 			queryClient.invalidateQueries({
 				queryKey: queryKeys.shareLink(variables.linkCode),
@@ -126,7 +132,7 @@ export const useConsumeShareLink = () => {
 			router.navigate({ to: `/dashboard/groups/${data?.groupId}` });
 		},
 		onError: (error) => {
-			toast.error("Error", {
+			toast.error(translateNow("toast.error"), {
 				description: error.message,
 			});
 		},

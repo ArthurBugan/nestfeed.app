@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 
@@ -92,16 +93,16 @@ export const useDeleteAllGroupVideos = () => {
 			await syncGroupVideos(groupId);
 		},
 		onSuccess: (_, groupId) => {
-			toast.success("Videos cleared", {
-				description: "Videos have been cleared and sync started.",
+			toast.success(translateNow("groupvideos.toast.cleared"), {
+				description: translateNow("groupvideos.toast.cleared.desc"),
 			});
 			queryClient.invalidateQueries({
 				queryKey: queryKeys.groupVideos(groupId),
 			});
 		},
 		onError: (error: Error) => {
-			toast.error("Failed to clear videos", {
-				description: error.message || "Please try again.",
+			toast.error(translateNow("groupvideos.toast.clear.failed"), {
+				description: error.message || translateNow("common.tryagain"),
 			});
 		},
 	});

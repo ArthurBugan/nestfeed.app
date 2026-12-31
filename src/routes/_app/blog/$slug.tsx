@@ -3,10 +3,15 @@ import { ArrowLeft, Link2 } from "lucide-react";
 import { toast } from "sonner";
 import { LinkedinIcon, TwitterIcon } from "@/components/brand-icons";
 import { JsonLd } from "@/components/json-ld";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import { MarkdownHtml } from "@/components/mardown";
 import { Button } from "@/components/ui/button";
 import { findAuthor } from "@/lib/authors";
+import {
+	categoryLabel,
+	formatPostDate,
+	readTimeLabel,
+} from "@/lib/blog-format";
 import { type BlogPostPayload, getBlogPost } from "@/lib/blog-post";
 import {
 	absoluteUrl,
@@ -49,11 +54,21 @@ export const Route = createFileRoute("/_app/blog/$slug")({
 });
 
 function BlogPostComponent() {
-	const { t } = useLanguage();
-	const { post, markup, date, related, ogImage } =
-		Route.useLoaderData() as unknown as BlogPostPayload;
+	const { t, language } = useLanguage();
+	const {
+		post,
+		markup,
+		date: serverDate,
+		related,
+		ogImage,
+	} = Route.useLoaderData() as unknown as BlogPostPayload;
 
 	const author = findAuthor(post.author);
+	// Same as the loader's en-US date on the server and first render; follows
+	// the reader's language once it is applied after hydration.
+	const date = post.date_created
+		? formatPostDate(post.date_created, localeOf(language))
+		: serverDate;
 	const jsonLd = articleJsonLd({
 		title: post.title,
 		description: post.description,
@@ -102,7 +117,7 @@ function BlogPostComponent() {
 						<div className="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground">
 							{post.category && (
 								<span className="uppercase tracking-[0.14em] text-primary">
-									{post.category}
+									{categoryLabel(post.category, t)}
 								</span>
 							)}
 							{post.category && <span aria-hidden="true">·</span>}
@@ -110,7 +125,7 @@ function BlogPostComponent() {
 							{post.readTime && (
 								<>
 									<span aria-hidden="true">·</span>
-									<span>{post.readTime}</span>
+									<span>{readTimeLabel(post.readTime, t)}</span>
 								</>
 							)}
 						</div>
@@ -145,7 +160,7 @@ function BlogPostComponent() {
 										href={share.x}
 										target="_blank"
 										rel="noopener noreferrer"
-										aria-label="Share on X (Twitter)"
+										aria-label={t("pages2.blog.share.x")}
 									>
 										<TwitterIcon className="size-3.5" />
 									</a>
@@ -155,7 +170,7 @@ function BlogPostComponent() {
 										href={share.linkedin}
 										target="_blank"
 										rel="noopener noreferrer"
-										aria-label="Share on LinkedIn"
+										aria-label={t("pages2.blog.share.linkedin")}
 									>
 										<LinkedinIcon className="size-3.5" />
 									</a>
@@ -163,7 +178,7 @@ function BlogPostComponent() {
 								<Button
 									variant="ghost"
 									size="icon-sm"
-									aria-label="Copy article link"
+									aria-label={t("pages2.blog.copylink")}
 									onClick={copyLink}
 								>
 									<Link2 />
@@ -228,7 +243,7 @@ function BlogPostComponent() {
 										className="block h-full rounded-xl border bg-card p-4 shadow-xs transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 									>
 										<p className="font-mono text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-											{rel.category}
+											{categoryLabel(rel.category, t)}
 										</p>
 										<p className="mt-2 text-sm font-medium leading-snug">
 											{rel.title}

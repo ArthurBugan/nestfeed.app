@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 import { getRouter } from "@/router";
@@ -111,7 +112,7 @@ export const useGenerateShareLink = () => {
 		mutationFn: generateShareLink,
 		onSuccess: (data) => {
 			console.log(data);
-			toast.success("Success", {
+			toast.success(translateNow("toast.success"), {
 				description: data.message,
 			});
 			queryClient.invalidateQueries({ queryKey: queryKeys.shareLinks() });
@@ -155,8 +156,13 @@ export const useConsumeShareLink = () => {
 		mutationFn: consumeShareLink,
 		onSuccess: async (data, variables) => {
 			const router = getRouter();
-			await toast.success("Success", {
-				description: `You successfully joined ${variables?.linkType === "copy" ? "group" : "collaboration"} as ${data?.permission}`,
+			await toast.success(translateNow("toast.success"), {
+				description: translateNow(
+					variables?.linkType === "copy"
+						? "share.toast.joined.group"
+						: "share.toast.joined.collab",
+					{ permission: String(data?.permission ?? "") },
+				),
 			});
 			queryClient.invalidateQueries({
 				queryKey: queryKeys.shareLink(variables.linkCode),
@@ -167,11 +173,14 @@ export const useConsumeShareLink = () => {
 		},
 		onError: (error) => {
 			const isExpired = error.message.toLowerCase().includes("expired");
-			toast.error(isExpired ? "Link Expired" : "Error", {
-				description: isExpired
-					? "This share link has expired and is no longer valid."
-					: error.message,
-			});
+			toast.error(
+				translateNow(isExpired ? "share.error.expired" : "toast.error"),
+				{
+					description: isExpired
+						? translateNow("share.error.expired.desc")
+						: error.message,
+				},
+			);
 		},
 	});
 };
@@ -192,13 +201,13 @@ export const useDeleteShareLink = () => {
 	return useMutation<void, Error, DeleteShareLinkVariables>({
 		mutationFn: deleteShareLink,
 		onSuccess: () => {
-			toast.success("Share link deleted successfully", {
-				description: "The share link has been removed.",
+			toast.success(translateNow("sharelinks.toast.deleted"), {
+				description: translateNow("sharelinks.toast.deleted.desc"),
 			});
 			queryClient.invalidateQueries({ queryKey: queryKeys.shareLinks() });
 		},
 		onError: (error) => {
-			toast.error("Failed to delete share link", {
+			toast.error(translateNow("sharelinks.toast.delete.failed"), {
 				description: error.message,
 			});
 		},

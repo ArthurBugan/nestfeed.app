@@ -3,6 +3,7 @@ import { CheckIcon, ChevronsUpDownIcon } from "lucide-react";
 
 import * as React from "react";
 import { IconViewer } from "@/components/icon-picker";
+import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
 import {
 	Command,
@@ -36,9 +37,10 @@ export function GenericCombobox({
 	data,
 	value,
 	onValueChange,
-	placeholder = "Select item...",
+	placeholder,
 	renderItem,
 }: GenericComboboxProps) {
+	const { t } = useLanguage();
 	const [open, setOpen] = React.useState(false);
 
 	return (
@@ -52,15 +54,15 @@ export function GenericCombobox({
 				>
 					{value
 						? data.find((item) => item.value === value)?.label
-						: placeholder}
+						: (placeholder ?? t("ui.combobox.placeholder"))}
 					<ChevronsUpDownIcon className="ml-2 h-4 w-4 shrink-0 opacity-50" />
 				</Button>
 			</PopoverTrigger>
 			<PopoverContent className="w-[200px] p-0">
 				<Command>
-					<CommandInput placeholder="Search item..." />
+					<CommandInput placeholder={t("ui.combobox.search")} />
 					<CommandList>
-						<CommandEmpty>No item found.</CommandEmpty>
+						<CommandEmpty>{t("ui.combobox.empty")}</CommandEmpty>
 						<CommandGroup>
 							{data.map((item) => (
 								<CommandItem

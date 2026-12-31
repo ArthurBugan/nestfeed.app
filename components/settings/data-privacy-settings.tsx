@@ -2,6 +2,7 @@
 
 import { Download, FileText, Shield, Trash2 } from "lucide-react";
 import { useState } from "react";
+import { useLanguage } from "@/components/language-provider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import {
@@ -25,6 +26,7 @@ import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 
 export function DataPrivacySettings() {
+	const { t } = useLanguage();
 	const [dataSharing, setDataSharing] = useState(false);
 	const [analytics, setAnalytics] = useState(true);
 	const [deleteConfirmation, setDeleteConfirmation] = useState("");
@@ -35,17 +37,17 @@ export function DataPrivacySettings() {
 		<div className="space-y-6">
 			<Card>
 				<CardHeader>
-					<CardTitle>Privacy Settings</CardTitle>
+					<CardTitle>{t("privacy.settings.title")}</CardTitle>
 					<CardDescription>
-						Control how your data is used and shared
+						{t("privacy.settings.desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-6">
 					<div className="flex items-center justify-between">
 						<div className="space-y-0.5">
-							<Label htmlFor="data-sharing">Share Usage Data</Label>
+							<Label htmlFor="data-sharing">{t("privacy.sharing")}</Label>
 							<p className="text-sm text-muted-foreground">
-								Help improve our service by sharing anonymous usage data
+								{t("privacy.sharing.desc")}
 							</p>
 						</div>
 						<Switch
@@ -57,9 +59,9 @@ export function DataPrivacySettings() {
 
 					<div className="flex items-center justify-between">
 						<div className="space-y-0.5">
-							<Label htmlFor="analytics">Analytics Tracking</Label>
+							<Label htmlFor="analytics">{t("privacy.analytics")}</Label>
 							<p className="text-sm text-muted-foreground">
-								Allow us to track page views and feature usage
+								{t("privacy.analytics.desc")}
 							</p>
 						</div>
 						<Switch
@@ -73,25 +75,25 @@ export function DataPrivacySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Data Export</CardTitle>
-					<CardDescription>Download a copy of all your data</CardDescription>
+					<CardTitle>{t("privacy.export.title")}</CardTitle>
+					<CardDescription>{t("privacy.export.desc")}</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<p className="text-sm text-muted-foreground">
-						Export all your groups, channels, and settings in various formats.
+						{t("privacy.export.body")}
 					</p>
 					<div className="flex flex-wrap gap-2">
 						<Button variant="outline">
 							<Download className="mr-2 h-4 w-4" />
-							Export as JSON
+							{t("privacy.export.json")}
 						</Button>
 						<Button variant="outline">
 							<Download className="mr-2 h-4 w-4" />
-							Export as CSV
+							{t("privacy.export.csv")}
 						</Button>
 						<Button variant="outline">
 							<FileText className="mr-2 h-4 w-4" />
-							Generate Report
+							{t("privacy.export.report")}
 						</Button>
 					</div>
 				</CardContent>
@@ -99,27 +101,27 @@ export function DataPrivacySettings() {
 
 			<Card>
 				<CardHeader>
-					<CardTitle>Data Retention</CardTitle>
-					<CardDescription>How long we keep your data</CardDescription>
+					<CardTitle>{t("privacy.retention.title")}</CardTitle>
+					<CardDescription>{t("privacy.retention.desc")}</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<div className="space-y-2">
 						<div className="flex justify-between py-2 border-b">
-							<span className="text-sm">Activity logs</span>
-							<span className="text-sm text-muted-foreground">90 days</span>
+							<span className="text-sm">{t("privacy.retention.logs")}</span>
+							<span className="text-sm text-muted-foreground">{t("privacy.retention.days", { count: "90" })}</span>
 						</div>
 						<div className="flex justify-between py-2 border-b">
-							<span className="text-sm">Deleted groups</span>
-							<span className="text-sm text-muted-foreground">30 days</span>
+							<span className="text-sm">{t("privacy.retention.deletedgroups")}</span>
+							<span className="text-sm text-muted-foreground">{t("privacy.retention.days", { count: "30" })}</span>
 						</div>
 						<div className="flex justify-between py-2 border-b">
-							<span className="text-sm">Analytics data</span>
-							<span className="text-sm text-muted-foreground">1 year</span>
+							<span className="text-sm">{t("privacy.retention.analytics")}</span>
+							<span className="text-sm text-muted-foreground">{t("privacy.retention.year")}</span>
 						</div>
 						<div className="flex justify-between py-2">
-							<span className="text-sm">Account data</span>
+							<span className="text-sm">{t("privacy.retention.account")}</span>
 							<span className="text-sm text-muted-foreground">
-								Until deletion
+								{t("privacy.retention.untildeletion")}
 							</span>
 						</div>
 					</div>
@@ -128,16 +130,16 @@ export function DataPrivacySettings() {
 
 			<Card className="border-destructive">
 				<CardHeader>
-					<CardTitle className="text-destructive">Danger Zone</CardTitle>
+					<CardTitle className="text-destructive">{t("account.danger")}</CardTitle>
 					<CardDescription>
-						Irreversible actions for your account
+						{t("privacy.danger.desc")}
 					</CardDescription>
 				</CardHeader>
 				<CardContent className="space-y-4">
 					<Alert>
 						<Shield className="h-4 w-4" />
 						<AlertDescription>
-							These actions cannot be undone. Please proceed with caution.
+							{t("privacy.danger.alert")}
 						</AlertDescription>
 					</Alert>
 
@@ -147,20 +149,19 @@ export function DataPrivacySettings() {
 								<DialogTrigger asChild>
 									<Button variant="destructive">
 										<Trash2 className="mr-2 h-4 w-4" />
-										Delete All Data
+										{t("privacy.delete.button")}
 									</Button>
 								</DialogTrigger>
 								<DialogContent>
 									<DialogHeader>
-										<DialogTitle>Are you absolutely sure?</DialogTitle>
+										<DialogTitle>{t("privacy.delete.title")}</DialogTitle>
 										<DialogDescription>
-											This will permanently delete all your groups, channels,
-											and settings. This action cannot be undone.
+											{t("privacy.delete.desc")}
 										</DialogDescription>
 									</DialogHeader>
 									<div className="grid gap-4 py-4">
 										<Label htmlFor="delete-confirmation">
-											Type "DELETE" to confirm
+											{t("privacy.delete.type")}
 										</Label>
 										<Input
 											id="delete-confirmation"
@@ -173,7 +174,7 @@ export function DataPrivacySettings() {
 											variant="destructive"
 											disabled={deleteConfirmation !== "DELETE"}
 										>
-											Delete Everything
+											{t("privacy.delete.confirm")}
 										</Button>
 									</DialogFooter>
 								</DialogContent>

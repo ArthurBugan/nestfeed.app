@@ -3,6 +3,7 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, FolderKanban, Plus } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
+import { groupCategoryLabel } from "@/components/group-form";
 import { IconViewer } from "@/components/icon-picker";
 import { useLanguage } from "@/components/language-provider";
 import { Button } from "@/components/ui/button";
@@ -66,7 +67,9 @@ export function GroupList({ onCreateGroup }: { onCreateGroup: () => void }) {
 							<span className="block truncate text-sm font-medium">{group.name}</span>
 							<span className="block truncate text-xs text-muted-foreground">
 								{t("group.list.channels", { count: String(group.channelCount || 0) })}
-								{group.category ? ` · ${group.category}` : ""}
+								{group.category
+									? ` · ${groupCategoryLabel(t, group.category)}`
+									: ""}
 							</span>
 						</span>
 						<ChevronRight className="size-4 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />

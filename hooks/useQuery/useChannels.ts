@@ -8,6 +8,7 @@ import { type ApiResponse, apiClient } from "@/hooks/api/api-client";
 import { queryKeys } from "@/hooks/utils/queryKeys";
 import type { Pagination } from "./types";
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 
 // Types for channels
 export interface Channel {
@@ -242,9 +243,9 @@ export function useUpdateChannel() {
 			});
 		},
 		onError: (error) => {
-			toast.error("Error", {
+			toast.error(translateNow("toast.error"), {
 				description:
-					error.message || "Failed to update channel. Please try again.",
+					error.message || translateNow("channels.toast.update.failed"),
 			});
 		},
 	});
@@ -277,9 +278,9 @@ export function useUpdateChannelsBatch() {
 			}
 		},
 		onError: (error) => {
-			toast.error("Error", {
+			toast.error(translateNow("toast.error"), {
 				description:
-					error.message || "Failed to update channels. Please try again.",
+					error.message || translateNow("channels.toast.updatebatch.failed"),
 			});
 		},
 	});

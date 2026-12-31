@@ -25,12 +25,16 @@ export const translations = {
 	"footer.privacy": "Política de Privacidade",
 	"footer.terms": "Termos de Serviço",
 	"about.badge": "Sobre nós",
-	"about.title": "Um desenvolvedor, construindo um jeito mais calmo de assistir YouTube.",
-	"about.subtitle": "O NestFeed é um produto independente e de código aberto. Começou como solução para a minha própria página de inscrições bagunçada e hoje é um app web, uma extensão de navegador e um app mobile.",
+	"about.title":
+		"Um desenvolvedor, construindo um jeito mais calmo de assistir YouTube.",
+	"about.subtitle":
+		"O NestFeed é um produto independente e de código aberto. Começou como solução para a minha própria página de inscrições bagunçada e hoje é um app web, uma extensão de navegador e um app mobile.",
 	"about.mission.title": "O que ele faz hoje",
-	"about.mission.text": "Você conecta sua conta do YouTube, organiza os canais que segue em grupos aninhados, vê os vídeos mais recentes de cada grupo, guarda animes e sites na mesma biblioteca e compartilha qualquer grupo com um link. Funciona na web, como extensão para Chrome e Firefox e no Android e iOS, em inglês, português e espanhol.",
+	"about.mission.text":
+		"Você conecta sua conta do YouTube, organiza os canais que segue em grupos aninhados, vê os vídeos mais recentes de cada grupo, guarda animes e sites na mesma biblioteca e compartilha qualquer grupo com um link. Funciona na web, como extensão para Chrome e Firefox e no Android e iOS, em inglês, português e espanhol (o site também em francês).",
 	"about.story.title": "Por que ele existe",
-	"about.story.text": "O NestFeed nasceu de uma necessidade pessoal: inscrições demais, pilhas de “assistir mais tarde” e nenhum jeito bom de passar uma seleção de canais para um amigo. O feed de inscrições do YouTube é uma lista longa ordenada por data de upload. Eu queria o contrário — canais agrupados pelo motivo de eu segui-los, para que abrir “Estudos” num domingo mostre só isso.",
+	"about.story.text":
+		"O NestFeed nasceu de uma necessidade pessoal: inscrições demais, pilhas de “assistir mais tarde” e nenhum jeito bom de passar uma seleção de canais para um amigo. O feed de inscrições do YouTube é uma lista longa ordenada por data de upload. Eu queria o contrário — canais agrupados pelo motivo de eu segui-los, para que abrir “Estudos” num domingo mostre só isso.",
 	"about.values.title": "Princípios",
 	"about.value1.title": "Organização em primeiro lugar",
 	"about.value1.desc":
@@ -42,7 +46,8 @@ export const translations = {
 	"about.value3.desc":
 		"Escolhas de cookies claras, anúncios não personalizados por padrão até você autorizar, e formas fáceis de falar conosco sobre seus dados.",
 	"about.cta.title": "Dúvidas, ideias ou um bug?",
-	"about.cta.text": "Escreva para admin@nestfeed.app ou entre no Discord. Eu leio tudo.",
+	"about.cta.text":
+		"Escreva para admin@nestfeed.app ou entre no Discord. Eu leio tudo.",
 	"contact.badge": "Contato",
 	"contact.title": "Fale com a gente",
 	"contact.subtitle":
@@ -258,7 +263,8 @@ export const translations = {
 	"landing.how.nav": "Como funciona",
 	"lp.hero.eyebrow": "Para quem segue canais demais",
 	"lp.hero.title": "Suas inscrições do YouTube, finalmente em ordem.",
-	"lp.hero.subtitle": "O NestFeed organiza os canais que você segue em grupos do seu jeito — aninhados, compartilháveis e sincronizados com o YouTube. Abra um grupo e veja só os vídeos que importam agora.",
+	"lp.hero.subtitle":
+		"O NestFeed organiza os canais que você segue em grupos do seu jeito — aninhados, compartilháveis e sincronizados com o YouTube. Abra um grupo e veja só os vídeos que importam agora.",
 	"lp.hero.cta": "Começar grátis",
 	"lp.hero.demo": "Ver demo de 2 min",
 	"lp.hero.note": "Plano grátis para sempre. Sem cartão.",
@@ -268,32 +274,44 @@ export const translations = {
 	"lp.platforms.label": "Use onde você assiste",
 	"lp.features.eyebrow": "O que você ganha",
 	"lp.features.title": "Feito para o jeito que você realmente assiste.",
-	"lp.features.subtitle": "Não é mais um feed. É um lugar tranquilo onde cada canal tem casa e nada se perde.",
+	"lp.features.subtitle":
+		"Não é mais um feed. É um lugar tranquilo onde cada canal tem casa e nada se perde.",
 	"lp.f.nested.title": "Grupos dentro de grupos",
-	"lp.f.nested.desc": "Tecnologia › Reviews › Celulares. Aninhe quanto quiser, arraste para reordenar e escolha um ícone para cada grupo.",
+	"lp.f.nested.desc":
+		"Tecnologia › Reviews › Celulares. Aninhe quanto quiser, arraste para reordenar e escolha um ícone para cada grupo.",
 	"lp.f.share.title": "Compartilhe um grupo com um link",
-	"lp.f.share.desc": "Envie uma seleção de canais para um amigo ou sua equipe. Dá para ver sem conta, ou copiar para a própria.",
+	"lp.f.share.desc":
+		"Envie uma seleção de canais para um amigo ou sua equipe. Dá para ver sem conta, ou copiar para a própria.",
 	"lp.f.extension.title": "Adicione canais sem sair do YouTube",
-	"lp.f.extension.desc": "A extensão coloca um botão “Adicionar ao grupo” direto na página do canal.",
+	"lp.f.extension.desc":
+		"A extensão coloca um botão “Adicionar ao grupo” direto na página do canal.",
 	"lp.f.library.title": "Mais que YouTube",
-	"lp.f.library.desc": "Guarde animes e sites na mesma biblioteca, organizados do mesmo jeito.",
+	"lp.f.library.desc":
+		"Guarde animes e sites na mesma biblioteca, organizados do mesmo jeito.",
 	"lp.f.sync.title": "Inscrições sincronizadas",
-	"lp.f.sync.desc": "Conecte sua conta Google uma vez e sua lista de inscrições fica sempre atualizada.",
+	"lp.f.sync.desc":
+		"Conecte sua conta Google uma vez e sua lista de inscrições fica sempre atualizada.",
 	"lp.f.shelf.title": "Estante de grupos",
-	"lp.f.shelf.desc": "Fixe seus grupos favoritos numa estante e veja os vídeos novos em um clique.",
-	"lp.f.i18n.title": "English, Português, Español",
-	"lp.f.i18n.desc": "O app inteiro, incluindo e-mails, em três idiomas.",
+	"lp.f.shelf.desc":
+		"Fixe seus grupos favoritos numa estante e veja os vídeos novos em um clique.",
+	"lp.f.i18n.title": "English, Português, Español, Français",
+	"lp.f.i18n.desc":
+		"O site em quatro idiomas; a extensão e os apps para celular em inglês, português e espanhol.",
 	"lp.how.eyebrow": "Como funciona",
 	"lp.how.title": "Pronto em uns cinco minutos.",
 	"lp.how.1.title": "Conecte o YouTube",
-	"lp.how.1.desc": "Entre com o Google e importamos os canais que você já segue. Só leitura — nunca publicamos nada.",
+	"lp.how.1.desc":
+		"Entre com o Google e importamos os canais que você já segue. Só leitura — nunca publicamos nada.",
 	"lp.how.2.title": "Organize em grupos",
-	"lp.how.2.desc": "Crie grupos do seu jeito: estudo, notícias, culinária, anime de madrugada. Arraste os canais.",
+	"lp.how.2.desc":
+		"Crie grupos do seu jeito: estudo, notícias, culinária, anime de madrugada. Arraste os canais.",
 	"lp.how.3.title": "Assista com intenção",
-	"lp.how.3.desc": "Abra um grupo para ver só os vídeos novos dele, ou compartilhe para poupar a busca de alguém.",
+	"lp.how.3.desc":
+		"Abra um grupo para ver só os vídeos novos dele, ou compartilhe para poupar a busca de alguém.",
 	"lp.oss.eyebrow": "Código aberto",
 	"lp.oss.title": "Cada parte do NestFeed está no GitHub.",
-	"lp.oss.subtitle": "Leia o código, abra uma issue ou mande um pull request. Uma estrela ajuda mais gente a encontrar o projeto.",
+	"lp.oss.subtitle":
+		"Leia o código, abra uma issue ou mande um pull request. Uma estrela ajuda mais gente a encontrar o projeto.",
 	"lp.oss.web": "App web",
 	"lp.oss.web.desc": "React + TanStack Start",
 	"lp.oss.api": "API",
@@ -303,7 +321,8 @@ export const translations = {
 	"lp.oss.app": "App mobile",
 	"lp.oss.app.desc": "React Native",
 	"lp.pricing.eyebrow": "Preços",
-	"lp.pricing.title": "Comece grátis. Faça upgrade quando a biblioteca crescer.",
+	"lp.pricing.title":
+		"Comece grátis. Faça upgrade quando a biblioteca crescer.",
 	"lp.pricing.month": "/mês",
 	"lp.pricing.forever": "para sempre",
 	"lp.pricing.popular": "Mais popular",
@@ -327,7 +346,8 @@ export const translations = {
 	"pages2.auth.showpassword": "Mostrar senha",
 	"pages2.auth.hidepassword": "Ocultar senha",
 	"pages2.auth.terms.required": "Você precisa aceitar os termos",
-	"pages2.auth.reset.done.desc": "Sua senha foi alterada. Entre com a nova senha.",
+	"pages2.auth.reset.done.desc":
+		"Sua senha foi alterada. Entre com a nova senha.",
 	"pages2.blog.categories": "Categorias",
 	"pages2.blog.clearsearch": "Limpar busca",
 	"pages2.blog.count": "{count} posts",
@@ -336,32 +356,183 @@ export const translations = {
 	"pages2.blog.linkcopied": "Link copiado",
 	"pages2.notfound.title": "Página não encontrada",
 	"about.who.title": "Quem faz o NestFeed",
-	"about.who.text": "Eu mesmo desenho, programo e dou suporte ao NestFeed: o app web, a API em Rust, a extensão e o app mobile. Não há investidor nem time de growth. Quando você escreve para o suporte, quem responde é quem vai corrigir.",
+	"about.who.text":
+		"Eu mesmo desenho, programo e dou suporte ao NestFeed: o app web, a API em Rust, a extensão e o app mobile. Não há investidor nem time de growth. Quando você escreve para o suporte, quem responde é quem vai corrigir.",
 	"about.timeline.title": "Como chegou até aqui",
 	"about.timeline.1.date": "Maio de 2025",
 	"about.timeline.1.text": "Primeira versão: canais organizados em grupos.",
 	"about.timeline.2.date": "Setembro de 2025",
-	"about.timeline.2.text": "Reescrita completa (v2) numa stack mais rápida, com nova API.",
+	"about.timeline.2.text":
+		"Reescrita completa (v2) numa stack mais rápida, com nova API.",
 	"about.timeline.3.date": "Janeiro de 2026",
 	"about.timeline.3.text": "Links de compartilhamento e o blog de guias.",
 	"about.timeline.4.date": "Abril de 2026",
-	"about.timeline.4.text": "Estante de grupos e ferramentas em massa para canais.",
+	"about.timeline.4.text":
+		"Estante de grupos e ferramentas em massa para canais.",
 	"about.timeline.5.date": "Maio de 2026",
 	"about.timeline.5.text": "Onboarding, português e espanhol, planos pagos.",
 	"about.timeline.6.date": "Dezembro de 2026",
 	"about.timeline.6.text": "Novo nome — NestFeed — e o app redesenhado.",
 	"about.timeline.more": "Changelog completo",
 	"about.funding.title": "Como o NestFeed se paga",
-	"about.funding.text": "O plano grátis continua grátis. Os servidores são pagos pelas assinaturas Basic e Pro e por anúncios veiculados pelo Google AdSense. Os anúncios não são personalizados a menos que você aceite no banner de cookies, e nunca são colocados dentro do conteúdo dos seus grupos compartilhados.",
+	"about.funding.text":
+		"O plano grátis continua grátis. Os servidores são pagos pelas assinaturas Basic e Pro e por anúncios veiculados pelo Google AdSense. Os anúncios não são personalizados a menos que você aceite no banner de cookies, e nunca são colocados dentro do conteúdo dos seus grupos compartilhados.",
 	"about.oss.title": "Feito às claras",
-	"about.oss.text": "Cada parte do NestFeed é pública no GitHub — leia o código, reporte um bug ou sugira uma funcionalidade.",
+	"about.oss.text":
+		"Cada parte do NestFeed é pública no GitHub — leia o código, reporte um bug ou sugira uma funcionalidade.",
 	"author.arthur.role": "Fundador e desenvolvedor do NestFeed",
-	"author.arthur.bio": "Arthur constrói o NestFeed de ponta a ponta — app web, API em Rust, extensão e app mobile — e escreve estes guias a partir da própria experiência organizando centenas de inscrições no YouTube.",
+	"author.arthur.bio":
+		"Arthur constrói o NestFeed de ponta a ponta — app web, API em Rust, extensão e app mobile — e escreve estes guias a partir da própria experiência organizando centenas de inscrições no YouTube.",
 	"author.about": "Sobre o autor",
 	"author.writtenby": "Escrito por",
 	"author.more": "Mais sobre o NestFeed",
 	"lp.guides.eyebrow": "Guias",
 	"lp.guides.title": "Novidades do blog",
-	"lp.guides.subtitle": "Guias práticos para organizar, curar e compartilhar canais do YouTube.",
+	"lp.guides.subtitle":
+		"Guias práticos para organizar, curar e compartilhar canais do YouTube.",
 	"lp.guides.all": "Todos os guias",
+
+	// i18n sweep (2026-12-30)
+	"api.error.session": "Sessão expirada. Entre novamente.",
+	"api.error.generic": "Ocorreu um erro",
+	"api.error.network": "Erro de rede. Verifique sua conexão.",
+	"toast.success": "Sucesso",
+	"toast.error": "Erro",
+	"share.toast.joined.group":
+		"Você entrou no grupo com a permissão {permission}",
+	"share.toast.joined.collab":
+		"Você entrou na colaboração com a permissão {permission}",
+	"auth.toast.password.updated": "Senha atualizada com sucesso",
+	"auth.toast.password.failed": "Não foi possível atualizar a senha",
+	"auth.toast.subscription.confirmed": "Inscrição confirmada com sucesso",
+	"auth.toast.subscription.failed": "Não foi possível confirmar a inscrição",
+	"channels.toast.update.failed":
+		"Não foi possível atualizar o canal. Tente novamente.",
+	"channels.toast.updatebatch.failed":
+		"Não foi possível atualizar os canais. Tente novamente.",
+	"pages2.auth.login.failed": "Falha ao entrar.",
+	"pages2.auth.register.failed": "Falha ao criar a conta.",
+	"header.theme.light": "Mudar para o tema claro",
+	"header.theme.dark": "Mudar para o tema escuro",
+	"header.home": "Página inicial do NestFeed",
+	"header.nav.main": "Principal",
+	"header.nav.mobile": "Celular",
+	"header.menu.open": "Abrir menu",
+	"header.menu.close": "Fechar menu",
+	"footer.rights": "© {year} NestFeed. Todos os direitos reservados.",
+	"language.label": "Idioma",
+	"confirm.cancel": "Cancelar",
+	"confirm.delete": "Excluir",
+	"share.permission.name.view": "visualização",
+	"share.permission.name.edit": "edição",
+	"share.permission.name.admin": "administrador",
+	"pages2.blog.minutes": "{count} minutos",
+	"pages2.blog.share.x": "Compartilhar no X (Twitter)",
+	"pages2.blog.share.linkedin": "Compartilhar no LinkedIn",
+	"pages2.blog.copylink": "Copiar link do artigo",
+	"lp.preview.tree.learning": "Estudo",
+	"lp.preview.tree.math": "Matemática e Física",
+	"lp.preview.tree.programming": "Programação",
+	"lp.preview.tree.cooking": "Culinária",
+	"lp.preview.tree.anime": "Anime de madrugada",
+	"lp.preview.tree.news": "Notícias",
+	"lp.preview.video.1": "Por que o céu é azul (não é só espalhamento)",
+	"lp.preview.video.2": "Criando um pequeno ray tracer em um fim de semana",
+	"lp.preview.video.3": "A geometria de um quique perfeito",
+	"lp.preview.video.4": "Entropia explicada com um baralho",
+	"lp.preview.age.hours": "{count} h",
+	"lp.preview.age.days": "{count} d",
+	"lp.mock.nested.tech": "Tecnologia",
+	"lp.mock.nested.reviews": "Reviews",
+	"lp.mock.nested.phones": "Celulares",
+	"lp.mock.nested.laptops": "Notebooks",
+	"lp.mock.nested.tutorials": "Tutoriais",
+	"lp.mock.share.copied": "Copiado",
+	"lp.mock.ext.subscribers": "{count} inscritos",
+	"lp.mock.ext.add": "Adicionar ao grupo",
+	"lp.mock.ext.added": "Adicionado a",
+	"lp.platforms.web": "Web",
+	"changelog.title": "O que há de novo",
+	"changelog.lead":
+		"Tudo o que lançamos, em um só lugar. O NestFeed está em desenvolvimento ativo — veja o que mudou e quando.",
+	"changelog.2026-08.title": "Revisão de confiança e conformidade do site",
+	"changelog.2026-08.1": "Novas páginas Sobre e Contato",
+	"changelog.2026-08.2":
+		"Banner de consentimento de cookies com anúncios não personalizados por padrão",
+	"changelog.2026-08.3":
+		"Limpeza de SEO: URLs canônicas, descrições por página e sitemap organizado",
+	"changelog.2026-08.4": "Atualização de dependências em todo o app web",
+	"changelog.2026-05.title": "Onboarding, idiomas e cobrança",
+	"changelog.2026-05.1": "Tour guiado de boas-vindas para novas contas",
+	"changelog.2026-05.2":
+		"Interface traduzida para inglês, português e espanhol",
+	"changelog.2026-05.3": "Seletor de idioma na barra lateral",
+	"changelog.2026-05.4":
+		"Histórico de faturas e configurações de cobrança renovadas",
+	"changelog.2026-04.title": "Groupshelf e ferramentas avançadas de canais",
+	"changelog.2026-04.1":
+		"Groupshelf: explore, compartilhe e copie coleções de grupos selecionados",
+	"changelog.2026-04.2": "Reordenação de canais arrastando e soltando",
+	"changelog.2026-04.3":
+		"Janela de conexão do YouTube com status da conta mais claro",
+	"changelog.2026-04.4": "Busca mais rápida e inteligente em canais e grupos",
+	"changelog.2026-02.title": "Vídeos sempre atualizados",
+	"changelog.2026-02.1": "Sincronização automática de vídeos ao abrir um grupo",
+	"changelog.2026-02.2": "Lista de vídeos paginada e filtrável por grupo",
+	"changelog.2026-02.3": "Painel redesenhado com dados em tempo real",
+	"changelog.2026-01.title": "Compartilhamento e o novo blog",
+	"changelog.2026-01.1": "Página de gerenciamento de links de compartilhamento",
+	"changelog.2026-01.2":
+		"Blog migrado para a API com busca e paginação no servidor",
+	"changelog.2025-12.title": "Controles da conta e análises",
+	"changelog.2025-12.1": "Exclusão de conta e troca de senha nas configurações",
+	"changelog.2025-12.2": "Reformulação das configurações de cobrança",
+	"changelog.2025-12.3":
+		"Base de análises: visualizações de página e eventos do produto",
+	"changelog.2025-10.title": "Gerenciamento de grupos e canais",
+	"changelog.2025-10.1":
+		"Criação, edição e exclusão completas de grupos, com paginação e busca",
+	"changelog.2025-10.2": "Gerenciamento de canais com rolagem infinita",
+	"changelog.2025-09.title": "A reescrita v2",
+	"changelog.2025-09.1": "Site migrado para o TanStack Start",
+	"changelog.2025-09.2": "Login com Discord e fluxo de redefinição de senha",
+	"faq.badge": "FAQ",
+	"faq.title": "Perguntas frequentes",
+	"faq.lead": "Respostas curtas sobre como o NestFeed funciona. Faltou algo?",
+	"faq.lead.link": "Conte para a gente",
+	"faq.footer.privacy": "Para dúvidas sobre privacidade, veja nossa",
+	"faq.footer.changelog": "ou confira as",
+	"faq.footer.changelog.link": "novidades",
+	"faq.footer.end": "para ver o que lançamos.",
+	"faq.what.q": "O que é o NestFeed?",
+	"faq.what.a":
+		"O NestFeed é um app web que ajuda você a organizar canais do YouTube em grupos — por exemplo animes, notícias, fitness ou culinária — para que suas inscrições deixem de ser um feed sem fim. Você pode sincronizar os vídeos mais recentes de cada grupo e compartilhar coleções selecionadas com um único link.",
+	"faq.free.q": "O NestFeed é gratuito?",
+	"faq.free.a":
+		"Você pode criar uma conta e organizar seus canais de graça. Os planos pagos aumentam os limites e trazem recursos extras de gerenciamento para criadores com muitos grupos. Os limites atuais estão na página de cobrança dentro do painel.",
+	"faq.account.q": "Preciso de uma conta do YouTube para usar?",
+	"faq.account.a":
+		"Você pode ver links compartilhados sem nenhuma conta. Para montar seus próprios grupos, crie uma conta no NestFeed; conectar o Google nos permite ler sua lista de inscrições, então organizar leva um clique em vez de cadastro manual.",
+	"faq.plans.q": "O que os planos Free, Basic e Pro incluem?",
+	"faq.plans.a":
+		"Free: até 3 grupos e 20 canais. Basic (US$ 3,99/mês ou US$ 39,90/ano): até 10 grupos e 1.000 canais, além de subgrupos e links de compartilhamento. Pro (US$ 9,99/mês ou US$ 99,90/ano): sem limites práticos de grupos ou canais. Você pode fazer upgrade, downgrade ou cancelar em Configurações → Cobrança a qualquer momento.",
+	"faq.youtube.q": "O que o NestFeed pode fazer com minha conta do YouTube?",
+	"faq.youtube.a":
+		"Apenas ler. Ao conectar o Google, o NestFeed pede a permissão youtube.readonly, que permite listar suas inscrições e os vídeos mais recentes desses canais. Ele não pode se inscrever, cancelar inscrições, curtir, comentar nem enviar nada, e você pode revogar o acesso a qualquer momento nas configurações de segurança da sua conta Google.",
+	"faq.share.q": "Como funcionam os links de compartilhamento?",
+	"faq.share.a":
+		"Todo grupo pode ser publicado como um link público. Quem tiver o link vê a lista de canais selecionados e os vídeos mais recentes — sem precisar entrar. Você escolhe se os colaboradores podem apenas ver ou também editar.",
+	"faq.copy.q": "Posso copiar o grupo de outra pessoa?",
+	"faq.copy.a":
+		"Sim. O Groupshelf é um catálogo de coleções públicas compartilhadas por outros usuários; abra uma, veja a prévia e copie para o seu painel em poucos cliques. O original continua intacto.",
+	"faq.languages.q": "Quais idiomas a interface suporta?",
+	"faq.languages.a":
+		"Inglês, português, espanhol e francês, por enquanto. Troque quando quiser pelo seletor de idioma da barra lateral; sua escolha fica salva entre as visitas.",
+	"faq.affiliated.q": "O NestFeed tem vínculo com o YouTube ou o Google?",
+	"faq.affiliated.a":
+		"Não. O NestFeed é uma ferramenta independente que usa os dados públicos do YouTube por meio da API dele para exibir informações dos canais. Todas as marcas pertencem aos seus respectivos donos.",
+	"faq.delete.q": "Como excluo meus dados?",
+	"faq.delete.a":
+		"Você pode excluir sua conta em Configurações → Conta, o que remove seus grupos e seu perfil dos nossos servidores. Para qualquer outra coisa, fale com a gente e responderemos em até 30 dias, como descrito na Política de Privacidade.",
+	"language.current": "Idioma: {name}",
 } as const;

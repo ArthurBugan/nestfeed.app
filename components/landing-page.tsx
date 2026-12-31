@@ -29,10 +29,11 @@ import {
 	GooglePlayIcon,
 } from "@/components/store-icons";
 import { Button } from "@/components/ui/button";
+import { categoryLabel, readTimeLabel } from "@/lib/blog-format";
 import type { GuideSummary } from "@/lib/latest-guides";
 import { cn } from "@/lib/utils";
 import { CompactHeader } from "./compact-header";
-import { useLanguage } from "./language-provider";
+import { localeOf, useLanguage } from "./language-provider";
 
 const STORES = [
 	{
@@ -89,41 +90,43 @@ function SectionHeading({
 /* Product preview: a static, honest rendering of the real dashboard layout. */
 /* ------------------------------------------------------------------------- */
 
+// Sample data: names are translation keys, so the demo reads in the visitor's
+// language. Channel names stay as they are (they are channel names).
 const PREVIEW_TREE = [
-	{ name: "Learning", count: 14, open: true, depth: 0 },
-	{ name: "Math & Physics", count: 6, depth: 1, active: true },
-	{ name: "Programming", count: 8, depth: 1 },
-	{ name: "Cooking", count: 9, depth: 0 },
-	{ name: "Late-night anime", count: 11, depth: 0 },
-	{ name: "News", count: 5, depth: 0 },
+	{ name: "lp.preview.tree.learning", count: 14, open: true, depth: 0 },
+	{ name: "lp.preview.tree.math", count: 6, depth: 1, active: true },
+	{ name: "lp.preview.tree.programming", count: 8, depth: 1 },
+	{ name: "lp.preview.tree.cooking", count: 9, depth: 0 },
+	{ name: "lp.preview.tree.anime", count: 11, depth: 0 },
+	{ name: "lp.preview.tree.news", count: 5, depth: 0 },
 ];
 
 const PREVIEW_VIDEOS = [
 	{
-		title: "Why the sky is blue (it's not scattering alone)",
+		title: "lp.preview.video.1",
 		channel: "Small Numbers",
-		age: "2h",
+		age: { unit: "hours", count: 2 },
 		len: "14:08",
 		tone: "bg-chart-1/25",
 	},
 	{
-		title: "Building a tiny ray tracer in one weekend",
+		title: "lp.preview.video.2",
 		channel: "Field Notes",
-		age: "5h",
+		age: { unit: "hours", count: 5 },
 		len: "22:41",
 		tone: "bg-chart-3/25",
 	},
 	{
-		title: "The geometry of a perfect bounce",
+		title: "lp.preview.video.3",
 		channel: "Small Numbers",
-		age: "1d",
+		age: { unit: "days", count: 1 },
 		len: "9:57",
 		tone: "bg-chart-2/25",
 	},
 	{
-		title: "Entropy, explained with a deck of cards",
+		title: "lp.preview.video.4",
 		channel: "Lab Hours",
-		age: "2d",
+		age: { unit: "days", count: 2 },
 		len: "18:20",
 		tone: "bg-chart-4/30",
 	},
@@ -187,7 +190,7 @@ function ProductPreview() {
 									) : (
 										<Folder className="size-3.5 text-muted-foreground" />
 									)}
-									<span className="truncate">{g.name}</span>
+									<span className="truncate">{t(g.name)}</span>
 									<span className="ml-auto font-mono text-[10px] text-muted-foreground">
 										{g.count}
 									</span>
@@ -201,7 +204,9 @@ function ProductPreview() {
 						<div className="mb-3 flex items-center justify-between gap-3">
 							<div className="min-w-0">
 								<div className="flex items-center gap-1 text-[11px] text-muted-foreground">
-									Learning <ChevronRight className="size-3" /> Math & Physics
+									{t("lp.preview.tree.learning")}{" "}
+									<ChevronRight className="size-3" />{" "}
+									{t("lp.preview.tree.math")}
 								</div>
 								<div className="text-sm font-semibold">
 									{t("lp.preview.latest")}
@@ -227,10 +232,13 @@ function ProductPreview() {
 									</div>
 									<div className="min-w-0">
 										<p className="truncate text-[13px] font-medium">
-											{v.title}
+											{t(v.title)}
 										</p>
 										<p className="text-[11px] text-muted-foreground">
-											{v.channel} · {v.age}
+											{v.channel} ·{" "}
+											{t(`lp.preview.age.${v.age.unit}`, {
+												count: String(v.age.count),
+											})}
 										</p>
 									</div>
 								</li>
@@ -248,12 +256,13 @@ function ProductPreview() {
 /* ------------------------------------------------------------------------- */
 
 function NestedMock() {
+	const { t } = useLanguage();
 	const rows = [
-		{ d: 0, n: "Tech" },
-		{ d: 1, n: "Reviews" },
-		{ d: 2, n: "Phones", a: true },
-		{ d: 2, n: "Laptops" },
-		{ d: 1, n: "Tutorials" },
+		{ d: 0, n: "lp.mock.nested.tech" },
+		{ d: 1, n: "lp.mock.nested.reviews" },
+		{ d: 2, n: "lp.mock.nested.phones", a: true },
+		{ d: 2, n: "lp.mock.nested.laptops" },
+		{ d: 1, n: "lp.mock.nested.tutorials" },
 	];
 	return (
 		<ul className="space-y-1 font-mono text-xs">
@@ -272,7 +281,7 @@ function NestedMock() {
 							r.a ? "text-primary" : "text-muted-foreground",
 						)}
 					/>
-					{r.n}
+					{t(r.n)}
 				</li>
 			))}
 		</ul>
@@ -280,6 +289,7 @@ function NestedMock() {
 }
 
 function ShareMock() {
+	const { t } = useLanguage();
 	return (
 		<div className="space-y-2">
 			<div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-2 font-mono text-xs">
@@ -289,7 +299,7 @@ function ShareMock() {
 				</span>
 				<span className="truncate">cooking-weeknights</span>
 				<span className="ml-auto rounded bg-primary px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground">
-					Copied
+					{t("lp.mock.share.copied")}
 				</span>
 			</div>
 			<div className="flex -space-x-1.5 pl-1">
@@ -307,6 +317,10 @@ function ShareMock() {
 }
 
 function ExtensionMock() {
+	const { t, language } = useLanguage();
+	const subscribers = new Intl.NumberFormat(localeOf(language), {
+		notation: "compact",
+	}).format(412_000);
 	return (
 		<div className="rounded-md border bg-background p-2.5 text-xs">
 			<div className="flex items-center gap-2">
@@ -316,16 +330,16 @@ function ExtensionMock() {
 				<div className="min-w-0">
 					<div className="font-medium">Low Heat Kitchen</div>
 					<div className="text-[11px] text-muted-foreground">
-						412K subscribers
+						{t("lp.mock.ext.subscribers", { count: subscribers })}
 					</div>
 				</div>
 				<span className="ml-auto inline-flex items-center gap-1 rounded-md bg-primary px-2 py-1 text-[11px] font-medium text-primary-foreground">
-					<Plus className="size-3" /> Add to group
+					<Plus className="size-3" /> {t("lp.mock.ext.add")}
 				</span>
 			</div>
 			<div className="mt-2 flex items-center gap-1.5 rounded border border-primary/30 bg-primary/5 px-2 py-1 text-[11px]">
-				<Check className="size-3 text-primary" /> Added to{" "}
-				<b className="font-medium">Cooking</b>
+				<Check className="size-3 text-primary" /> {t("lp.mock.ext.added")}{" "}
+				<b className="font-medium">{t("lp.preview.tree.cooking")}</b>
 			</div>
 		</div>
 	);
@@ -485,7 +499,7 @@ export function LandingPage({ guides = [] }: { guides?: GuideSummary[] }) {
 									to="/register"
 									className="inline-flex items-center gap-2 rounded-md border bg-card px-3 py-1.5 text-sm text-muted-foreground shadow-xs transition-colors hover:text-foreground"
 								>
-									<Globe className="size-4" /> Web
+									<Globe className="size-4" /> {t("lp.platforms.web")}
 								</Link>
 							</li>
 						</ul>
@@ -664,7 +678,9 @@ export function LandingPage({ guides = [] }: { guides?: GuideSummary[] }) {
 											className="group flex h-full flex-col rounded-xl border bg-card p-5 shadow-xs transition-colors hover:border-foreground/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
 										>
 											<p className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-												<span className="text-primary">{g.category}</span>
+												<span className="text-primary">
+													{categoryLabel(g.category, t)}
+												</span>
 												{g.date ? ` · ${g.date}` : ""}
 											</p>
 											<h3 className="mt-3 text-balance font-semibold leading-snug tracking-tight group-hover:underline group-hover:underline-offset-4">
@@ -674,7 +690,7 @@ export function LandingPage({ guides = [] }: { guides?: GuideSummary[] }) {
 												{g.description}
 											</p>
 											<p className="mt-4 text-xs text-muted-foreground">
-												{g.readTime}
+												{readTimeLabel(g.readTime, t)}
 											</p>
 										</Link>
 									</li>

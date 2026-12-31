@@ -82,6 +82,34 @@ const DEFAULT_CATEGORIES = [
 	"Travel",
 ];
 
+/** Translation keys for the built-in category names (stored in English). */
+const CATEGORY_KEYS: Record<string, string> = {
+	"Apps & Software": "group.category.apps",
+	Arts: "group.category.arts",
+	Business: "group.category.business",
+	Education: "group.category.education",
+	Entertainment: "group.category.entertainment",
+	Gaming: "group.category.gaming",
+	Lifestyle: "group.category.lifestyle",
+	Music: "group.category.music",
+	News: "group.category.news",
+	"Science & Technology": "group.category.science",
+	Sports: "group.category.sports",
+	Travel: "group.category.travel",
+	Technology: "group.category.technology",
+	Food: "group.category.food",
+	General: "group.category.general",
+};
+
+/** Display label for a group category: built-in names are translated, custom ones shown as typed. */
+export function groupCategoryLabel(
+	t: (key: string) => string,
+	category: string,
+): string {
+	const key = CATEGORY_KEYS[category];
+	return key ? t(key) : category;
+}
+
 export function GroupForm({
 	initialData,
 	groups = [],
@@ -89,7 +117,7 @@ export function GroupForm({
 	onSubmit,
 	submitLabel,
 	cancelPath = "/dashboard/groups",
-	title = "Create Group",
+	title,
 	description = "",
 	parentId,
 }: GroupFormProps) {
@@ -144,7 +172,7 @@ export function GroupForm({
 
 	return (
 		<div className="mx-auto w-full max-w-2xl space-y-6">
-			<DashboardHeader title={title} description={description || undefined} />
+			<DashboardHeader title={title ?? t("group.create.title")} description={description || undefined} />
 
 			<Form {...form}>
 				<form
@@ -210,7 +238,7 @@ export function GroupForm({
 											<SelectContent>
 												{categories.map((c) => (
 													<SelectItem key={c} value={c}>
-														{c}
+														{groupCategoryLabel(t, c)}
 													</SelectItem>
 												))}
 											</SelectContent>

@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { translateNow } from "@/components/language-provider";
 
 type ApiResponse<T> = {
 	data: T;
@@ -62,14 +63,14 @@ class ApiClient {
 
 			if (!response.ok) {
 				if (response.status === 401) {
-					toast.error("Session expired. Please log in again.");
+					toast.error(translateNow("api.error.session"));
 					setTimeout(() => {
 						window.location.href = "/login";
 						throw new Error("Unauthorized"); // Stop further processing
 					}, 3000);
 				}
 				const errorData = await response.json().catch(() => ({
-					message: "An error occurred",
+					message: translateNow("api.error.generic"),
 				}));
 
 				const apiError: ApiError = {
@@ -87,7 +88,7 @@ class ApiClient {
 			if (error instanceof TypeError) {
 				// Network error
 				throw {
-					message: "Network error. Please check your connection.",
+					message: translateNow("api.error.network"),
 					status: 0,
 				} as ApiError;
 			}

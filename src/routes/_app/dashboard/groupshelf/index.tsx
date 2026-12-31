@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { DashboardHeader } from "@/components/dashboard-header";
 import { EmptyState } from "@/components/empty-state";
 import { IconViewer } from "@/components/icon-picker";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
 import {
 	TablePaginationFooter,
 	TableSearch,
@@ -28,7 +28,9 @@ function useRelativeTime() {
 		const then = new Date(date).getTime();
 		if (Number.isNaN(then)) return "";
 		const diff = (then - Date.now()) / 1000;
-		const rtf = new Intl.RelativeTimeFormat(language, { numeric: "auto" });
+		const rtf = new Intl.RelativeTimeFormat(localeOf(language), {
+			numeric: "auto",
+		});
 		const units: [Intl.RelativeTimeFormatUnit, number][] = [
 			["year", 31536000],
 			["month", 2592000],

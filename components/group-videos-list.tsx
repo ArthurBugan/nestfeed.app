@@ -18,7 +18,8 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { EmptyState } from "@/components/empty-state";
-import { useLanguage } from "@/components/language-provider";
+import { localeOf, useLanguage } from "@/components/language-provider";
+import { formatCompactNumber } from "@/components/library-table-kit";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -81,34 +82,39 @@ function formatDuration(seconds?: number): string {
 	return `${minutes}:${secs.toString().padStart(2, "0")}`;
 }
 
-function formatViewCount(count?: number): string {
-	if (!count) return "0";
-	if (count >= 1000000) {
-		return `${(count / 1000000).toFixed(1)}M`;
-	}
-	if (count >= 1000) {
-		return `${(count / 1000).toFixed(1)}K`;
-	}
-	return `${count}`;
+function formatViewCount(count: number | undefined, locale: string): string {
+	return formatCompactNumber(count ?? 0, locale);
 }
 
-function formatPublishedDate(dateString: string): string {
+/** Compact age ("now", "5h", "3d", "2w"), then a short date, in `locale`. */
+function formatPublishedDate(dateString: string, locale: string): string {
 	const date = new Date(dateString);
 	const now = new Date();
 	const diffInHours = Math.floor(
 		(now.getTime() - date.getTime()) / (1000 * 60 * 60),
 	);
+	const unit = (value: number, u: "hour" | "day" | "week") =>
+		new Intl.NumberFormat(locale, {
+			style: "unit",
+			unit: u,
+			unitDisplay: "narrow",
+		}).format(value);
 
-	if (diffInHours < 1) return "now";
-	if (diffInHours < 24) return `${diffInHours}h`;
+	if (diffInHours < 1)
+		return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(
+			0,
+			"second",
+		);
+	if (diffInHours < 24) return unit(diffInHours, "hour");
 	const diffInDays = Math.floor(diffInHours / 24);
-	if (diffInDays < 7) return `${diffInDays}d`;
-	if (diffInDays < 30) return `${Math.floor(diffInDays / 7)}w`;
-	return date.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+	if (diffInDays < 7) return unit(diffInDays, "day");
+	if (diffInDays < 30) return unit(Math.floor(diffInDays / 7), "week");
+	return date.toLocaleDateString(locale, { month: "short", day: "numeric" });
 }
 
 export function GroupVideosList({ groupId }: GroupVideosListProps) {
-	const { t } = useLanguage();
+	const { t, language } = useLanguage();
+	const locale = localeOf(language);
 	const [currentPage, setCurrentPage] = useState(1);
 	const [itemsPerPage, setItemsPerPage] = useState(8);
 	const [searchQuery, setSearchQuery] = useState("");
@@ -318,9 +324,9 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 					</h3>
 					<div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground tabular">
 						<Eye className="size-3" />
-						{formatViewCount(video.viewsCount)}
+						{formatViewCount(video.viewsCount, locale)}
 						<span aria-hidden="true">·</span>
-						{formatPublishedDate(video.publishedAt)}
+						{formatPublishedDate(video.publishedAt, locale)}
 					</div>
 				</a>
 			))}
@@ -349,12 +355,12 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 							<div className="mt-1 flex items-center gap-2 text-xs text-muted-foreground tabular">
 								<span className="flex items-center gap-1">
 									<Eye className="size-3" />
-									{formatViewCount(video.viewsCount)}
+									{formatViewCount(video.viewsCount, locale)}
 								</span>
 								<span aria-hidden="true">·</span>
 								<span className="flex items-center gap-1">
 									<Clock className="size-3" />
-									{formatPublishedDate(video.publishedAt)}
+									{formatPublishedDate(video.publishedAt, locale)}
 								</span>
 							</div>
 						</div>
@@ -381,8 +387,8 @@ export function GroupVideosList({ groupId }: GroupVideosListProps) {
 							{video.title}
 						</h3>
 						<span className="hidden shrink-0 text-xs text-muted-foreground tabular sm:inline">
-							{formatViewCount(video.viewsCount)} ·{" "}
-							{formatPublishedDate(video.publishedAt)}
+							{formatViewCount(video.viewsCount, locale)} ·{" "}
+							{formatPublishedDate(video.publishedAt, locale)}
 						</span>
 					</a>
 				</li>
